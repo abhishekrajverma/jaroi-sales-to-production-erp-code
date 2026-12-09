@@ -1586,10 +1586,12 @@ function api_delete_x_(t, key, rows) {
         if (si && /^draft$/i.test(String(g(si))) && String(g(ci)).toLowerCase() !== me && s.m.indexOf('Admin') < 0) throw new Error('That draft belongs to someone else.');
       });
     }
+    let sp = [];                                               // site snags already in Production planning: removed there too (background call from the screen)
+    if (key === 'snags' && typeof siteIdx_ === 'function') { const X = siteIdx_(); rows.forEach(r => { const n = Object.keys(X.snag).map(k => X.snag[k]).find(x => x.row === r); if (n && (n.fw || n.sync)) sp.push(n.id); }); }
     const n = dropRows_(sh, rows), pair = key === 'requirements' ? 'pos' : key === 'pos' ? 'requirements' : '';
     if (pair) dropRows_(SpreadsheetApp.getActive().getSheetByName(SH[pair].s), rows);   // Requirements and Purchase Orders stay lined up row for row
     bust_(pair ? ['requirements', 'pos', 'stock'] : [key, 'stock']);
-    return { deleted: n };
+    return sp.length ? { deleted: n, snagProd: sp } : { deleted: n };
   });
 }
 /** Admin only: empties every data row of one table (typed cells only - formulas and headers stay). */
@@ -1600,10 +1602,11 @@ function api_deleteAll_x_(t, key, confirm) {
   return locked_(function () {
     const sh = SpreadsheetApp.getActive().getSheetByName(d.s), f = INV_CFG.firstDataRow, n = sh.getMaxRows() - f + 1;
     if (n < 1) return { deleted: 0 };
+    let sp = []; if (key === 'snags' && typeof siteIdx_ === 'function') { const X = siteIdx_(); sp = Object.keys(X.snag).map(k => X.snag[k]).filter(x => x.fw || x.sync).map(x => x.id); }
     const out = clearRows_(sh, f, n);
     if (key === 'requirements') { const P = SpreadsheetApp.getActive().getSheetByName(SH.pos.s), pn = P.getMaxRows() - f + 1; if (pn > 0) clearRows_(P, f, pn); }
     bust_(key === 'requirements' || key === 'pos' ? ['requirements', 'pos', 'stock'] : [key, 'stock']);
-    return { deleted: out };
+    return sp.length ? { deleted: out, snagProd: sp } : { deleted: out };
   });
 }
 

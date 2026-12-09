@@ -300,6 +300,24 @@ function api_snagSync(t, id, rid) {
       return { id: n.id, ok: !/^Failed/.test(msg), msg: msg };
     }); });
 }
+/** A site snag was deleted in Sites: its Snag Master row(s) are deleted too (found by Site Snag ID; bottom-up so row numbers stay right).
+ *  Only snags that had been sent to Production are passed here (api_delete returns them). */
+function api_snagProdDel(t, ids, rid) {
+  return timed_(rid, () => { access_(t, 'snags'); const s = ses_(t);
+    if (s.m.indexOf('Admin') < 0 && s.m.indexOf(SH.snags.g + '.snags.delete') < 0) throw new Error('You cannot delete snags.');
+    ids = (Array.isArray(ids) ? ids : [ids]).map(x => String(x || '').trim()).filter(Boolean).slice(0, 500); if (!ids.length) return { deleted: 0, ids: [] };
+    const live = siteIdx_().snag; ids = ids.filter(x => !live[mk_(x)]);                       // never remove a snag that still exists in Sites
+    if (!ids.length) return { deleted: 0, ids: [] };
+    return locked_(function () {
+      const ss = SpreadsheetApp.openById(prodLinkId_()), T = snagTab_(ss), sh = T.sh, cS = T.hd.findIndex(x => lc_(x) === 'site snag id'); if (cS < 0) return { deleted: 0, ids: [] };
+      const nr = Math.max(0, sh.getLastRow() - T.hr), want = {}; ids.forEach(x => want[mk_(x)] = 1);
+      const vals = nr ? sh.getRange(T.hr + 1, cS + 1, nr, 1).getDisplayValues() : [], hit = [];
+      vals.forEach((r, i) => { if (want[mk_(r[0])]) hit.push(T.hr + 1 + i); });
+      hit.sort((a, b) => b - a).forEach(r => sh.deleteRow(r));
+      SpreadsheetApp.flush(); cput_('snl', null, 1);
+      return { deleted: hit.length, ids: ids };
+    }); });
+}
 /** Snag Master, keyed by Site Snag ID: { no: Snag No, st: Status, stg: Stages, wo }. Cached 60 s (the Snag No comes ~20 s after a send). */
 function snagLink_(fresh) {
   let o = fresh ? null : cget_('snl');

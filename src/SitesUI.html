@@ -153,7 +153,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sdv]');if(
 /* ---------- site snag -> Production planning (Snag Master) ---------- */
 let SNP=null,SNPP=null,SPRD=null,SPRDP=null;
 function sProds(){if(SPRD)return Promise.resolve(SPRD);if(SPRDP)return SPRDP;SPRDP=run('api_snagProducts').then(r=>{SPRD=r||[];SPRDP=null;return SPRD}).catch(e=>{SPRDP=null;throw e});return SPRDP}
-function sSnp(fresh){if(SNPP&&!fresh)return SNPP;SNPP=run('api_snagProd',!!fresh).then(r=>{SNP=r||{m:{}};SNPP=null;if(CUR==='snags')draw();if(S3&&S3.d&&$('#modal').style.display!=='none')s3Draw();return SNP}).catch(()=>{SNPP=null;if(!SNP)SNP={m:{}}});return SNPP}
+function sSnp(fresh){sDelRetry();if(SNPP&&!fresh)return SNPP;SNPP=run('api_snagProd',!!fresh).then(r=>{SNP=r||{m:{}};SNPP=null;if(CUR==='snags')draw();if(S3&&S3.d&&$('#modal').style.display!=='none')s3Draw();return SNP}).catch(()=>{SNPP=null;if(!SNP)SNP={m:{}}});return SNPP}
 function sProdOf(id){return SNP&&SNP.m?SNP.m[String(id||'').trim().toUpperCase()]||null:null}
 function sProdHtml(p,sync){if(!p)return /^failed/i.test(sync||'')?'<span class="sb r" title="'+esc(sync)+'">Not sent - retry</span>':/^pending/i.test(sync||'')?'<span class="sb a">Sending...</span>':'<span class="sb a">Waiting for number</span>';
  const c=/cancel/i.test(p.st)?'n':/done|closed|dispatch/i.test(p.st)?'g':/open/i.test(p.st)?'a':'b';
@@ -161,6 +161,10 @@ function sProdHtml(p,sync){if(!p)return /^failed/i.test(sync||'')?'<span class="
 function sSnagSync(id){runT({s:'Snags',a:'Send to Production'},'api_snagSync',id).then(r=>{
   toast(r.ok?(/^cancel/i.test(r.msg)?id+' cancelled in Production planning':id+' is in Production planning'):id+' not sent to Production',!r.ok,{desc:r.ok?(/^sent/i.test(r.msg)?'Production gives the snag number in about 20 seconds.':r.msg):r.msg.replace(/^Failed: /,'')+' - click its Production badge to retry.'});
   if(CUR==='snags'){drop('snags');quietRefresh('snags')}sSnp(true);if(r.ok&&/^sent/i.test(r.msg)){setTimeout(()=>sSnp(true),25000);setTimeout(()=>sSnp(true),60000)}}).catch(e=>toast(id+' not sent to Production',1,{desc:e.message}))}
+function sSnagDel(ids){runT({s:'Snags',a:'Delete in Production'},'api_snagProdDel',ids).then(r=>{if(r.deleted)toast('Removed from Production planning',0,{desc:r.ids.join(', ')+' - '+r.deleted+' Snag Master row'+(r.deleted>1?'s':'')+' deleted'});SNP=null;if(CUR==='snags')sSnp(true)})
+ .then(()=>sDelLeft(ids,0)).catch(e=>{sDelLeft(ids,1);toast('Deleted here, not yet in Production planning',1,{desc:e.message+' - it is tried again the next time Snags opens.'})})}
+function sDelLeft(ids,add){try{const k='jaroi_snagdel',L=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>ids.indexOf(x)<0);if(add)ids.forEach(x=>L.push(x));if(L.length)localStorage.setItem(k,JSON.stringify(L.slice(-200)));else localStorage.removeItem(k)}catch(e){}}
+let SDELT=0;function sDelRetry(){if(SDELT)return;SDELT=1;try{const L=JSON.parse(localStorage.getItem('jaroi_snagdel')||'[]');if(L.length)sSnagDel(L)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snsync]');if(!b||!b.dataset.snsync)return;e.stopPropagation();sSnagSync(b.dataset.snsync)},true);
 async function site360(id,keep){if(!id)return;const tab=keep&&S3?S3.tab:'snags';S3={site:id,tab:tab,d:null,xp:{}};
  $('#mt').textContent='Site '+id;$('#me').textContent='';if(!keep)$('#mf').innerHTML='<div class="s3"><div class="shint">Loading site...</div></div>';
@@ -295,6 +299,6 @@ function sCell(h,v){if(h==='Production'){if(!v)return '';if(!SNP&&!SNPP)sSnp();c
  if(/ snags$/.test(h))return +v>0?'<b>'+esc(v)+'</b>':'<span style="color:var(--mut)">0</span>';
  if(h==='Rework / damage'&&v==='Yes')return '<span class="sb r">Yes</span>';
  return null}
-SKEYS.forEach(k=>{MODHOOK[k]={tools(){sTools(k)},cell(h,v){return sCell(h,v)},edit(r){if(r)sForm(k,r[0])}}});
+SKEYS.forEach(k=>{MODHOOK[k]={tools(){if(k==='snags')sDelRetry();sTools(k)},cell(h,v){return sCell(h,v)},edit(r){if(r)sForm(k,r[0])}}});
 MODLIVE.push(ch=>{if(ch.some(x=>SKEYS.indexOf(x)>=0))SL=null});
 </script>

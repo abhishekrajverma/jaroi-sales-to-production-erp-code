@@ -2030,12 +2030,12 @@ function askDelete(rows){rows=rows.map(String).filter(Boolean);if(!rows.length)r
    drop(v);CACHE[v]={r:{h:c0?c0.r.h:H,d:left,hide:c0?c0.r.hide:HIDE},t:Date.now()};if(CUR===v){D=left;draw();delTools()}
    let res;try{res=await runT({s:scrT(v),a:'Delete '+rows.length+(rows.length>1?' rows':' row')},'api_delete',v,rows.map(x=>({r:Number(x),fp:fpFrom(c0?c0.r.h:H,back.find(y=>String(y[0])===x))})))}catch(e){CACHE[v]={r:{h:c0?c0.r.h:H,d:back,hide:c0?c0.r.hide:HIDE},t:Date.now()};if(CUR===v){D=back;draw();delTools()}if(/list changed|no longer exists/.test(e.message))quietRefresh(v);throw e}
    quietRefresh(v);
-   toast((res&&res.deleted!=null?res.deleted:rows.length)+(rows.length===1?' row deleted':' rows deleted'));if(STOCKY.indexOf(v)>=0)queueReorderCheck()})}
+   toast((res&&res.deleted!=null?res.deleted:rows.length)+(rows.length===1?' row deleted':' rows deleted'));if(STOCKY.indexOf(v)>=0)queueReorderCheck();if(res&&res.snagProd&&typeof sSnagDel==='function')sSnagDel(res.snagProd)})}
 function askDeleteAll(){const v=CUR,c=CFG[v];
  dmOpen('Delete everything in '+c.t+'?','This empties <b>all '+D.length+' rows</b> of the '+esc(c.t)+' table. Headers stay. This cannot be undone from the app - use File &rsaquo; Version history in the sheet if you need it back.<br><br>Type <b>DELETE</b> to confirm.',
   '<input id="dconf" placeholder="DELETE" autocomplete="off">','Delete all',async conf=>{const c0=CACHE[v],back=(c0?c0.r.d:D).slice();
    SEL.clear();drop(v);CACHE[v]={r:{h:H,d:[],hide:HIDE},t:Date.now()};if(CUR===v){D=[];draw();delTools()}
-   let res;try{res=await runT({s:scrT(v),a:'Delete all'},'api_deleteAll',v,conf)}catch(e){CACHE[v]={r:{h:H,d:back,hide:HIDE},t:Date.now()};if(CUR===v){D=back;draw();delTools()}throw e}toast('Deleted '+(res&&res.deleted||0)+' rows from '+c.t);if(STOCKY.indexOf(v)>=0)queueReorderCheck()})}
+   let res;try{res=await runT({s:scrT(v),a:'Delete all'},'api_deleteAll',v,conf)}catch(e){CACHE[v]={r:{h:H,d:back,hide:HIDE},t:Date.now()};if(CUR===v){D=back;draw();delTools()}throw e}toast('Deleted '+(res&&res.deleted||0)+' rows from '+c.t);if(STOCKY.indexOf(v)>=0)queueReorderCheck();if(res&&res.snagProd&&typeof sSnagDel==='function')sSnagDel(res.snagProd)})}
 /* BOM action form: Issue asks Challan # + Issued to (Issued by = login); Raise Requirement asks Required by date. */
 function actForm(sel,pre,err){pre=pre||{};const row=sel.dataset.r,a=sel.value,r=D.find(x=>String(x[0])===String(row))||[],g=n=>{const i=H.indexOf(n);return i<0?'':String(r[i+1]||'')};
  const iss=/^Issue/.test(a),info=[['WO#',g('WO#')],['Material ID',g('Material ID')],['Product',g('Product')],['Order Qty',g('Order Qty')]].filter(x=>x[1]);
