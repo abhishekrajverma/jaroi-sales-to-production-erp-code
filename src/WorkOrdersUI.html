@@ -1,224 +1,154 @@
 <!-- WorkOrdersUI.html - Work Orders screens: WO form, closed inquiries, attachments, WO money, WO PDF.
      Code.gs adds it to the page. Its own script block, so an error here cannot stop the other screens. -->
 <script>
-  function woFromProj(pj) {
-    const v = pj.vals || {}, r = {}; WOC.forEach(c => { if (v[c.n] != null) r[c.n] = v[c.n] }); if (v['Project No']) r['Project No'] = v['Project No']; r['Client'] = v['Client Name'] || '';   /* only shared columns - never the inquiry's own Status */
-    r['Inquiry ID'] = pj.id; r['Sales person'] = v['Sales Team Member'] || ''; r['Quotation#'] = v['Quotation#'] || ''; r['Quotation dt'] = v['Quotation dt'] || ''; r['Phone#'] = v['Phone#'] || ''; r._files = pj.files || []; return r
-  }
-  function woInqHtml(r0) {
-    const ro = (lab, v) => '<label class="f"><span>' + lab + '</span><input value="' + esc(v || '') + '" disabled style="opacity:.75"></label>';
-    return (r0['Inquiry ID'] ? ro('Inquiry ID', r0['Inquiry ID']) + ro('Sales person', r0['Sales person']) : '') +
-      '<label class="f"><span>Quotation#</span><input data-k="qno" value="' + esc(r0['Quotation#'] || '') + '"></label><label class="f"><span>Quotation dt</span><input data-k="qdt" type="date" value="' + esc(toISO(r0['Quotation dt']) || '') + '"></label>' +
-      '<label class="f"><span>Phone#</span><input data-k="phone" value="' + esc(r0['Phone#'] || '') + '"></label><div></div>' +
-      (r0['Inquiry ID'] ? '<div class="woatt" id="woinqf" style="grid-column:1/-1"><div class="ah"><b>Files from the inquiry</b><span>' + esc(r0['Inquiry ID']) + ' - attached by sales</span></div><div class="al" id="woinql">' + inqFilesHtml(r0['Inquiry ID'], r0._files) + '</div></div>' : '')
-  }
-  function inqFilesHtml(inq, files) {
-    if (files == null) return '<small style="color:var(--mut)">Loading...</small>'; if (!files.length) return '<small style="color:var(--mut)">No files attached to the inquiry.</small>';
-    return files.map(f => '<div class="af"><span class="n" title="' + esc(f.name) + '">' + esc(f.name) + '</span><small>' + kb(f.size) + '</small><button class="btn" type="button" data-pfo="' + esc(f.id) + '" data-inq="' + esc(inq) + '">Open</button></div>').join('')
-  }
-  function woExtraHtml(r0) {
-    if (!WOC.length) return ''; return WOC.map(c => {
-      const v = r0[c.n] == null ? '' : String(r0[c.n]), lab = '<span>' + esc(c.n) + (c.r ? ' <b class="req">*</b>' : '') + '</span>';
-      if (c.t === 'o') return '<label class="f">' + lab + '<select data-xk="' + esc(c.n) + '"><option value=""></option>' + String(c.o || '').split('|').map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>';
-      return '<label class="f">' + lab + '<input data-xk="' + esc(c.n) + '" type="' + (c.t === 'd' ? 'date' : c.t === 'n' ? 'number' : 'text') + '"' + (c.t === 'n' ? ' step="any"' : '') + ' value="' + esc(c.t === 'd' ? (toISO(v) || '') : v) + '"></label>'
-    }).join('')
-  }
-  let NNO = [];
-  function projClosedGet(force) {
-    if (!CFG.wos) return; run('api_woInbox').then(x => {
-      PCL = (x && x.proj) || []; NNO = (x && x.needNo) || []; const r = PCL; const n = PCL.length + NNO.length;
-      if (PCLN >= 0 && n > PCLN && CUR !== 'wos') toast(n - PCLN === 1 ? 'New item for accounts' : (n - PCLN) + ' new items for accounts', 0, { desc: PCL.map(p => (p.vals['Client Name'] || p.id)).concat(NNO.map(w => 'WO No for ' + w.ref)).slice(-(n - PCLN)).join(', '), action: { label: 'Open', fn: () => go('wos') } });
-      PCLN = n; setBadge('wos', n); if (CUR === 'wos') draw()
-    }).catch(() => { })
-  }
-  function projBar() { if (CUR !== 'wos') return ''; return needNoBar() + projBar1() }
-  function needNoBar() {
-    if (!NNO.length) return '';
-    return '<div class="wwait"><div class="wh"><b>BOM ready - give the WO No</b><span>' + NNO.length + ' order' + (NNO.length > 1 ? 's' : '') + ' with design approved and BOM published. Once you enter the WO No it goes to Production and Inventory.</span></div><div class="wl">' +
-      NNO.map(w => '<button class="wchip" data-nn="' + esc(w.ref) + '"><span class="t1">' + esc(w.client || w.ref) + ' <span class="newt">BOM ready</span></span><span class="t2">Ref ' + esc(w.ref) + (w.project && w.project !== w.ref ? ' - Project ' + esc(w.project) : '') + '</span><span class="t2">' + esc(w.items.join(', ')) + '</span><span class="t2"><b>Give WO No</b></span></button>').join('') + '</div></div>'
-  }
-  function projBar1() {
-    if (!PCL || !PCL.length) return '';
-    return '<div class="wwait"><div class="wh"><b>Closed projects waiting for a work order</b><span>' + PCL.length + ' from New Project. Click one - the work order is filled in from the inquiry; add the rest.</span></div><div class="wl">' +
-      PCL.map(p => { const v = p.vals; return '<button class="wchip" data-pj="' + esc(p.id) + '"><span class="t1">' + esc(v['Client Name'] || p.id) + ' <span class="newt">Closed</span></span><span class="t2">' + esc(p.id + (v['Sales Team Member'] ? ' - ' + v['Sales Team Member'] : '')) + '</span><span class="t2">' + esc([v['Quotation#'] ? 'Quotation ' + v['Quotation#'] : '', v['Industry vertical'] || ''].filter(Boolean).join(' - ') || ' ') + '</span><span class="t2"><b>Create work order</b></span></button>' }).join('') + '</div></div>'
-  }
-  let WOFF = [];
-  function woAttHtml(wo, have) { return '<div class="woatt" id="woatt"><div class="ah"><b>Attachments</b><span>Drawings, client files, photos - up to 25 MB each. Drop files here or</span><button class="btn" type="button" id="woattb">Attach files</button><input type="file" id="woattf" multiple hidden></div><div class="al" id="woattl">' + woAttList(wo, have) + '</div></div>' }
-  function woAttList(wo, have) {
-    return (have || []).map(f => '<div class="af"><span class="n" title="' + esc(f.name) + '">' + esc(f.name) + '</span><small>' + kb(f.size) + '</small><button class="btn" type="button" data-fo="' + esc(f.id) + '">Open</button><button class="ib" type="button" data-fd="' + esc(f.id) + '" title="Remove this file">&#10005;</button></div>').join('') +
-      WOFF.map((f, i) => '<div class="af new"><span class="n" title="' + esc(f.name) + '">' + esc(f.name) + '</span><small>' + kb(f.size) + ' - uploads when you save</small><button class="ib" type="button" data-fx="' + i + '" title="Remove">&#10005;</button></div>').join('')
-  }
-  function woAttAdd(list) {
-    const bad = [];[...list].forEach(f => { if (f.size > WO_FMAX) bad.push(f.name); else if (!WOFF.some(x => x.name === f.name && x.size === f.size)) WOFF.push(f) });
-    if (bad.length) toast('Too large (max 25 MB)', 1, { desc: bad.join(', ') }); const l = $('#woattl'); if (l) l.innerHTML = woAttList(WOFE, woFilesOf((woRowsOf(WOFE || '')[0] || {})['Attachments']))
-  }
-  async function woUpload(wo, files) {
-    let done = 0; const fail = [];
-    for (const f of files) {
-      toast('Uploading ' + (done + fail.length + 1) + ' of ' + files.length + ' - ' + f.name, 0, { desc: woN(wo) });
-      try { await runT({ s: 'Work Orders', a: 'Attach file' }, 'api_woFileAdd', wo, { name: f.name, mime: f.type || 'application/octet-stream', data: await b64of(f) }); done++ } catch (e) { fail.push(f.name + ': ' + e.message) }
-    }
-    drop('wos'); quietRefresh('wos');
-    if (fail.length) toast(fail.length + ' file' + (fail.length > 1 ? 's' : '') + ' not attached', 1, { desc: fail.join(' | ') });
-    else toast(done + ' file' + (done > 1 ? 's' : '') + ' attached to ' + woN(wo), 0, { desc: 'Also in Files: Inventory & Purchase / Work Orders / ' + wo })
-  }
-  async function woFileOpen(wo, id, btn) {
-    if (btn) btn.disabled = true; try {
-      const r = await run('api_woFileGet', wo, id), bin = atob(r.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++)u[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([u], { type: r.mime || 'application/octet-stream' }));
-      if (/^(application\/pdf|image\/|text\/)/.test(r.mime || '')) window.open(url, '_blank', 'noopener'); else { const a = document.createElement('a'); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove() }
-      setTimeout(() => URL.revokeObjectURL(url), 60000)
-    } catch (e) { toast('Could not open the file', 1, { desc: e.message }) } finally { if (btn) btn.disabled = false }
-  }
-  const WO_PRI = ['Normal', 'High', 'Urgent'], WO_ST = ['Payment not received', 'Payment received', 'Project no issued', 'On hold', 'Closed', 'Cancelled'], WO_MISC = ['Installation', 'Cartage', 'Packing', 'Taxes'];
-  let WOMISC = [];
-  function pctAmt(v, base) { v = String(v == null ? '' : v).replace(/[,\s\u20B9]/g, ''); if (!v) return 0; const m = v.match(/^(\d+(?:\.\d+)?)%$/); if (m) return Math.round(base * Math.min(100, +m[1])) / 100; return /^\d+(\.\d+)?$/.test(v) ? +v : NaN }
-  function woCalc() {
-    const box = $('#womoney'); if (!box) return; let sub = 0, bad = '';
-    const rows = WOFL.map(l => { const a = +l.amount || 0, d = pctAmt(l.discount, a); if (isNaN(d)) bad = 'Discount on ' + (l.product || 'a product') + ': enter 500 or 10%'; else if (d > a) bad = 'Discount on ' + (l.product || 'a product') + ' is more than its amount'; const net = Math.max(0, a - (d || 0)); sub += net; return { l, a, d: d || 0, net } });
-    const mis = WOMISC.map(m => { const v = pctAmt(m.val, sub); if (isNaN(v)) bad = (m.type || 'Charge') + ': enter 500 or 18%'; return { m, v: v || 0 } });
-    const total = sub + mis.reduce((x, y) => x + y.v, 0), sp = pctAmt(($('#wosp') || {}).value, total); if (isNaN(sp)) bad = 'Special discount: enter 500 or 5%'; else if (sp > total) bad = 'Special discount is more than the total';
-    const grand = Math.max(0, total - (sp || 0)), used = WOMISC.map(m => m.type);
-    box.innerHTML = '<div class="mh"><b>Breakdown</b></div><table class="mt"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Discount</th><th class="num">Net</th></tr></thead><tbody>' +
-      rows.map(r => '<tr><td>' + esc(r.l.product || '-') + '</td><td class="num">' + esc(r.l.qty || '') + '</td><td class="num">' + inr(r.a) + '</td><td class="num">' + (r.d ? '- ' + inr(r.d) + (/%$/.test(String(r.l.discount || '').trim()) ? ' (' + esc(String(r.l.discount).trim()) + ')' : '') : '-') + '</td><td class="num"><b>' + inr(r.net) + '</b></td></tr>').join('') +
-      '<tr class="st"><td colspan="4">Subtotal</td><td class="num"><b>' + inr(sub) + '</b></td></tr></tbody></table>' +
-      '<div class="mh"><b>Miscellaneous</b><span>Installation, cartage, packing, taxes - amount (5000) or % of the subtotal (18%)</span></div>' +
-      mis.map((x, i) => '<div class="mr"><select data-mt="' + i + '"><option value="">Choose...</option>' + WO_MISC.map(t => '<option' + (t === x.m.type ? ' selected' : '') + (t !== x.m.type && used.includes(t) ? ' disabled' : '') + '>' + t + '</option>').join('') + '</select><input data-mv="' + i + '" placeholder="5000 or 18%" value="' + esc(x.m.val || '') + '"><span class="num">' + inr(x.v) + '</span><button class="ib" type="button" data-mx="' + i + '" title="Remove">&#10005;</button></div>').join('') +
-      (WOMISC.length < WO_MISC.length ? '<button class="btn" type="button" id="womadd">+ Add charge</button>' : '') +
-      '<div class="mtot"><span>Total</span><b>' + inr(total) + '</b></div>' +
-      '<div class="mr sp"><label for="wosp">Special discount</label><input id="wosp" placeholder="2000 or 5%" value="' + esc(($('#wosp') || {}).value != null ? $('#wosp').value : WOSP0) + '"><span class="num">' + (sp ? '- ' + inr(sp) : '') + '</span><span></span></div>' +
-      '<div class="mtot grand"><span>Grand total</span><b>' + inr(grand) + '</b></div>' + (bad ? '<div class="mbad">' + esc(bad) + '</div>' : '');
-    WOSP0 = ($('#wosp') || {}).value || ''; return bad
-  }
-  let WOSP0 = '';
-  function woCalcKeep(t) { const id = t.id, mv = t.dataset.mv, pos = t.selectionStart; woCalc(); const n = id ? $('#' + id) : document.querySelector('#womoney [data-mv="' + mv + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos) } catch (e) { } } }
-  const parseMisc = v => String(v || '').split(' | ').map(x => { const i = x.indexOf(': '); return i > 0 ? { type: x.slice(0, i), val: x.slice(i + 2) } : null }).filter(Boolean);
-  function woRowsOf(wo) {
-    const c = CACHE.wos ? CACHE.wos.r : (CUR === 'wos' ? { h: H, d: D } : null); if (!c) return []; const i = c.h.indexOf('WO No') + 1;
-    return c.d.filter(r => !r.job && String(r[i]).trim().toUpperCase() === String(wo).trim().toUpperCase()).map(r => { const o = {}; c.h.forEach((h, j) => o[h] = r[j + 1]); return o })
-  }
-  function woSel(list, val, cls, attr) { const L = list.slice(); if (val && L.indexOf(val) < 0) L.unshift(val); return '<select class="' + (cls || '') + '" ' + attr + '><option value=""></option>' + L.map(x => '<option' + (x === val ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' }
-  function woLineRow(l, i) {
-    const P = (WOL && WOL.products) || [];
-    return '<tr><td>' + (P.length ? woSel(P, l.product, '', 'data-wl="' + i + '" data-f="product"').replace('<option value=""></option>', '<option value="">Choose...</option>') : '<input data-wl="' + i + '" data-f="product" placeholder="Product" value="' + esc(l.product || '') + '">') + '</td><td><input class="q" type="number" step="any" min="0" data-wl="' + i + '" data-f="qty" value="' + esc(l.qty || '') + '"></td><td><input class="q" type="number" step="any" min="0" data-wl="' + i + '" data-f="amount" placeholder="\u20B9" value="' + esc(l.amount || '') + '"></td><td><input class="q" data-wl="' + i + '" data-f="discount" placeholder="500 or 10%" value="' + esc(l.discount || '') + '"></td><td><input type="date" data-wl="' + i + '" data-f="dispatch" value="' + esc(l.dispatch || '') + '"></td><td><button class="ib" type="button" data-wx="' + i + '" title="Remove line">&#10005;</button></td></tr>'
-  }
-  function woLinesDraw() { const b = $('#wlb'); if (b) b.innerHTML = WOFL.map(woLineRow).join('') }
-  function woAdoptNote() {
-    const box = $('#woadopt'); if (!box) return; const v = ($('#mf [data-k="wo"]') || {}).value || ''; const o = !WOFE && woOf(v), mine = !WOFE && v && woRowsOf(v).length;
-    box.style.display = (o || mine) ? '' : 'none';
-    box.innerHTML = mine ? '<span class="warn">' + esc(woN(v)) + ' already exists in Work Orders - open it from the list to edit.</span>' : o ? '<span><b>' + esc(woN(o.wo)) + ' already exists in Production</b> (' + esc(woProds(o.items).map(i => i.product + ' x ' + i.qty).join(', ')) + '). Bring it in here to manage it from now on.</span> <button class="btn" type="button" id="woload">Load from Production</button>' : ''
-  }
-  function woProds(items) { const m = {}, out = []; items.forEach(it => { const k = String(it.product).toLowerCase(); if (!m[k]) { m[k] = { product: it.product, qty: it.qty, dispatch: toISO(it.dispatch) || '' }; out.push(m[k]) } else { const d = toISO(it.dispatch); if (d && (!m[k].dispatch || d > m[k].dispatch)) m[k].dispatch = d } }); return out }
-  async function openWoForm(wo, pj) {
-    await woLinkGet(); WOFE = wo || null; WOFA = false; WOFF = []; WOFP = !wo && pj ? pj.id : null; const rows = wo ? woRowsOf(wo) : [], r0 = rows[0] || (pj ? woFromProj(pj) : {});
-    WOFL = rows.length ? rows.map(r => ({ product: r['Product'], qty: r['Qty'], amount: r['Amount'] || '', discount: r['Discount'] || '', dispatch: toISO(r['Dispatch Date']) || '' })) : [{ product: '', qty: '', amount: '', discount: '', dispatch: '' }];
-    WOMISC = parseMisc(r0['Misc charges']); WOSP0 = r0['Special discount'] || '';
-    $('#mt').textContent = wo ? (/^pending/i.test(r0['WO No status'] || '') ? 'Edit order ' + wo + ' (WO No pending)' : 'Edit work order ' + wo) : WOFP ? 'New work order from ' + WOFP : 'New work order'; $('#me').textContent = '';
-    const inp = (k, lab, val, typ, req) => '<label class="f"><span>' + lab + (req ? ' <b class="req">*</b>' : '') + '</span><input data-k="' + k + '" type="' + (typ || 'text') + '" value="' + esc(val || '') + '"' + (k === 'wo' && wo ? ' readonly' : '') + '></label>';
-    const sel = (k, lab, list, val) => '<label class="f"><span>' + lab + '</span><select data-k="' + k + '">' + list.map(x => '<option' + (x === val ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>';
-    const held = wo ? /^pending/i.test(r0['WO No status'] || '') : true, canGive = held && /^waiting for wo no/i.test(r0['Production sync'] || '');
-    /* WO No is not asked when the order is made: the box appears only for accounts, once the BOM is published */
-    const woField = !wo ? '<input type="hidden" data-k="wo" value="">'
-      : held ? (canGive ? '<label class="f"><span>WO No <b class="req">*</b> <i style="font-style:normal;color:#b45309">BOM is published - give the WO No</i></span><input data-k="newWo" placeholder="e.g. 3301"></label>' : '') + '<input type="hidden" data-k="wo" value="' + esc(wo) + '">'
-        : inp('wo', 'WO No', wo, 'text', 1);
-    $('#mf').innerHTML = woField + inp('woDt', 'WO Dt', toISO(r0['WO Dt']) || isoToday(), 'date') + inp('client', 'Client', r0['Client']) + inp('project', 'Project No', r0['Project No']) +
-      sel('priority', 'Priority', WO_PRI, r0['Priority'] || 'Normal') + sel('status', 'Status', r0['Status'] && WO_ST.indexOf(r0['Status']) < 0 ? [r0['Status']].concat(WO_ST) : WO_ST, r0['Status'] || (r0['Project No'] ? 'Project no issued' : 'Payment not received')) + '<label class="f" style="grid-column:1/-1"><span>Notes</span><input data-k="notes" value="' + esc(r0['Notes'] || '') + '"></label>' + woInqHtml(r0) + woExtraHtml(r0) +
-      (wo && r0['Design'] ? '<div class="woinfo" style="grid-column:1/-1"><span><b>Design:</b> ' + esc(r0['Design']) + (r0['Design task'] ? ' &middot; Task ' + esc(r0['Design task']) : '') + '</span>' + (ME.m.includes('Admin') && !/^(approved|skipped)/i.test(r0['Design']) ? ' <button class="btn" type="button" id="woskip" title="This WO needs no design - send it straight to the BOM team">Skip design</button>' : '') + '</div>' : '') +
-      '<div class="woinfo" id="woadopt" style="display:none"></div>' +
-      '<div class="wlines"><table><thead><tr><th>Product *</th><th>Qty *</th><th>Amount (\u20B9)</th><th>Discount</th><th>Dispatch date</th><th></th></tr></thead><tbody id="wlb"></tbody></table></div>' +
-      '<button class="btn wadd" type="button" id="woaddl">+ Add product</button><div class="hint" style="grid-column:1/-1;color:var(--mut);font-size:12.5px">Job and stages are planned by the Production manager in Production planning.</div><div id="womoney"></div>' + woAttHtml(wo, woFilesOf(r0['Attachments'])) + '';
-    woLinesDraw(); woCalc(); woAdoptNote();
-    if (r0['Inquiry ID'] && !r0._files) run('api_projFiles', r0['Inquiry ID']).then(f => { const l = $('#woinql'); if (l) l.innerHTML = inqFilesHtml(r0['Inquiry ID'], f || []) }).catch(() => { const l = $('#woinql'); if (l) l.innerHTML = '<small style="color:var(--mut)">Could not load the inquiry files.</small>' });
-    const pji = $('#mf [data-k="project"]'); if (pji) pji.addEventListener('input', () => { const st = $('#mf [data-k="status"]'); if (pji.value.trim() && /^payment/i.test(st.value)) st.value = 'Project no issued'; else if (!pji.value.trim() && st.value === 'Project no issued') st.value = 'Payment not received' });
-    const wi = $('#mf [data-k="wo"]'); if (wi && !wo) { wi.oninput = woAdoptNote; setTimeout(() => { const c = $('#mf [data-k="client"]'); if (c) c.focus() }, 50) }
-    $('#mf').oninput = e => { const t = e.target; if (t.dataset.mv != null) { WOMISC[+t.dataset.mv].val = t.value; woCalcKeep(t); return } if (t.id === 'wosp') { woCalcKeep(t); return } const i = t.dataset.wl; if (i == null) return; WOFL[+i][t.dataset.f] = t.value; if (/^(amount|discount|qty|product)$/.test(t.dataset.f)) woCalc() };
-    $('#mf').onchange = e => { if (e.target.dataset.mt != null) { WOMISC[+e.target.dataset.mt].type = e.target.value; woCalc(); return } if (e.target.id === 'woattf') { woAttAdd(e.target.files); e.target.value = ''; return } const i = e.target.dataset.wl; if (i == null) return; WOFL[+i][e.target.dataset.f] = e.target.value }; $('#mf').onfocusin = null;
-    const dz = $('#woatt'); if (dz) { ['dragenter', 'dragover'].forEach(k => dz.addEventListener(k, ev => { ev.preventDefault(); dz.classList.add('drag') }));['dragleave', 'drop'].forEach(k => dz.addEventListener(k, ev => { ev.preventDefault(); dz.classList.remove('drag') })); dz.addEventListener('drop', ev => woAttAdd(ev.dataTransfer.files)) }
-    $('#mf').onclick = e => {
-      const x = e.target.closest('[data-wx]'); if (x) { if (WOFL.length > 1) { WOFL.splice(+x.dataset.wx, 1); woLinesDraw(); woCalc() } return }
-      if (e.target.id === 'woattb') { $('#woattf').click(); return }
-      if (e.target.id === 'womadd') { WOMISC.push({ type: WO_MISC.find(t => !WOMISC.some(m => m.type === t)) || '', val: '' }); woCalc(); const n = document.querySelectorAll('#womoney [data-mv]'); if (n.length) n[n.length - 1].focus(); return }
-      const mx = e.target.closest('[data-mx]'); if (mx) { WOMISC.splice(+mx.dataset.mx, 1); woCalc(); return }
-      const fo = e.target.closest('[data-fo]'); if (fo) { woFileOpen(WOFE, fo.dataset.fo, fo); return }
-      const pfo = e.target.closest('[data-pfo]'); if (pfo) { fileOpenVia('api_projFileGet', [pfo.dataset.inq, pfo.dataset.pfo], pfo); return }
-      const fx = e.target.closest('[data-fx]'); if (fx) { WOFF.splice(+fx.dataset.fx, 1); woAttAdd([]); return }
-      const fdl = e.target.closest('[data-fd]'); if (fdl) { const row = fdl.closest('.af'); fdl.disabled = true; runT({ s: 'Work Orders', a: 'Remove file' }, 'api_woFileDel', WOFE, fdl.dataset.fd).then(() => { row.remove(); drop('wos'); quietRefresh('wos'); toast('File removed', 0, { desc: 'It is in the Drive trash for 30 days if you need it back.' }) }).catch(er => { fdl.disabled = false; toast('Could not remove', 1, { desc: er.message }) }); return }
-      if (e.target.id === 'woskip') { const b = e.target; b.disabled = true; runT({ s: 'Work Orders', a: 'Skip design' }, 'api_woDesignSkip', WOFE).then(() => { toast(woN(WOFE) + ' - design skipped', 0, { desc: 'It is now waiting for BOM.' }); $('#modal').style.display = 'none'; drop('wos'); WOP = null; quietRefresh('wos') }).catch(er => { b.disabled = false; $('#me').textContent = er.message }); return }
-      if (e.target.id === 'woaddl') { WOFL.push({ product: '', qty: '', amount: '', discount: '', dispatch: '' }); woLinesDraw(); woCalc(); const n = document.querySelector('#wlb tr:last-child input'); if (n) n.focus(); return }
-      if (e.target.id === 'woload') {
-        const o = woOf(wi.value); if (!o) return; WOFA = true; wi.readOnly = true; WOFL = woProds(o.items);
-        const pr = $('#mf [data-k="priority"]'); if (pr && WO_PRI.indexOf(o.items[0].priority) >= 0) pr.value = o.items[0].priority; woLinesDraw(); $('#woadopt').innerHTML = '<span>Loaded ' + WOFL.length + ' product(s) from Production - check them and save. Their jobs and stages stay as planned.</span>'
-      }
-    };
-    $('#modal').querySelector('.box').classList.add('wide'); $('#modal').style.display = 'flex'; $('#ms').textContent = wo ? 'Save changes' : 'Create WO';
-    $('#mc').onclick = () => { $('#modal').style.display = 'none'; $('#ms').textContent = 'Save' };
-    $('#ms').onclick = async () => {
-      const o = {}; document.querySelectorAll('#mf [data-k]').forEach(el => o[el.dataset.k] = el.value.trim()); o.lines = WOFL.filter(l => l.product || l.qty); o.edit = !!WOFE; o.adopt = WOFA;
-      if (o.newWo === '' && $('#mf [data-k="newWo"]') && !$('#mf [data-k="newWo"]').disabled) { $('#me').textContent = 'Enter the WO No - the BOM is published and waiting for it.'; return }
-      if (!o.lines.length || o.lines.some(l => !String(l.product).trim() || !(Number(l.qty) > 0))) { $('#me').textContent = 'Every line needs a Product and a Qty above 0.'; return }
-      { const bad = woCalc(); if (bad) { $('#me').textContent = bad; return } } o.misc = WOMISC.filter(m => m.type || m.val); o.special = ($('#wosp') || {}).value || '';
-      o.extra = {}; document.querySelectorAll('#mf [data-xk]').forEach(el => o.extra[el.dataset.xk] = el.value.trim()); if (WOFP && !o.edit) o.fromProject = WOFP;
-      const miss = WOC.filter(c => c.r && !o.extra[c.n]).map(c => c.n); if (miss.length) { $('#me').textContent = miss.join(', ') + (miss.length > 1 ? ' are' : ' is') + ' required.'; return }
-      const b = $('#ms'); b.classList.add('spin'); b.disabled = true; $('#me').textContent = '';
-      try {
-        const r = await runT({ s: 'Work Orders', a: o.edit ? 'Edit WO' : o.fromProject ? 'New WO from inquiry' : 'New WO' }, 'api_woSave', o); if (o.fromProject) { drop('projects'); projClosedGet(true) } $('#modal').style.display = 'none'; $('#ms').textContent = 'Save';
-        if (r.given) { toast('WO ' + r.wo + ' given', 0, { desc: 'Order ' + r.was + ' is now WO ' + r.wo + ' - sending it to Production and Inventory...' }); drop('prod'); projClosedGet(true) }
-        else toast((o.edit ? 'Saved ' : 'Created ') + (r.pendingNo ? 'order ' + r.wo + ' (WO No pending)' : woN(r.wo)), 0, { desc: r.lines + ' product' + (r.lines > 1 ? 's' : '') + (r.push ? ' - updating Production...' : r.design ? ' - Project No filled: sending it to the Design lead...' : r.waitProject ? ' - it goes to the Design lead once the Project No is filled.' : ' - sent to the BOM team. It goes to Production when its BOM is published.') });
-        drop('wos'); WOP = null; quietRefresh('wos'); if (r.push) woSync(r.wo);
-        const up = WOFF.slice(); WOFF = []; (up.length ? woUpload(r.wo, up) : Promise.resolve()).then(() => { if (r.design) woDesign(r.wo) })
-      }
-      catch (e) { $('#me').textContent = e.message; if (/no longer exists/.test(e.message)) { drop('wos'); quietRefresh('wos') } }
-      finally { b.classList.remove('spin'); b.disabled = false }
-    }
-  }
-  function woSync(wo) {
-    runT({ s: 'Work Orders', a: 'Send to Production' }, 'api_woSync', wo).then(r => { if (r.waiting) { drop('wos'); quietRefresh('wos'); return } if (r.ok) run('api_bomSync').catch(() => { }); toast(r.ok ? woN(wo) + ' is in Production planning' : woN(wo) + ' not sent to Production', !r.ok, { desc: r.ok ? r.msg : r.msg.replace(/^Failed: /, '') + ' - click its Production sync badge to retry.' }); drop('wos'); quietRefresh('wos'); if (r.ok) woLinkGet(true).then(() => { if (CUR === 'wos' || CUR === 'prod') draw() }) })
-    .catch(e => toast(woN(wo) + ' not sent to Production', 1, { desc: e.message }))
-  }
-  function woDesign(wo) {
-    runT({ s: 'Work Orders', a: 'Design task' }, 'api_woDesign', wo).then(r => {
-      drop('wos'); quietRefresh('wos'); if (r.waiting) return;
-      toast(r.ok ? woN(wo) + ' sent to Design' : woN(wo) + ' - design task not created', !r.ok, { desc: r.ok ? (r.task ? 'Task ' + r.task + ' - ' : '') + r.msg + '. When the task is Done, the WO goes to the BOM team.' : String(r.msg || '').replace(/^Failed: /, '') + ' - click the Design badge to retry.' })
-    })
-    .catch(e => toast(woN(wo) + ' - design task not created', 1, { desc: e.message }))
-  }
-  let DSYNC = 0;
-  function designSyncSoon() { if (Date.now() - DSYNC < 120000) return; DSYNC = Date.now(); run('api_designSync').then(r => { if (r && r.changed) { drop('wos'); WOP = null; if (CUR === 'wos') quietRefresh('wos'); if (CUR === 'prod') bomPendGet(true) } }).catch(() => { }) }
-  function woRelease(wo) {
-    runT({ s: 'BOM', a: 'Send WO to Production' }, 'api_woRelease', wo).then(r => {
-      drop('wos');
-      if (r.inWorkOrders && r.ok === false) toast(woN(wo) + ' not sent to Production', 1, { desc: String(r.msg || '').replace(/^Failed: /, '') + ' - it will be retried automatically every 15 minutes.' });
-      else if (r.inWorkOrders && r.ok) toast(woN(wo) + ' is in Production', 0, { desc: 'Work order and BOM sent to Production planning.' });
-      else if (r.bom && r.bom.ok) toast('BOM sent to Production', 0, { desc: woN(wo) + ' materials are now in Production planning.' });
-      WOL = null
-    }).catch(e => toast(woN(wo) + ' not sent to Production', 1, { desc: e.message }))
-  }
-  function woPanel(w) {
-    WOS = w; const list = WOALL ? w : w.slice(0, 8), tot = w.reduce((a, x) => a + x.lines, 0);
-    return '<div class="panel" id="wop"><div class="woh"><h3>BOM by WO <span>' + w.length + ' WOs &middot; ' + tot + ' lines</span></h3></div><div class="wrap"><table class="wot"><thead><tr><th>WO#</th><th>Project No</th><th>WO Dt</th><th class="num">Lines</th><th class="num">Issued</th><th class="num">Part</th><th class="num">Short</th><th style="min-width:140px">Progress</th><th>Status</th></tr></thead><tbody>'
-      + list.map((x, i) => {
-        const pc = x.lines ? Math.round(x.issued / x.lines * 100) : 0, st = x.draft ? 'Draft' : pc === 100 ? 'Fully issued' : x.issued || x.part ? 'In progress' : 'Open';
-        return '<tr style="animation-delay:' + i * 25 + 'ms"><td><span class="id" data-wog="' + esc(x.wo) + '" style="cursor:pointer" title="Open this WO in BOM">' + esc(x.wo) + '</span></td><td>' + esc(x.project || '-') + '</td><td>' + esc(x.dt || '-') + '</td><td class="num"><b>' + x.lines + '</b></td><td class="num">' + x.issued + '</td><td class="num">' + x.part + '</td><td class="num">' + (x.short ? '<span class="b r">' + x.short + '</span>' : '0') + '</td><td><div class="wbar"><i data-w="' + pc + '"></i></div><small class="wpc">' + pc + '%</small></td><td>' + '<span class="b ' + ({ 'Draft': 'a', 'Fully issued': 'g', 'In progress': 'i' }[st] || '') + '">' + st + '</span>' + '</td></tr>'
-      }).join('')
-      + '</tbody></table></div>' + (w.length > 8 ? '<button class="btn" id="woall" style="margin-top:10px">' + (WOALL ? 'Show fewer' : 'Show all ' + w.length + ' WOs') + '</button>' : '') + '</div>'
-  }
-  function downloadWoPdf(wo) {
-    try { woSeen(String(wo)) } catch (e) { }
-    if (!window.jspdf) { toast('The PDF engine is still loading - please try again in a moment.', 1); return }
-    const g = (r, n) => { const i = H.indexOf(n); return i < 0 ? '' : String(r[i + 1] == null ? '' : r[i + 1]).trim() };
-    const rows = D.filter(r => !r.job && g(r, 'WO#') === String(wo)); if (!rows.length) { toast('No lines found for WO ' + wo, 1); return }
-    const f = (m, n) => { const i = MATS.h.indexOf(n); return i > 0 ? String(m[i + 1] == null ? '' : m[i + 1]).trim() : '' };
-    const info = { wo: String(wo), project: rows.map(r => g(r, 'Project No')).find(Boolean) || '', date: g(rows[0], 'WO Dt'), pdd: rows.map(r => g(r, 'PDD Shutter')).find(Boolean) || '', status: g(rows[0], 'WO Status'), created: g(rows[0], 'Created by') };
-    const lines = rows.map(r => {
-      const id = g(r, 'Material ID'), m = MATID[id] || [];
-      return {
-        id: id, name: f(m, 'Product') || g(r, 'Product') || id, unit: f(m, 'Unit'), qty: g(r, 'Order Qty'),
-        detail: ['Finish', 'Thickness', 'Size', 'Brand', 'Code'].map(n => { const v = f(m, n); return v && v !== '-' ? n + ': ' + v : '' }).filter(Boolean).join('  |  ')
-      }
-    });
-    try {
-      const doc = makeWoPdf(window.jspdf.jsPDF, info, lines, JAROI_LOGO, ME.u), name = 'Jaroi_BOM_WO-' + String(wo).replace(/[^\w.-]+/g, '_') + '.pdf';
-      try { doc.save(name) } catch (e) { window.open(doc.output('bloburl'), '_blank') } toast('PDF ready: ' + name)
-    } catch (e) { toast('Could not create the PDF: ' + e.message, 1) }
-  }
+function woFromProj(pj){const v=pj.vals||{},r={};WOC.forEach(c=>{if(v[c.n]!=null)r[c.n]=v[c.n]});if(v['Project No'])r['Project No']=v['Project No'];r['Client']=v['Client Name']||'';   /* only shared columns - never the inquiry's own Status */
+ r['Inquiry ID']=pj.id;r['Sales person']=v['Sales Team Member']||'';r['Quotation#']=v['Quotation#']||'';r['Quotation dt']=v['Quotation dt']||'';r['Phone#']=v['Phone#']||'';r._files=pj.files||[];return r}
+function woInqHtml(r0){const ro=(lab,v)=>'<label class="f"><span>'+lab+'</span><input value="'+esc(v||'')+'" disabled style="opacity:.75"></label>';
+ return (r0['Inquiry ID']?ro('Inquiry ID',r0['Inquiry ID'])+ro('Sales person',r0['Sales person']):'')+
+  '<label class="f"><span>Quotation#</span><input data-k="qno" value="'+esc(r0['Quotation#']||'')+'"></label><label class="f"><span>Quotation dt</span><input data-k="qdt" type="date" value="'+esc(toISO(r0['Quotation dt'])||'')+'"></label>'+
+  '<label class="f"><span>Phone#</span><input data-k="phone" value="'+esc(r0['Phone#']||'')+'"></label><div></div>'+
+  (r0['Inquiry ID']?'<div class="woatt" id="woinqf" style="grid-column:1/-1"><div class="ah"><b>Files from the inquiry</b><span>'+esc(r0['Inquiry ID'])+' - attached by sales</span></div><div class="al" id="woinql">'+inqFilesHtml(r0['Inquiry ID'],r0._files)+'</div></div>':'')}
+function inqFilesHtml(inq,files){if(files==null)return '<small style="color:var(--mut)">Loading...</small>';if(!files.length)return '<small style="color:var(--mut)">No files attached to the inquiry.</small>';
+ return files.map(f=>'<div class="af"><span class="n" title="'+esc(f.name)+'">'+esc(f.name)+'</span><small>'+kb(f.size)+'</small><button class="btn" type="button" data-pfo="'+esc(f.id)+'" data-inq="'+esc(inq)+'">Open</button></div>').join('')}
+function woExtraHtml(r0){if(!WOC.length)return '';return WOC.map(c=>{const v=r0[c.n]==null?'':String(r0[c.n]),lab='<span>'+esc(c.n)+(c.r?' <b class="req">*</b>':'')+'</span>';
+ if(c.t==='o')return '<label class="f">'+lab+'<select data-xk="'+esc(c.n)+'"><option value=""></option>'+String(c.o||'').split('|').map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
+ return '<label class="f">'+lab+'<input data-xk="'+esc(c.n)+'" type="'+(c.t==='d'?'date':c.t==='n'?'number':'text')+'"'+(c.t==='n'?' step="any"':'')+' value="'+esc(c.t==='d'?(toISO(v)||''):v)+'"></label>'}).join('')}
+let NNO=[];
+function projClosedGet(force){if(!CFG.wos)return;run('api_woInbox').then(x=>{PCL=(x&&x.proj)||[];NNO=(x&&x.needNo)||[];const r=PCL;const n=PCL.length+NNO.length;
+ if(PCLN>=0&&n>PCLN&&CUR!=='wos')toast(n-PCLN===1?'New item for accounts':(n-PCLN)+' new items for accounts',0,{desc:PCL.map(p=>(p.vals['Client Name']||p.id)).concat(NNO.map(w=>'WO No for '+w.ref)).slice(-(n-PCLN)).join(', '),action:{label:'Open',fn:()=>go('wos')}});
+ PCLN=n;setBadge('wos',n);if(CUR==='wos')draw()}).catch(()=>{})}
+function projBar(){if(CUR!=='wos')return '';return needNoBar()+projBar1()}
+function needNoBar(){if(!NNO.length)return '';
+ return '<div class="wwait"><div class="wh"><b>BOM ready - give the WO No</b><span>'+NNO.length+' order'+(NNO.length>1?'s':'')+' with design approved and BOM published. Once you enter the WO No it goes to Production and Inventory.</span></div><div class="wl">'+
+  NNO.map(w=>'<button class="wchip" data-nn="'+esc(w.ref)+'"><span class="t1">'+esc(w.client||w.ref)+' <span class="newt">BOM ready</span></span><span class="t2">Ref '+esc(w.ref)+(w.project&&w.project!==w.ref?' - Project '+esc(w.project):'')+'</span><span class="t2">'+esc(w.items.join(', '))+'</span><span class="t2"><b>Give WO No</b></span></button>').join('')+'</div></div>'}
+function projBar1(){if(!PCL||!PCL.length)return '';
+ return '<div class="wwait"><div class="wh"><b>Closed projects waiting for a work order</b><span>'+PCL.length+' from New Project. Click one - the work order is filled in from the inquiry; add the rest.</span></div><div class="wl">'+
+  PCL.map(p=>{const v=p.vals;return '<button class="wchip" data-pj="'+esc(p.id)+'"><span class="t1">'+esc(v['Client Name']||p.id)+' <span class="newt">Closed</span></span><span class="t2">'+esc(p.id+(v['Sales Team Member']?' - '+v['Sales Team Member']:''))+'</span><span class="t2">'+esc([v['Quotation#']?'Quotation '+v['Quotation#']:'',v['Industry vertical']||''].filter(Boolean).join(' - ')||' ')+'</span><span class="t2"><b>Create work order</b></span></button>'}).join('')+'</div></div>'}
+let WOFF=[];
+function woAttHtml(wo,have){return '<div class="woatt" id="woatt"><div class="ah"><b>Attachments</b><span>Drawings, client files, photos - up to 25 MB each. Drop files here or</span><button class="btn" type="button" id="woattb">Attach files</button><input type="file" id="woattf" multiple hidden></div><div class="al" id="woattl">'+woAttList(wo,have)+'</div></div>'}
+function woAttList(wo,have){return (have||[]).map(f=>'<div class="af"><span class="n" title="'+esc(f.name)+'">'+esc(f.name)+'</span><small>'+kb(f.size)+'</small><button class="btn" type="button" data-fo="'+esc(f.id)+'">Open</button><button class="ib" type="button" data-fd="'+esc(f.id)+'" title="Remove this file">&#10005;</button></div>').join('')+
+ WOFF.map((f,i)=>'<div class="af new"><span class="n" title="'+esc(f.name)+'">'+esc(f.name)+'</span><small>'+kb(f.size)+' - uploads when you save</small><button class="ib" type="button" data-fx="'+i+'" title="Remove">&#10005;</button></div>').join('')}
+function woAttAdd(list){const bad=[];[...list].forEach(f=>{if(f.size>WO_FMAX)bad.push(f.name);else if(!WOFF.some(x=>x.name===f.name&&x.size===f.size))WOFF.push(f)});
+ if(bad.length)toast('Too large (max 25 MB)',1,{desc:bad.join(', ')});const l=$('#woattl');if(l)l.innerHTML=woAttList(WOFE,woFilesOf((woRowsOf(WOFE||'')[0]||{})['Attachments']))}
+async function woUpload(wo,files){let done=0;const fail=[];
+ for(const f of files){toast('Uploading '+(done+fail.length+1)+' of '+files.length+' - '+f.name,0,{desc:woN(wo)});
+  try{await runT({s:'Work Orders',a:'Attach file'},'api_woFileAdd',wo,{name:f.name,mime:f.type||'application/octet-stream',data:await b64of(f)});done++}catch(e){fail.push(f.name+': '+e.message)}}
+ drop('wos');quietRefresh('wos');
+ if(fail.length)toast(fail.length+' file'+(fail.length>1?'s':'')+' not attached',1,{desc:fail.join(' | ')});
+ else toast(done+' file'+(done>1?'s':'')+' attached to '+woN(wo),0,{desc:'Also in Files: Inventory & Purchase / Work Orders / '+wo})}
+async function woFileOpen(wo,id,btn){if(btn)btn.disabled=true;try{const r=await run('api_woFileGet',wo,id),bin=atob(r.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const url=URL.createObjectURL(new Blob([u],{type:r.mime||'application/octet-stream'}));
+ if(/^(application\/pdf|image\/|text\/)/.test(r.mime||''))window.open(url,'_blank','noopener');else{const a=document.createElement('a');a.href=url;a.download=r.name;document.body.appendChild(a);a.click();a.remove()}
+ setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){toast('Could not open the file',1,{desc:e.message})}finally{if(btn)btn.disabled=false}}
+const WO_PRI=['Normal','High','Urgent'],WO_ST=['Payment not received','Payment received','Project no issued','On hold','Closed','Cancelled'],WO_MISC=['Installation','Cartage','Packing','Taxes'];
+let WOMISC=[];
+function pctAmt(v,base){v=String(v==null?'':v).replace(/[,\s\u20B9]/g,'');if(!v)return 0;const m=v.match(/^(\d+(?:\.\d+)?)%$/);if(m)return Math.round(base*Math.min(100,+m[1]))/100;return /^\d+(\.\d+)?$/.test(v)?+v:NaN}
+function woCalc(){const box=$('#womoney');if(!box)return;let sub=0,bad='';
+ const rows=WOFL.map(l=>{const a=+l.amount||0,d=pctAmt(l.discount,a);if(isNaN(d))bad='Discount on '+(l.product||'a product')+': enter 500 or 10%';else if(d>a)bad='Discount on '+(l.product||'a product')+' is more than its amount';const net=Math.max(0,a-(d||0));sub+=net;return {l,a,d:d||0,net}});
+ const mis=WOMISC.map(m=>{const v=pctAmt(m.val,sub);if(isNaN(v))bad=(m.type||'Charge')+': enter 500 or 18%';return {m,v:v||0}});
+ const total=sub+mis.reduce((x,y)=>x+y.v,0),sp=pctAmt(($('#wosp')||{}).value,total);if(isNaN(sp))bad='Special discount: enter 500 or 5%';else if(sp>total)bad='Special discount is more than the total';
+ const grand=Math.max(0,total-(sp||0)),used=WOMISC.map(m=>m.type);
+ box.innerHTML='<div class="mh"><b>Breakdown</b></div><table class="mt"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Discount</th><th class="num">Net</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td>'+esc(r.l.product||'-')+'</td><td class="num">'+esc(r.l.qty||'')+'</td><td class="num">'+inr(r.a)+'</td><td class="num">'+(r.d?'- '+inr(r.d)+(/%$/.test(String(r.l.discount||'').trim())?' ('+esc(String(r.l.discount).trim())+')':''):'-')+'</td><td class="num"><b>'+inr(r.net)+'</b></td></tr>').join('')+
+  '<tr class="st"><td colspan="4">Subtotal</td><td class="num"><b>'+inr(sub)+'</b></td></tr></tbody></table>'+
+  '<div class="mh"><b>Miscellaneous</b><span>Installation, cartage, packing, taxes - amount (5000) or % of the subtotal (18%)</span></div>'+
+  mis.map((x,i)=>'<div class="mr"><select data-mt="'+i+'"><option value="">Choose...</option>'+WO_MISC.map(t=>'<option'+(t===x.m.type?' selected':'')+(t!==x.m.type&&used.includes(t)?' disabled':'')+'>'+t+'</option>').join('')+'</select><input data-mv="'+i+'" placeholder="5000 or 18%" value="'+esc(x.m.val||'')+'"><span class="num">'+inr(x.v)+'</span><button class="ib" type="button" data-mx="'+i+'" title="Remove">&#10005;</button></div>').join('')+
+  (WOMISC.length<WO_MISC.length?'<button class="btn" type="button" id="womadd">+ Add charge</button>':'')+
+  '<div class="mtot"><span>Total</span><b>'+inr(total)+'</b></div>'+
+  '<div class="mr sp"><label for="wosp">Special discount</label><input id="wosp" placeholder="2000 or 5%" value="'+esc(($('#wosp')||{}).value!=null?$('#wosp').value:WOSP0)+'"><span class="num">'+(sp?'- '+inr(sp):'')+'</span><span></span></div>'+
+  '<div class="mtot grand"><span>Grand total</span><b>'+inr(grand)+'</b></div>'+(bad?'<div class="mbad">'+esc(bad)+'</div>':'');
+ WOSP0=($('#wosp')||{}).value||'';return bad}
+let WOSP0='';
+function woCalcKeep(t){const id=t.id,mv=t.dataset.mv,pos=t.selectionStart;woCalc();const n=id?$('#'+id):document.querySelector('#womoney [data-mv="'+mv+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+const parseMisc=v=>String(v||'').split(' | ').map(x=>{const i=x.indexOf(': ');return i>0?{type:x.slice(0,i),val:x.slice(i+2)}:null}).filter(Boolean);
+function woRowsOf(wo){const c=CACHE.wos?CACHE.wos.r:(CUR==='wos'?{h:H,d:D}:null);if(!c)return [];const i=c.h.indexOf('WO No')+1;
+ return c.d.filter(r=>!r.job&&String(r[i]).trim().toUpperCase()===String(wo).trim().toUpperCase()).map(r=>{const o={};c.h.forEach((h,j)=>o[h]=r[j+1]);return o})}
+function woSel(list,val,cls,attr){const L=list.slice();if(val&&L.indexOf(val)<0)L.unshift(val);return '<select class="'+(cls||'')+'" '+attr+'><option value=""></option>'+L.map(x=>'<option'+(x===val?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
+function woLineRow(l,i){const P=(WOL&&WOL.products)||[];
+ return '<tr><td>'+(P.length?woSel(P,l.product,'','data-wl="'+i+'" data-f="product"').replace('<option value=""></option>','<option value="">Choose...</option>'):'<input data-wl="'+i+'" data-f="product" placeholder="Product" value="'+esc(l.product||'')+'">')+'</td><td><input class="q" type="number" step="any" min="0" data-wl="'+i+'" data-f="qty" value="'+esc(l.qty||'')+'"></td><td><input class="q" type="number" step="any" min="0" data-wl="'+i+'" data-f="amount" placeholder="\u20B9" value="'+esc(l.amount||'')+'"></td><td><input class="q" data-wl="'+i+'" data-f="discount" placeholder="500 or 10%" value="'+esc(l.discount||'')+'"></td><td><input type="date" data-wl="'+i+'" data-f="dispatch" value="'+esc(l.dispatch||'')+'"></td><td><button class="ib" type="button" data-wx="'+i+'" title="Remove line">&#10005;</button></td></tr>'}
+function woLinesDraw(){const b=$('#wlb');if(b)b.innerHTML=WOFL.map(woLineRow).join('')}
+function woAdoptNote(){const box=$('#woadopt');if(!box)return;const v=($('#mf [data-k="wo"]')||{}).value||'';const o=!WOFE&&woOf(v),mine=!WOFE&&v&&woRowsOf(v).length;
+ box.style.display=(o||mine)?'':'none';
+ box.innerHTML=mine?'<span class="warn">'+esc(woN(v))+' already exists in Work Orders - open it from the list to edit.</span>':o?'<span><b>'+esc(woN(o.wo))+' already exists in Production</b> ('+esc(woProds(o.items).map(i=>i.product+' x '+i.qty).join(', '))+'). Bring it in here to manage it from now on.</span> <button class="btn" type="button" id="woload">Load from Production</button>':''}
+function woProds(items){const m={},out=[];items.forEach(it=>{const k=String(it.product).toLowerCase();if(!m[k]){m[k]={product:it.product,qty:it.qty,dispatch:toISO(it.dispatch)||''};out.push(m[k])}else{const d=toISO(it.dispatch);if(d&&(!m[k].dispatch||d>m[k].dispatch))m[k].dispatch=d}});return out}
+async function openWoForm(wo,pj){await woLinkGet();WOFE=wo||null;WOFA=false;WOFF=[];WOFP=!wo&&pj?pj.id:null;const rows=wo?woRowsOf(wo):[],r0=rows[0]||(pj?woFromProj(pj):{});
+ WOFL=rows.length?rows.map(r=>({product:r['Product'],qty:r['Qty'],amount:r['Amount']||'',discount:r['Discount']||'',dispatch:toISO(r['Dispatch Date'])||''})):[{product:'',qty:'',amount:'',discount:'',dispatch:''}];
+ WOMISC=parseMisc(r0['Misc charges']);WOSP0=r0['Special discount']||'';
+ $('#mt').textContent=wo?(/^pending/i.test(r0['WO No status']||'')?'Edit order '+wo+' (WO No pending)':'Edit work order '+wo):WOFP?'New work order from '+WOFP:'New work order';$('#me').textContent='';
+ const inp=(k,lab,val,typ,req)=>'<label class="f"><span>'+lab+(req?' <b class="req">*</b>':'')+'</span><input data-k="'+k+'" type="'+(typ||'text')+'" value="'+esc(val||'')+'"'+(k==='wo'&&wo?' readonly':'')+'></label>';
+ const sel=(k,lab,list,val)=>'<label class="f"><span>'+lab+'</span><select data-k="'+k+'">'+list.map(x=>'<option'+(x===val?' selected':'')+'>'+x+'</option>').join('')+'</select></label>';
+ const held=wo?/^pending/i.test(r0['WO No status']||''):true,canGive=held&&/^waiting for wo no/i.test(r0['Production sync']||'');
+ /* WO No is not asked when the order is made: the box appears only for accounts, once the BOM is published */
+ const woField=!wo?'<input type="hidden" data-k="wo" value="">'
+  :held?(canGive?'<label class="f"><span>WO No <b class="req">*</b> <i style="font-style:normal;color:#b45309">BOM is published - give the WO No</i></span><input data-k="newWo" placeholder="e.g. 3301"></label>':'')+'<input type="hidden" data-k="wo" value="'+esc(wo)+'">'
+  :inp('wo','WO No',wo,'text',1);
+ $('#mf').innerHTML=woField+inp('woDt','WO Dt',toISO(r0['WO Dt'])||isoToday(),'date')+inp('client','Client',r0['Client'])+inp('project','Project No',r0['Project No'])+
+  sel('priority','Priority',WO_PRI,r0['Priority']||'Normal')+sel('status','Status',r0['Status']&&WO_ST.indexOf(r0['Status'])<0?[r0['Status']].concat(WO_ST):WO_ST,r0['Status']||(r0['Project No']?'Project no issued':'Payment not received'))+'<label class="f" style="grid-column:1/-1"><span>Notes</span><input data-k="notes" value="'+esc(r0['Notes']||'')+'"></label>'+woInqHtml(r0)+woExtraHtml(r0)+
+  (wo&&r0['Design']?'<div class="woinfo" style="grid-column:1/-1"><span><b>Design:</b> '+esc(r0['Design'])+(r0['Design task']?' &middot; Task '+esc(r0['Design task']):'')+'</span>'+(ME.m.includes('Admin')&&!/^(approved|skipped)/i.test(r0['Design'])?' <button class="btn" type="button" id="woskip" title="This WO needs no design - send it straight to the BOM team">Skip design</button>':'')+'</div>':'')+
+  '<div class="woinfo" id="woadopt" style="display:none"></div>'+
+  '<div class="wlines"><table><thead><tr><th>Product *</th><th>Qty *</th><th>Amount (\u20B9)</th><th>Discount</th><th>Dispatch date</th><th></th></tr></thead><tbody id="wlb"></tbody></table></div>'+
+  '<button class="btn wadd" type="button" id="woaddl">+ Add product</button><div class="hint" style="grid-column:1/-1;color:var(--mut);font-size:12.5px">Job and stages are planned by the Production manager in Production planning.</div><div id="womoney"></div>'+woAttHtml(wo,woFilesOf(r0['Attachments']))+'';
+ woLinesDraw();woCalc();woAdoptNote();
+ if(r0['Inquiry ID']&&!r0._files)run('api_projFiles',r0['Inquiry ID']).then(f=>{const l=$('#woinql');if(l)l.innerHTML=inqFilesHtml(r0['Inquiry ID'],f||[])}).catch(()=>{const l=$('#woinql');if(l)l.innerHTML='<small style="color:var(--mut)">Could not load the inquiry files.</small>'});
+ const pji=$('#mf [data-k="project"]');if(pji)pji.addEventListener('input',()=>{const st=$('#mf [data-k="status"]');if(pji.value.trim()&&/^payment/i.test(st.value))st.value='Project no issued';else if(!pji.value.trim()&&st.value==='Project no issued')st.value='Payment not received'});
+ const wi=$('#mf [data-k="wo"]');if(wi&&!wo){wi.oninput=woAdoptNote;setTimeout(()=>{const c=$('#mf [data-k="client"]');if(c)c.focus()},50)}
+ $('#mf').oninput=e=>{const t=e.target;if(t.dataset.mv!=null){WOMISC[+t.dataset.mv].val=t.value;woCalcKeep(t);return}if(t.id==='wosp'){woCalcKeep(t);return}const i=t.dataset.wl;if(i==null)return;WOFL[+i][t.dataset.f]=t.value;if(/^(amount|discount|qty|product)$/.test(t.dataset.f))woCalc()};
+ $('#mf').onchange=e=>{if(e.target.dataset.mt!=null){WOMISC[+e.target.dataset.mt].type=e.target.value;woCalc();return}if(e.target.id==='woattf'){woAttAdd(e.target.files);e.target.value='';return}const i=e.target.dataset.wl;if(i==null)return;WOFL[+i][e.target.dataset.f]=e.target.value};$('#mf').onfocusin=null;
+ const dz=$('#woatt');if(dz){['dragenter','dragover'].forEach(k=>dz.addEventListener(k,ev=>{ev.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(k=>dz.addEventListener(k,ev=>{ev.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',ev=>woAttAdd(ev.dataTransfer.files))}
+ $('#mf').onclick=e=>{const x=e.target.closest('[data-wx]');if(x){if(WOFL.length>1){WOFL.splice(+x.dataset.wx,1);woLinesDraw();woCalc()}return}
+  if(e.target.id==='woattb'){$('#woattf').click();return}
+  if(e.target.id==='womadd'){WOMISC.push({type:WO_MISC.find(t=>!WOMISC.some(m=>m.type===t))||'',val:''});woCalc();const n=document.querySelectorAll('#womoney [data-mv]');if(n.length)n[n.length-1].focus();return}
+  const mx=e.target.closest('[data-mx]');if(mx){WOMISC.splice(+mx.dataset.mx,1);woCalc();return}
+  const fo=e.target.closest('[data-fo]');if(fo){woFileOpen(WOFE,fo.dataset.fo,fo);return}
+  const pfo=e.target.closest('[data-pfo]');if(pfo){fileOpenVia('api_projFileGet',[pfo.dataset.inq,pfo.dataset.pfo],pfo);return}
+  const fx=e.target.closest('[data-fx]');if(fx){WOFF.splice(+fx.dataset.fx,1);woAttAdd([]);return}
+  const fdl=e.target.closest('[data-fd]');if(fdl){const row=fdl.closest('.af');fdl.disabled=true;runT({s:'Work Orders',a:'Remove file'},'api_woFileDel',WOFE,fdl.dataset.fd).then(()=>{row.remove();drop('wos');quietRefresh('wos');toast('File removed',0,{desc:'It is in the Drive trash for 30 days if you need it back.'})}).catch(er=>{fdl.disabled=false;toast('Could not remove',1,{desc:er.message})});return}
+  if(e.target.id==='woskip'){const b=e.target;b.disabled=true;runT({s:'Work Orders',a:'Skip design'},'api_woDesignSkip',WOFE).then(()=>{toast(woN(WOFE)+' - design skipped',0,{desc:'It is now waiting for BOM.'});$('#modal').style.display='none';drop('wos');WOP=null;quietRefresh('wos')}).catch(er=>{b.disabled=false;$('#me').textContent=er.message});return}
+  if(e.target.id==='woaddl'){WOFL.push({product:'',qty:'',amount:'',discount:'',dispatch:''});woLinesDraw();woCalc();const n=document.querySelector('#wlb tr:last-child input');if(n)n.focus();return}
+  if(e.target.id==='woload'){const o=woOf(wi.value);if(!o)return;WOFA=true;wi.readOnly=true;WOFL=woProds(o.items);
+   const pr=$('#mf [data-k="priority"]');if(pr&&WO_PRI.indexOf(o.items[0].priority)>=0)pr.value=o.items[0].priority;woLinesDraw();$('#woadopt').innerHTML='<span>Loaded '+WOFL.length+' product(s) from Production - check them and save. Their jobs and stages stay as planned.</span>'}};
+ $('#modal').querySelector('.box').classList.add('wide');$('#modal').style.display='flex';$('#ms').textContent=wo?'Save changes':'Create WO';
+ $('#mc').onclick=()=>{$('#modal').style.display='none';$('#ms').textContent='Save'};
+ $('#ms').onclick=async()=>{const o={};document.querySelectorAll('#mf [data-k]').forEach(el=>o[el.dataset.k]=el.value.trim());o.lines=WOFL.filter(l=>l.product||l.qty);o.edit=!!WOFE;o.adopt=WOFA;
+  if(o.newWo===''&&$('#mf [data-k="newWo"]')&&!$('#mf [data-k="newWo"]').disabled){$('#me').textContent='Enter the WO No - the BOM is published and waiting for it.';return}
+  if(!o.lines.length||o.lines.some(l=>!String(l.product).trim()||!(Number(l.qty)>0))){$('#me').textContent='Every line needs a Product and a Qty above 0.';return}
+  {const bad=woCalc();if(bad){$('#me').textContent=bad;return}}o.misc=WOMISC.filter(m=>m.type||m.val);o.special=($('#wosp')||{}).value||'';
+  o.extra={};document.querySelectorAll('#mf [data-xk]').forEach(el=>o.extra[el.dataset.xk]=el.value.trim());if(WOFP&&!o.edit)o.fromProject=WOFP;
+  const miss=WOC.filter(c=>c.r&&!o.extra[c.n]).map(c=>c.n);if(miss.length){$('#me').textContent=miss.join(', ')+(miss.length>1?' are':' is')+' required.';return}
+  const b=$('#ms');b.classList.add('spin');b.disabled=true;$('#me').textContent='';
+  try{const r=await runT({s:'Work Orders',a:o.edit?'Edit WO':o.fromProject?'New WO from inquiry':'New WO'},'api_woSave',o);if(o.fromProject){drop('projects');projClosedGet(true)}$('#modal').style.display='none';$('#ms').textContent='Save';
+   if(r.given){toast('WO '+r.wo+' given',0,{desc:'Order '+r.was+' is now WO '+r.wo+' - sending it to Production and Inventory...'});drop('prod');projClosedGet(true)}
+   else toast((o.edit?'Saved ':'Created ')+(r.pendingNo?'order '+r.wo+' (WO No pending)':woN(r.wo)),0,{desc:r.lines+' product'+(r.lines>1?'s':'')+(r.push?' - updating Production...':r.design?' - Project No filled: sending it to the Design lead...':r.waitProject?' - it goes to the Design lead once the Project No is filled.':' - sent to the BOM team. It goes to Production when its BOM is published.')});
+   drop('wos');WOP=null;quietRefresh('wos');if(r.push)woSync(r.wo);
+   const up=WOFF.slice();WOFF=[];(up.length?woUpload(r.wo,up):Promise.resolve()).then(()=>{if(r.design)woDesign(r.wo)})}
+  catch(e){$('#me').textContent=e.message;if(/no longer exists/.test(e.message)){drop('wos');quietRefresh('wos')}}
+  finally{b.classList.remove('spin');b.disabled=false}}}
+function woSync(wo){runT({s:'Work Orders',a:'Send to Production'},'api_woSync',wo).then(r=>{if(r.waiting){drop('wos');quietRefresh('wos');return}if(r.ok)run('api_bomSync').catch(()=>{});toast(r.ok?woN(wo)+' is in Production planning':woN(wo)+' not sent to Production',!r.ok,{desc:r.ok?r.msg:r.msg.replace(/^Failed: /,'')+' - click its Production sync badge to retry.'});drop('wos');quietRefresh('wos');if(r.ok)woLinkGet(true).then(()=>{if(CUR==='wos'||CUR==='prod')draw()})})
+ .catch(e=>toast(woN(wo)+' not sent to Production',1,{desc:e.message}))}
+function woDesign(wo){runT({s:'Work Orders',a:'Design task'},'api_woDesign',wo).then(r=>{drop('wos');quietRefresh('wos');if(r.waiting)return;
+ toast(r.ok?woN(wo)+' sent to Design':woN(wo)+' - design task not created',!r.ok,{desc:r.ok?(r.task?'Task '+r.task+' - ':'')+r.msg+'. When the task is Done, the WO goes to the BOM team.':String(r.msg||'').replace(/^Failed: /,'')+' - click the Design badge to retry.'})})
+ .catch(e=>toast(woN(wo)+' - design task not created',1,{desc:e.message}))}
+let DSYNC=0;
+function designSyncSoon(){if(Date.now()-DSYNC<120000)return;DSYNC=Date.now();run('api_designSync').then(r=>{if(r&&r.changed){drop('wos');WOP=null;if(CUR==='wos')quietRefresh('wos');if(CUR==='prod')bomPendGet(true)}}).catch(()=>{})}
+function woRelease(wo){runT({s:'BOM',a:'Send WO to Production'},'api_woRelease',wo).then(r=>{drop('wos');
+ if(r.inWorkOrders&&r.ok===false)toast(woN(wo)+' not sent to Production',1,{desc:String(r.msg||'').replace(/^Failed: /,'')+' - it will be retried automatically every 15 minutes.'});
+ else if(r.inWorkOrders&&r.ok)toast(woN(wo)+' is in Production',0,{desc:'Work order and BOM sent to Production planning.'});
+ else if(r.bom&&r.bom.ok)toast('BOM sent to Production',0,{desc:woN(wo)+' materials are now in Production planning.'});
+ WOL=null}).catch(e=>toast(woN(wo)+' not sent to Production',1,{desc:e.message}))}
+function woPanel(w){WOS=w;const list=WOALL?w:w.slice(0,8),tot=w.reduce((a,x)=>a+x.lines,0);
+ return '<div class="panel" id="wop"><div class="woh"><h3>BOM by WO <span>'+w.length+' WOs &middot; '+tot+' lines</span></h3></div><div class="wrap"><table class="wot"><thead><tr><th>WO#</th><th>Project No</th><th>WO Dt</th><th class="num">Lines</th><th class="num">Issued</th><th class="num">Part</th><th class="num">Short</th><th style="min-width:140px">Progress</th><th>Status</th></tr></thead><tbody>'
+ +list.map((x,i)=>{const pc=x.lines?Math.round(x.issued/x.lines*100):0,st=x.draft?'Draft':pc===100?'Fully issued':x.issued||x.part?'In progress':'Open';
+  return '<tr style="animation-delay:'+i*25+'ms"><td><span class="id" data-wog="'+esc(x.wo)+'" style="cursor:pointer" title="Open this WO in BOM">'+esc(x.wo)+'</span></td><td>'+esc(x.project||'-')+'</td><td>'+esc(x.dt||'-')+'</td><td class="num"><b>'+x.lines+'</b></td><td class="num">'+x.issued+'</td><td class="num">'+x.part+'</td><td class="num">'+(x.short?'<span class="b r">'+x.short+'</span>':'0')+'</td><td><div class="wbar"><i data-w="'+pc+'"></i></div><small class="wpc">'+pc+'%</small></td><td>'+'<span class="b '+({'Draft':'a','Fully issued':'g','In progress':'i'}[st]||'')+'">'+st+'</span>'+'</td></tr>'}).join('')
+ +'</tbody></table></div>'+(w.length>8?'<button class="btn" id="woall" style="margin-top:10px">'+(WOALL?'Show fewer':'Show all '+w.length+' WOs')+'</button>':'')+'</div>'}
+function downloadWoPdf(wo){try{woSeen(String(wo))}catch(e){}
+ if(!window.jspdf){toast('The PDF engine is still loading - please try again in a moment.',1);return}
+ const g=(r,n)=>{const i=H.indexOf(n);return i<0?'':String(r[i+1]==null?'':r[i+1]).trim()};
+ const rows=D.filter(r=>!r.job&&g(r,'WO#')===String(wo));if(!rows.length){toast('No lines found for WO '+wo,1);return}
+ const f=(m,n)=>{const i=MATS.h.indexOf(n);return i>0?String(m[i+1]==null?'':m[i+1]).trim():''};
+ const info={wo:String(wo),project:rows.map(r=>g(r,'Project No')).find(Boolean)||'',date:g(rows[0],'WO Dt'),pdd:rows.map(r=>g(r,'PDD Shutter')).find(Boolean)||'',status:g(rows[0],'WO Status'),created:g(rows[0],'Created by')};
+ const lines=rows.map(r=>{const id=g(r,'Material ID'),m=MATID[id]||[];
+  return {id:id,name:f(m,'Product')||g(r,'Product')||id,unit:f(m,'Unit'),qty:g(r,'Order Qty'),
+   detail:['Finish','Thickness','Size','Brand','Code'].map(n=>{const v=f(m,n);return v&&v!=='-'?n+': '+v:''}).filter(Boolean).join('  |  ')}});
+ try{const doc=makeWoPdf(window.jspdf.jsPDF,info,lines,JAROI_LOGO,ME.u),name='Jaroi_BOM_WO-'+String(wo).replace(/[^\w.-]+/g,'_')+'.pdf';
+  try{doc.save(name)}catch(e){window.open(doc.output('bloburl'),'_blank')}toast('PDF ready: '+name)}catch(e){toast('Could not create the PDF: '+e.message,1)}}
 </script>
