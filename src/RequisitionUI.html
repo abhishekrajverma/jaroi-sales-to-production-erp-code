@@ -1,0 +1,893 @@
+<!-- RequisitionUI.html - Material Requisition screens: raise extra material after the BOM, approve / reject, issue, management dashboard.
+     Code.gs adds it to the page. Its own script block, so an error here cannot stop the other screens. -->
+<style>
+  .mrt {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px
+  }
+
+  .mrt th {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--mut);
+    text-align: left;
+    padding: 8px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    background: var(--card);
+    position: sticky;
+    top: 0;
+    z-index: 1
+  }
+
+  .mrt td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle
+  }
+
+  .mrt .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums
+  }
+
+  .mrt input,
+  .mrt select {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 8px !important;
+    font-size: 13px
+  }
+
+  .mrt input.q {
+    width: 80px;
+    text-align: right
+  }
+
+  .mrt tr.on td {
+    background: color-mix(in srgb, var(--brand2) 9%, transparent)
+  }
+
+  .mrt tr.off td {
+    opacity: .55
+  }
+
+  .mrt .mid {
+    font-weight: 600
+  }
+
+  .mrt .mnm {
+    display: block;
+    color: var(--mut);
+    font-size: 11.5px;
+    max-width: 240px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+  }
+
+  .mrbox {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+  }
+
+  .mrscroll {
+    max-height: 46vh;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px
+  }
+
+  .mrhead {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px
+  }
+
+  .mrhead label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--mut);
+    font-weight: 600
+  }
+
+  .mrinfo {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--info) 8%, transparent);
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.45
+  }
+
+  .mrinfo svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: var(--info);
+    margin-top: 1px
+  }
+
+  .mrinfo.w {
+    background: color-mix(in srgb, var(--warn) 12%, transparent)
+  }
+
+  .mrinfo.w svg {
+    color: var(--warn)
+  }
+
+  .mrmeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 12.5px;
+    color: var(--mut)
+  }
+
+  .mrmeta b {
+    color: var(--ink);
+    font-weight: 600
+  }
+
+  .mrbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap
+  }
+
+  .mrbar input[type=search] {
+    flex: 1;
+    min-width: 180px
+  }
+
+  .mrst {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap
+  }
+
+  .mrst i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor
+  }
+
+  .mrst.p {
+    background: color-mix(in srgb, var(--warn) 16%, transparent);
+    color: #a86200
+  }
+
+  .mrst.a {
+    background: color-mix(in srgb, var(--info) 13%, transparent);
+    color: #2563eb
+  }
+
+  .mrst.h {
+    background: color-mix(in srgb, #8b5cf6 14%, transparent);
+    color: #7c3aed
+  }
+
+  .mrst.d {
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+    color: #0a8a54
+  }
+
+  .mrst.r {
+    background: color-mix(in srgb, var(--bad) 12%, transparent);
+    color: #d1343a
+  }
+
+  .mrst.c {
+    background: color-mix(in srgb, var(--mut) 14%, transparent);
+    color: var(--mut)
+  }
+
+  [data-theme=dark] .mrst.p {
+    color: #f5b54a
+  }
+
+  [data-theme=dark] .mrst.a {
+    color: #7aa7ff
+  }
+
+  [data-theme=dark] .mrst.h {
+    color: #b79bff
+  }
+
+  [data-theme=dark] .mrst.d {
+    color: #4fd69c
+  }
+
+  [data-theme=dark] .mrst.r {
+    color: #ff7a7e
+  }
+
+  .mrrs {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    background: color-mix(in srgb, var(--line) 80%, transparent);
+    white-space: nowrap
+  }
+
+  .mrbtn {
+    padding: 5px 11px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    white-space: nowrap
+  }
+
+  .mrid {
+    font-weight: 650;
+    color: var(--brand);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--brand) 35%, transparent);
+    text-underline-offset: 3px
+  }
+
+  [data-theme=dark] .mrid {
+    color: var(--brand2)
+  }
+
+  .mrtg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden
+  }
+
+  .mrtg button {
+    border: 0;
+    background: none;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--mut)
+  }
+
+  .mrtg button.on.y {
+    background: color-mix(in srgb, var(--ok) 15%, transparent);
+    color: #0a8a54;
+    font-weight: 600
+  }
+
+  .mrtg button.on.n {
+    background: color-mix(in srgb, var(--bad) 13%, transparent);
+    color: #d1343a;
+    font-weight: 600
+  }
+
+  .mrsum {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--mut)
+  }
+
+  .mrsum b {
+    color: var(--ink)
+  }
+
+  .mrempty {
+    padding: 24px;
+    text-align: center;
+    color: var(--mut);
+    font-size: 13px
+  }
+
+  .mrx {
+    border: 0;
+    background: none;
+    color: var(--bad);
+    cursor: pointer;
+    padding: 4px;
+    display: grid;
+    place-items: center
+  }
+
+  .mrx svg {
+    width: 15px;
+    height: 15px
+  }
+
+  .mrw {
+    color: #d1343a;
+    font-weight: 600
+  }
+
+  .mrtbl td,
+  .mrtbl th {
+    white-space: nowrap
+  }
+
+  .mrtbl .nm {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis
+  }
+
+  .mrtabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px
+  }
+
+  .mrtabs svg {
+    width: 15px;
+    height: 15px;
+    flex: none
+  }
+
+  .mrty {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin: 3px 4px 0 0
+  }
+
+  .mrty.b {
+    background: color-mix(in srgb, var(--info) 13%, transparent);
+    color: #2563eb
+  }
+
+  .mrty.x {
+    background: color-mix(in srgb, var(--warn) 18%, transparent);
+    color: #a86200
+  }
+
+  [data-theme=dark] .mrty.b {
+    color: #7aa7ff
+  }
+
+  [data-theme=dark] .mrty.x {
+    color: #f5b54a
+  }
+
+  .mrsp {
+    min-height: 0
+  }
+
+  .mrsum .mrty {
+    margin: 0
+  }
+
+  .mrleft {
+    border: 1px dashed color-mix(in srgb, var(--brand2) 55%, transparent);
+    background: none;
+    color: var(--ink);
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 3px 9px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600
+  }
+
+  .mrleft:hover {
+    background: color-mix(in srgb, var(--brand2) 12%, transparent)
+  }
+
+  .mrt select:disabled {
+    opacity: .55
+  }
+
+  .mrdayr.on td {
+    background: color-mix(in srgb, var(--brand2) 12%, transparent)
+  }
+
+  .mrdayr:hover td {
+    background: color-mix(in srgb, var(--brand2) 7%, transparent)
+  }
+
+  .mrtbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 6px;
+    margin-left: 2px;
+    border-radius: 999px;
+    background: #e5484d;
+    color: #fff;
+    font: 700 11px Inter, system-ui, sans-serif;
+    font-style: normal;
+    line-height: 1
+  }
+
+  .mrwol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px
+  }
+
+  .mrwob {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    align-items: flex-start;
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit
+  }
+
+  .mrwob:hover {
+    border-color: var(--brand2);
+    background: color-mix(in srgb, var(--brand2) 8%, transparent)
+  }
+
+  .mrwob span {
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .mrro {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: 100%;
+    text-align: left;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit
+  }
+
+  .mrro i {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    display: grid;
+    place-items: center
+  }
+
+  .mrro.on i {
+    border-color: var(--brand)
+  }
+
+  .mrro.on i::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--brand)
+  }
+
+  .mrro span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+  }
+
+  .mrro b {
+    font-weight: 600
+  }
+
+  .mrro small {
+    color: var(--mut);
+    font-size: 12.5px;
+    line-height: 1.45
+  }
+
+  .mrro.on {
+    border-color: var(--brand2);
+    background: color-mix(in srgb, var(--brand2) 8%, transparent)
+  }
+
+  .mrpct {
+    display: inline-block;
+    min-width: 46px;
+    text-align: right;
+    font-weight: 600
+  }
+
+  .mrpct.hi {
+    color: #d1343a
+  }
+</style>
+<script>
+  /* ===== Requisition (screen key: mreqs) ===== */
+  const MRI = {
+    add: '<path d="M12 5v14"/><path d="M5 12h14"/>', chart: '<path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/>',
+    list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    clip: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+    rupee: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="M6 13l8.5 8"/><path d="M6 13h3a5 5 0 0 0 0-10"/>', pct: '<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>', x: '<path d="M18 6L6 18"/><path d="M6 6l12 12"/>', ban: '<circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>'
+  };
+  const MRS = { pend: 'Pending approval', ok: 'Approved', part: 'Part issued', done: 'Issued', no: 'Rejected', cancel: 'Cancelled' };
+  let MRM = null, MRV = null, MRP = { pre: 'fy', from: '', to: '' }, MRD = null, MRF = null, MRG = null, MRL = null, MRLP = { pre: 'month', from: '', to: '', src: 'all', q: '' };
+  try { ICON.mreqs = MRI.clip } catch (e) { }
+  try { BTIP.mreqs = 'Requisitions waiting for you - to issue or to approve' } catch (e) { }
+  /* red count on the menu: refreshed when anyone changes a requisition (the app checks every 30 s) and after your own actions */
+  function mrBadgeGet() { if (!CFG || !CFG.mreqs) return; run('api_mrBadge').then(b => { try { BTIP.mreqs = [b.issue ? b.issue + ' to issue' : '', b.approve ? b.approve + ' to approve' : ''].filter(Boolean).join(', ') || 'Nothing waiting' } catch (e) { } setBadge('mreqs', b.n); mrTabBdSet() }).catch(() => { }) }
+  try { MODLIVE.push(ch => { if (ch.indexOf('mreqs') >= 0) mrBadgeGet() }) } catch (e) { }
+  try { STC.mreqs = { c: 'Status', o: [MRS.pend, MRS.ok, MRS.part, MRS.done, MRS.no, MRS.cancel] } } catch (e) { }
+  try { Object.assign(XLAB, { 'mreqs.new': 'Raise requisition', 'mreqs.approve': 'Approve / reject', 'mreqs.issue': 'Issue material' }) } catch (e) { }
+  const mrN = v => { const n = Number(v); return isFinite(n) ? (Math.round(n * 1000) / 1000).toLocaleString('en-IN') : '' };
+  function mrStCls(s) { return s === MRS.pend ? 'p' : s === MRS.ok ? 'a' : s === MRS.part ? 'h' : s === MRS.done ? 'd' : s === MRS.no ? 'r' : 'c' }
+  function mrSt(s) { s = s || MRS.pend; return '<span class="mrst ' + mrStCls(s) + '"><i></i>' + esc(s) + '</span>' }
+  async function mrMeta(force) { if (MRM && !force) return MRM; MRM = await run('api_mrMeta'); return MRM }
+  function mrTabOk(v) { return v === 'list' || (typeof dashOk !== 'function' || dashOk(v === 'dash' ? 'mr' : 'mrlog')) }
+  function mrView() { if (MRV && mrTabOk(MRV)) return MRV; let v = ''; try { v = localStorage.getItem('mr_view') || '' } catch (e) { } return MRV = ((v === 'dash' || v === 'log') && mrTabOk(v)) ? v : 'list' }
+  function mrTabs() { const v = mrView(); return '<div class="dtabs mrtabs" role="tablist">' + [['dash', 'Dashboard', MRI.chart], ['list', 'Requisitions', MRI.list], ['log', 'Issue log', MRI.cal]].filter(x => mrTabOk(x[0])).map(x => '<button type="button" role="tab" aria-selected="' + (v === x[0]) + '" class="' + (v === x[0] ? 'on' : '') + '" data-mrv="' + x[0] + '">' + LU(x[2]) + x[1] + (x[0] === 'list' ? mrTabBd() : '') + '</button>').join('') + '</div>' }
+  /* the same red count as the menu, on the Requisitions tab */
+  function mrTabBd() { const n = +((typeof BADGE !== 'undefined' && BADGE.mreqs) || 0); return n > 0 ? '<em class="mrtbd" title="' + esc((typeof BTIP !== 'undefined' && BTIP.mreqs) || '') + '">' + n + '</em>' : '' }
+  function mrTabBdSet() { const b = document.querySelector('.mrtabs [data-mrv="list"]'); if (!b) return; const o = b.querySelector('.mrtbd'); if (o) o.remove(); b.insertAdjacentHTML('beforeend', mrTabBd()) }
+  function mrAfter(issued) { mrBadgeGet(); try { drop('mreqs'); if (issued) { drop('issues'); drop('stock') } } catch (e) { } if (CUR === 'mreqs') { if (mrView() === 'dash') { MRD = null; mrDashLoad() } if (mrView() === 'log') { MRL = null; mrLogLoad() } quietRefresh('mreqs') } }
+
+  MODHOOK.mreqs = {
+    tools() {
+      mrMeta().then(m => {
+        if (CUR !== 'mreqs' || $('#act [data-mrtools]')) return; const mk = (t, cls, fn, tip, first) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.dataset.mrtools = '1'; b.textContent = t; b.title = tip; b.onclick = fn; first ? $('#act').prepend(b) : $('#act').insertBefore(b, $('#act').children[m.can.new ? 1 : 0] || null) };
+        if (m.can.admin) mk('Issue rule', '', () => mrRule(), 'Admin: issue only through Requisition, or also directly', true);
+        if (m.can.issue) mk('Issue for a WO', '', () => mrWoIssue(''), 'Issue every open requisition of one WO on one slip', true);
+        if (m.can.new) mk('+ New requisition', 'pri', () => mrForm(), 'Ask inventory for material', true); const nb = $('#act [data-mrtools].pri'); if (nb) nb.dataset.mrnew = '1'
+      }).catch(() => { })
+    },
+    draw() { const v = mrView(); if (v === 'dash') { mrDashDraw(); return true } if (v === 'log') { mrLogDraw(); return true } return false },
+    top() { return mrTabs() },
+    cell(h, v) {
+      if (h === 'MR No' && v) return '<span class="mrid" data-mr="' + esc(v) + '" title="Open requisition">' + esc(v) + '</span>';
+      if (h === 'Status') return mrSt(v);
+      if (h === 'Reason' && v) return '<span class="mrrs">' + esc(v) + '</span>';
+      if (h === 'Type') return v === 'BOM' ? '<span class="mrty b">As per BOM</span>' : '<span class="mrty x">Extra</span>';
+      if (h === 'Action') {
+        const p = String(v).split('|'), mr = p[0], a = p[1], c = MRM ? MRM.can : {};
+        if (a === 'approve' && c.approve) return '<button type="button" class="btn pri mrbtn" data-mr="' + esc(mr) + '">Approve</button>';
+        if (a === 'issue' && c.issue) return '<button type="button" class="btn pri mrbtn" data-mr="' + esc(mr) + '">Issue</button>';
+        return '<button type="button" class="btn mrbtn" data-mr="' + esc(mr) + '">View</button>'
+      }
+      if (h === 'Issued value' && v !== '') return inrF(v);
+      if (h === 'Left to issue' && v !== '' && +v > 0) return '<b>' + mrN(v) + '</b>';
+      return null
+    }
+  };
+  document.addEventListener('click', e => {
+    if (CUR !== 'mreqs' || !e.target.closest) return;
+    const t = e.target.closest('[data-mrv]'); if (t) { MRV = t.dataset.mrv; try { localStorage.setItem('mr_view', MRV) } catch (x) { } draw(); return }
+    const m = e.target.closest('#view [data-mr]'); if (m) { e.preventDefault(); mrOpen(m.dataset.mr) }
+    if (e.target.closest('[data-mrnew2]')) mrForm()
+  });
+
+  /* ---------- raise a requisition ---------- */
+  /* One "Qty needed" per material. Up to "Left on BOM" = issue as per BOM (straight to inventory). More than that = extra (reason + approval). */
+  function mrSplit(l, q) { q = +q || 0; const left = l ? Math.max(0, +l.left || 0) : 0, b = Math.min(q, left); return { bom: Math.round(b * 1000) / 1000, extra: Math.round((q - b) * 1000) / 1000 } }
+  function mrSplitTxt(sp) { if (!(sp.bom > 0 || sp.extra > 0)) return ''; return (sp.bom > 0 ? '<span class="mrty b">' + mrN(sp.bom) + ' as per BOM</span>' : '') + (sp.extra > 0 ? '<span class="mrty x">' + mrN(sp.extra) + ' extra</span>' : '') }
+  function mrReasonSel(x, sp, pre) { const need = sp.extra > 0; return '<select data-k="reason"' + (need ? '' : ' disabled') + ' title="' + (need ? 'Why is more than the BOM needed?' : 'Not needed - within the BOM') + '"><option value="">' + (need ? 'Reason for extra...' : (pre || 'As per BOM')) + '</option>' + (need ? MRM.reasons.map(r => '<option' + (x.reason === r ? ' selected' : '') + '>' + esc(r) + '</option>').join('') : '') + '</select>' }
+  function mrBomRow(l, i) {
+    const nm = matTxt(l.mat), x = MRF.x[i] || {}, sp = mrSplit(l, x.qty), full = !(l.left > 0);
+    return '<tr data-i="' + i + '" class="' + (+x.qty > 0 ? 'on' : '') + '"><td><span class="mid">' + esc(l.mat) + '</span><span class="mnm" title="' + esc(nm) + '">' + esc(nm) + '</span></td><td class="num">' + mrN(l.bom) + '</td><td class="num">' + mrN(l.iss) + (l.open ? '<small class="mnm" title="Asked on open requisitions, not issued yet">+' + mrN(l.open) + ' asked</small>' : '') + '</td>' +
+      '<td class="num">' + (full ? '<span class="mrrs" title="The BOM qty is all issued or asked - anything more is extra">0</span>' : '<button type="button" class="mrleft" data-fill="' + i + '" title="Ask for all of it">' + mrN(l.left) + '</button>') + '</td><td class="num' + (l.avail != null && l.avail <= 0 ? ' mrw' : '') + '">' + (l.avail == null ? '&ndash;' : mrN(l.avail)) + '</td>' +
+      '<td><input class="q" type="number" min="0" step="any" data-k="qty" value="' + esc(x.qty || '') + '" placeholder="0"><div class="mrsp">' + mrSplitTxt(sp) + '</div></td><td>' + mrReasonSel(x, sp) + '</td><td><input data-k="rem" value="' + esc(x.rem || '') + '" placeholder="Note (optional)"></td></tr>'
+  }
+  function mrNewRow(x, i) {
+    const sp = { bom: 0, extra: +x.qty || 0 }; return '<tr data-n="' + i + '" class="on"><td><input class="mpick" data-ml="1" data-k="mat" value="' + esc(x.mat || '') + '" placeholder="Material not on the BOM - type to search" autocomplete="off"><span class="mnm">' + esc(x.mat ? matTxt(x.mat) : '') + '</span></td><td class="num" colspan="4"><span class="mrrs">Not on the BOM - all extra</span></td>' +
+      '<td><input class="q" type="number" min="0" step="any" data-k="qty" value="' + esc(x.qty || '') + '" placeholder="0"><div class="mrsp">' + mrSplitTxt(sp) + '</div></td><td>' + mrReasonSel(x, { extra: 1 }) + '</td><td style="display:flex;gap:4px;align-items:center"><input data-k="rem" value="' + esc(x.rem || '') + '" placeholder="Why is it needed?"><button type="button" class="mrx" data-mrdel="' + i + '" title="Remove">' + LU(MRI.x) + '</button></td></tr>'
+  }
+  function mrFormTable() {
+    const b = $('#mrlines'); if (!b || !MRF) return; const q = (MRF.q || '').toLowerCase();
+    if (!MRF.wo) { b.innerHTML = '<div class="mrempty">Choose the WO# first - its BOM materials show here.</div>'; return }
+    if (MRF.loading) { b.innerHTML = '<div class="mrempty">Loading the BOM of WO ' + esc(MRF.wo) + '...</div>'; return }
+    const rows = MRF.lines.map((l, i) => [l, i]).filter(([l, i]) => !q || +((MRF.x[i] || {}).qty) > 0 || (l.mat + ' ' + matTxt(l.mat)).toLowerCase().includes(q));
+    b.innerHTML = '<div class="mrscroll"><table class="mrt"><thead><tr><th>Material</th><th class="num">BOM qty</th><th class="num">Issued</th><th class="num" title="BOM qty not issued and not asked yet - click it to ask for all">Left on BOM</th><th class="num">In stock</th><th>Qty needed</th><th>Reason (only for extra)</th><th>Note</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(([l, i]) => mrBomRow(l, i)).join('') : '<tr><td colspan="8" class="mrempty">No BOM material matches "' + esc(MRF.q) + '".</td></tr>') + MRF.n.map(mrNewRow).join('') + '</tbody></table></div>'; mrFormSum()
+  }
+  function mrFormSum() {
+    const s = $('#mrsum'); if (!s || !MRF) return; let n = 0, nb = 0, nx = 0; Object.entries(MRF.x).forEach(([i, x]) => { if (!(+x.qty > 0)) return; n++; const sp = mrSplit(MRF.lines[+i], x.qty); if (sp.bom > 0) nb++; if (sp.extra > 0) nx++ }); MRF.n.forEach(x => { if (+x.qty > 0) { n++; nx++ } });
+    s.innerHTML = '<span>Materials: <b>' + n + '</b></span>' + (nb ? '<span class="mrty b">' + nb + ' to inventory</span>' : '') + (nx ? '<span class="mrty x">' + nx + ' extra - needs approval</span>' : ''); const ms = $('#ms'); if (ms && !ms.disabled) ms.textContent = nx && !nb ? 'Send for approval' : 'Send request'
+  }
+  async function mrForm() {
+    let m; try { m = await mrMeta() } catch (e) { toast(e.message, 1); return } if (!m.can.new) { toast('You do not have permission to raise requisitions. Ask the admin.', 1); return }
+    MRF = { wo: '', proj: '', lines: [], x: {}, n: [], q: '', loading: false };
+    $('#mt').textContent = 'New material requisition'; $('#me').textContent = ''; $('#ms').textContent = 'Send request'; $('#ms').style.display = ''; $('#ms').disabled = false;
+    $('#mf').innerHTML = '<div class="mrbox" id="mrbox"><div class="mrinfo">' + LU(MRI.info) + '<span>Ask inventory for the material you need <b>today</b>. Up to <b>Left on BOM</b> goes straight to inventory to issue. Anything <b>more than the BOM</b> becomes extra: choose a reason - the manager approves it first.</span></div>' +
+      '<div class="mrhead"><label>WO#<input id="mrwo" list="mrwol" placeholder="Type or pick the WO#" autocomplete="off"><datalist id="mrwol">' + m.wos.map(w => '<option value="' + esc(w.wo) + '">' + esc(w.proj ? 'Project ' + w.proj : '') + '</option>').join('') + '</datalist></label>' +
+      '<label>Project No<input id="mrproj" disabled placeholder="Fills from the WO"></label><label style="grid-column:span 2">Note for the whole requisition<input id="mrrem" maxlength="300" placeholder="Optional - e.g. needed for carcass assembly today"></label></div>' +
+      '<div class="mrbar"><input type="search" id="mrq" placeholder="Search the BOM materials..."><button type="button" class="btn" id="mradd">' + LU(MRI.add) + ' Material not on the BOM</button><span class="mrsum" id="mrsum"></span></div><div id="mrlines"></div></div>';
+    mrFormTable(); const box = $('#modal').querySelector('.box'); box.classList.add('wide'); $('#modal').style.display = 'flex';
+    $('#mc').onclick = () => { $('#modal').style.display = 'none'; box.classList.remove('wide') }; $('#ms').onclick = mrFormSave;
+    const B = $('#mrbox');
+    const pickWo = async () => {
+      const w = $('#mrwo').value.trim(); if (!w || w === MRF.wo) return; MRF.wo = w; MRF.x = {}; MRF.loading = true; mrFormTable(); $('#me').textContent = '';
+      try { const r = await run('api_mrWo', w); if (MRF.wo !== w) return; MRF.lines = r.lines; MRF.proj = r.proj; $('#mrproj').value = r.proj || '' } catch (e) { MRF.lines = []; MRF.wo = ''; $('#me').textContent = e.message } finally { MRF.loading = false; mrFormTable() }
+    };
+    $('#mrwo').addEventListener('change', pickWo); $('#mrwo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pickWo() } });
+    $('#mrq').addEventListener('input', e => { MRF.q = e.target.value; mrFormTable() });
+    $('#mradd').onclick = () => { if (!MRF.wo) { $('#me').textContent = 'Choose the WO# first.'; return } MRF.n.push({ mat: '', qty: '', reason: '', rem: '' }); mrFormTable(); const r = B.querySelectorAll('tr[data-n] input.mpick'); if (r.length) r[r.length - 1].focus() };
+    const rowRefresh = (tr, l, x) => {
+      const sp = mrSplit(l, x.qty); tr.classList.toggle('on', +x.qty > 0); tr.querySelector('.mrsp').innerHTML = mrSplitTxt(sp); const td = tr.querySelector('[data-k=reason]').parentNode;
+      if (sp.extra > 0 && !x.reason && MRF.lastR) x.reason = MRF.lastR; if (!(sp.extra > 0)) x.reason = ''; td.innerHTML = mrReasonSel(x, sp)
+    };
+    const upd = e => {
+      const t = e.target, k = t.dataset && t.dataset.k, tr = t.closest && t.closest('tr'); if (!k || !tr) return;
+      if (tr.dataset.i != null) { const i = +tr.dataset.i, x = MRF.x[i] = MRF.x[i] || {}; x[k] = t.value; if (k === 'qty') rowRefresh(tr, MRF.lines[i], x); if (k === 'reason') MRF.lastR = t.value }
+      else if (tr.dataset.n != null) { const x = MRF.n[+tr.dataset.n]; x[k] = t.value; if (k === 'mat') { const s = tr.querySelector('.mnm'); if (s) s.textContent = matTxt(t.value.trim()) } if (k === 'qty') tr.querySelector('.mrsp').innerHTML = mrSplitTxt({ bom: 0, extra: +t.value || 0 }); if (k === 'reason') MRF.lastR = t.value } mrFormSum()
+    };
+    B.addEventListener('input', upd); B.addEventListener('change', upd);
+    B.addEventListener('click', e => {
+      const d = e.target.closest('[data-mrdel]'); if (d) { MRF.n.splice(+d.dataset.mrdel, 1); mrFormTable(); return }
+      const f = e.target.closest('[data-fill]'); if (f) { const i = +f.dataset.fill, l = MRF.lines[i], x = MRF.x[i] = MRF.x[i] || {}, tr = f.closest('tr'); x.qty = String(l.left); tr.querySelector('[data-k=qty]').value = x.qty; rowRefresh(tr, l, x); mrFormSum() }
+    });
+    setTimeout(() => $('#mrwo').focus(), 50)
+  }
+  async function mrFormSave() {
+    const me = $('#me'); me.textContent = ''; if (!MRF.wo) { me.textContent = 'Choose the WO#.'; return }
+    const L = []; for (const [i, x] of Object.entries(MRF.x)) { if (!(+x.qty > 0)) continue; const l = MRF.lines[+i], sp = mrSplit(l, x.qty); if (sp.extra > 0 && !x.reason) { me.textContent = l.mat + ': only ' + mrN(l.left) + ' is left on the BOM - choose a reason for the extra ' + mrN(sp.extra) + '.'; return } L.push({ mat: l.mat, qty: x.qty, reason: x.reason || '', rem: x.rem || '' }) }
+    for (const x of MRF.n) { if (!x.mat && !x.qty) continue; if (!x.mat.trim() || !MATID[x.mat.trim()]) { me.textContent = 'Pick the material from the list (material not on the BOM).'; return } if (!(+x.qty > 0)) { me.textContent = x.mat + ': enter the qty.'; return } if (!x.reason) { me.textContent = x.mat + ': choose a reason.'; return } if (!x.rem.trim() && !$('#mrrem').value.trim()) { me.textContent = x.mat + ' is not on the BOM - write a note why it is needed.'; return } L.push({ mat: x.mat.trim(), qty: x.qty, reason: x.reason, rem: x.rem || '' }) }
+    if (!L.length) { me.textContent = 'Enter the qty needed on at least one material.'; return }
+    const ms = $('#ms'), lab = ms.textContent; ms.disabled = true; ms.textContent = 'Sending...';
+    try {
+      const r = await runT({ s: 'Requisition', a: 'Raise' }, 'api_mrSave', { wo: MRF.wo, rem: $('#mrrem').value, lines: L }); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide');
+      toast(r.mr + ' sent', 0, { desc: [r.bom ? r.bom + ' line' + (r.bom > 1 ? 's' : '') + ' to inventory to issue' : '', r.extra ? r.extra + ' extra line' + (r.extra > 1 ? 's' : '') + ' waiting for approval' : ''].filter(Boolean).join(', ') + ' - WO ' + MRF.wo }); mrAfter(false)
+    }
+    catch (e) { me.textContent = e.message } finally { ms.disabled = false; ms.textContent = lab }
+  }
+
+  /* ---------- open one requisition: approve / issue / view ---------- */
+  async function mrOpen(mr) {
+    $('#mt').textContent = 'Requisition ' + mr; $('#me').textContent = ''; $('#ms').style.display = 'none'; $('#mf').innerHTML = '<div class="mrbox"><div class="mrempty">Loading...</div></div>';
+    const box = $('#modal').querySelector('.box'); box.classList.add('wide'); $('#modal').style.display = 'flex'; $('#mc').textContent = 'Close';
+    $('#mc').onclick = () => { $('#modal').style.display = 'none'; box.classList.remove('wide'); $('#mc').textContent = 'Cancel' };
+    let g; try { [g] = await Promise.all([run('api_mrGet', mr), mrMeta().catch(() => null)]) } catch (e) { $('#mf').innerHTML = '<div class="mrbox"><div class="mrempty">' + esc(e.message) + '</div></div>'; return }
+    MRG = g; g.d = {}; const pend = g.lines.filter(l => l.st === MRS.pend), open = g.lines.filter(l => l.st === MRS.ok || l.st === MRS.part);
+    g.mode = pend.length && g.can.approve ? 'approve' : open.length && g.can.issue ? 'issue' : 'view';
+    g.lines.forEach(l => { g.d[l.row] = g.mode === 'approve' ? { ok: l.st === MRS.pend, qty: l.req } : { qty: (l.st === MRS.ok || l.st === MRS.part) ? Math.max(0, Math.min(l.apq - l.isq, l.avail == null ? Infinity : Math.max(0, l.avail))) : '' } });
+    mrOpenDraw()
+  }
+  function mrOpenDraw() {
+    const g = MRG, m = g.mode, val = g.lines.reduce((s, l) => s + (l.rate ? l.rate * (l.isq || l.apq || l.req) : 0), 0);
+    let h = '<div class="mrbox"><div class="mrmeta"><span>WO <b>' + esc(g.wo) + '</b></span>' + (g.proj ? '<span>Project <b>' + esc(g.proj) + '</b></span>' : '') + '<span>Raised by <b>' + esc(g.by) + '</b> on <b>' + esc(g.dt) + '</b></span>' + (g.apby ? '<span>Extra decided by <b>' + esc(g.apby) + '</b> on <b>' + esc(g.apon) + '</b></span>' : '') + (val ? '<span>Value about <b>' + inrF(val) + '</b></span>' : '') + '</div>';
+    if (g.note) h += '<div class="mrinfo w">' + LU(MRI.info) + '<span>' + esc(g.note) + '</span></div>';
+    if (m === 'approve') h += '<div class="mrinfo">' + LU(MRI.info) + '<span>Only the <b>extra</b> lines (more than the BOM) need your decision - lines as per BOM go straight to inventory. You can give less than asked. Rejected lines need a note - production sees it.</span></div>';
+    if (m === 'issue') h += '<div class="mrinfo">' + LU(MRI.info) + '<span>Everything is filled in - check the qty, add the slip # and tap <b>Issue material</b>. It is written to <b>Issues</b>, so stock goes down. Lines as per BOM also update the BOM (Issued Qty); extra lines do not change the BOM.</span></div>';
+    const COL = { approve: ['mat', 'type', 'bom', 'bomi', 'req', 'reason', 'stock', 'dec', 'give'], issue: ['mat', 'type', 'bom', 'bomi', 'apq', 'isq', 'stock', 'now'], view: ['mat', 'type', 'bom', 'bomi', 'req', 'reason', 'st', 'apq', 'isq'] }[m];
+    const TH = { type: '<th>Type</th>', mat: '<th>Material</th>', bom: '<th class="num">BOM qty</th>', bomi: '<th class="num">Issued on BOM</th>', req: '<th class="num">Asked</th>', reason: '<th>Reason</th>', st: '<th>Status</th>', apq: '<th class="num">' + (m === 'issue' ? 'To give' : 'Approved') + '</th>', isq: '<th class="num">Issued</th>', stock: '<th class="num">In stock</th>', dec: '<th>Decision</th>', give: '<th>Give qty</th>', now: '<th>Issue now</th>' };
+    h += '<div class="mrscroll"><table class="mrt"><thead><tr>' + COL.map(c => TH[c]).join('') + '</tr></thead><tbody>' +
+      g.lines.map(l => {
+        const d = g.d[l.row] || {}, act = m === 'approve' ? l.st === MRS.pend : m === 'issue' ? (l.st === MRS.ok || l.st === MRS.part) : false, left = l.apq - l.isq;
+        const TD = {
+          type: '<td>' + (l.type === 'BOM' ? '<span class="mrty b">As per BOM</span>' : '<span class="mrty x">Extra</span>' + (m === 'issue' && l.reason ? '<span class="mnm">' + esc(l.reason) + '</span>' : '')) + '</td>', mat: '<td><span class="mid">' + esc(l.mat) + '</span><span class="mnm" title="' + esc(l.name) + '">' + esc(l.name) + '</span>' + (l.rem ? '<span class="mnm" title="' + esc(l.rem) + '">&ldquo;' + esc(l.rem) + '&rdquo;</span>' : '') + '</td>',
+          bom: '<td class="num">' + (l.bom ? mrN(l.bom) : '<span class="mrrs" title="Not on the BOM of this WO">Not on BOM</span>') + '</td>', bomi: '<td class="num">' + mrN(l.bomi) + '</td>', req: '<td class="num"><b>' + mrN(l.req) + '</b></td>',
+          reason: '<td><span class="mrrs">' + esc(l.reason) + '</span></td>', st: '<td>' + mrSt(l.st) + '</td>', apq: '<td class="num">' + (l.st === MRS.pend ? '&ndash;' : mrN(l.apq)) + '</td>', isq: '<td class="num">' + mrN(l.isq) + '</td>',
+          stock: '<td class="num' + (l.avail != null && act && (m === 'issue' ? l.avail < left : l.avail < l.req) ? ' mrw' : '') + '">' + (l.avail == null ? '&ndash;' : mrN(l.avail)) + '</td>',
+          dec: act ? '<td><span class="mrtg"><button type="button" data-ok="1" class="y' + (d.ok ? ' on' : '') + '">Approve</button><button type="button" data-ok="0" class="n' + (!d.ok ? ' on' : '') + '">Reject</button></span></td>' : '<td>' + mrSt(l.st) + '</td>',
+          give: act ? '<td><input class="q" type="number" min="0" step="any" data-k="qty" value="' + esc(d.qty) + '"' + (d.ok ? '' : ' disabled') + '></td>' : '<td></td>',
+          now: act ? '<td style="white-space:nowrap"><input class="q" type="number" min="0" step="any" data-k="qty" value="' + esc(d.qty) + '" title="Left to issue: ' + mrN(left) + '"> <small>of ' + mrN(left) + '</small></td>' : '<td></td>'
+        };
+        return '<tr data-row="' + l.row + '" class="' + (act && m === 'approve' && !d.ok ? 'off' : '') + '">' + COL.map(c => TD[c]).join('') + '</tr>'
+      }).join('') + '</tbody></table></div>';
+    if (m === 'approve') h += '<div class="mrhead"><label style="grid-column:1/-1">Note to production<input id="mrnote" maxlength="300" placeholder="Needed when you reject a line - optional otherwise"></label></div>';
+    if (m === 'issue') h += '<div><span class="mrid" data-mrwoall="' + esc(g.wo) + '">Issue every open requisition of WO ' + esc(g.wo) + ' on one slip</span></div>';
+    if (m === 'issue') h += '<div class="mrhead"><label>Issue Slip / Challan #<input id="mrslip" maxlength="60" placeholder="' + esc(g.mr) + '"></label><label>Issued to<input id="mrto" maxlength="100" value="' + esc(g.by) + '"></label></div>';
+    const cancelOk = (g.mine || (g.can && g.can.admin)) && g.lines.some(l => (l.st === MRS.pend || l.st === MRS.ok) && !(l.isq > 0));
+    const delOk = CFG.mreqs && CFG.mreqs.del && (ME.m.includes('Admin') || !g.lines.some(l => l.isq > 0));
+    if (cancelOk || delOk) h += '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (cancelOk ? '<button type="button" class="btn" id="mrcancel" style="color:var(--bad)">' + LU(MRI.ban) + ' Cancel this requisition</button>' : '') + (delOk ? '<button type="button" class="btn" id="mrdelete" style="color:var(--bad)" title="Remove it from the register' + (g.lines.some(l => l.isq > 0) ? ' - issued lines stay in Issues' : '') + '">' + LU(MRI.x) + ' Delete this requisition</button>' : '') + '</div>';
+    h += '</div>'; $('#mf').innerHTML = h;
+    const ms = $('#ms'); ms.disabled = false; if (m === 'approve') { ms.style.display = ''; ms.textContent = 'Save decision'; ms.onclick = mrDecide } else if (m === 'issue') { ms.style.display = ''; ms.textContent = 'Issue material'; ms.onclick = mrIssue } else ms.style.display = 'none';
+    const B = $('#mf').querySelector('.mrbox');
+    B.addEventListener('click', e => { const w = e.target.closest('[data-mrwoall]'); if (w) { mrWoIssue(w.dataset.mrwoall); return } const b = e.target.closest('[data-ok]'); if (b) { const r = +b.closest('tr').dataset.row; g.d[r].ok = b.dataset.ok === '1'; mrOpenDraw(); return } if (e.target.closest('#mrcancel')) mrCancel(); if (e.target.closest('#mrdelete')) mrDelete() });
+    B.addEventListener('input', e => { const t = e.target; if (t.dataset.k === 'qty') { const r = +t.closest('tr').dataset.row; g.d[r].qty = t.value } })
+  }
+  async function mrDecide() {
+    const g = MRG, me = $('#me'); me.textContent = ''; const L = g.lines.filter(l => l.st === MRS.pend).map(l => ({ row: l.row, ok: !!g.d[l.row].ok, qty: g.d[l.row].qty }));
+    for (const l of L) { const x = g.lines.find(y => y.row === l.row); if (l.ok && !(+l.qty > 0)) { me.textContent = x.mat + ': give qty must be more than 0 - or reject the line.'; return } if (l.ok && +l.qty > x.req) { me.textContent = x.mat + ': cannot give more than asked (' + mrN(x.req) + ').'; return } }
+    const note = ($('#mrnote') || {}).value || ''; if (L.some(l => !l.ok) && !note.trim()) { me.textContent = 'Write a note for the rejected line(s).'; $('#mrnote').focus(); return }
+    const ms = $('#ms'); ms.disabled = true; ms.textContent = 'Saving...';
+    try {
+      const r = await runT({ s: 'Requisition', a: 'Approve' }, 'api_mrDecide', g.mr, L, note); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); $('#mc').textContent = 'Cancel';
+      toast(g.mr + (r.ok ? ' approved' : ' rejected'), 0, { desc: (r.ok ? r.ok + ' line' + (r.ok > 1 ? 's' : '') + ' approved' : '') + (r.ok && r.no ? ', ' : '') + (r.no ? r.no + ' rejected' : '') + (r.ok ? ' - inventory can issue now' : '') }); mrAfter(false)
+    }
+    catch (e) { me.textContent = e.message } finally { ms.disabled = false; ms.textContent = 'Save decision' }
+  }
+  async function mrIssue() {
+    const g = MRG, me = $('#me'); me.textContent = ''; const L = g.lines.filter(l => (l.st === MRS.ok || l.st === MRS.part) && +g.d[l.row].qty > 0).map(l => ({ row: l.row, qty: g.d[l.row].qty }));
+    if (!L.length) { me.textContent = 'Enter the qty to issue on at least one line.'; return }
+    for (const l of L) { const x = g.lines.find(y => y.row === l.row), left = x.apq - x.isq; if (+l.qty > left + 1e-9) { me.textContent = x.mat + ': only ' + mrN(left) + ' left to issue.'; return } if (x.avail != null && +l.qty > x.avail) { me.textContent = 'Not enough stock for ' + x.mat + ': in stock ' + mrN(x.avail) + '.'; return } }
+    const ms = $('#ms'); ms.disabled = true; ms.textContent = 'Issuing...';
+    try {
+      const r = await runT({ s: 'Requisition', a: 'Issue' }, 'api_mrIssue', g.mr, L, ($('#mrslip') || {}).value || '', ($('#mrto') || {}).value || ''); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); $('#mc').textContent = 'Cancel';
+      toast(g.mr + ' issued', 0, { desc: r.n + ' line' + (r.n > 1 ? 's' : '') + ' written to Issues (' + r.ids[0] + (r.ids.length > 1 ? ' - ' + r.ids[r.ids.length - 1] : '') + ') - stock updated' }); mrAfter(true)
+    }
+    catch (e) { me.textContent = e.message } finally { ms.disabled = false; ms.textContent = 'Issue material' }
+  }
+  async function mrDelete() {
+    const g = MRG, me = $('#me'), b = $('#mrdelete'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.innerHTML = LU(MRI.x) + ' Click again to delete ' + esc(g.mr) + ' (' + g.lines.length + ' line' + (g.lines.length > 1 ? 's' : '') + ')'; return }
+    b.disabled = true; try {
+      const r = await runT({ s: 'Requisition', a: 'Delete' }, 'api_delete', 'mreqs', g.lines.map(l => l.row)); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); $('#mc').textContent = 'Cancel';
+      toast(g.mr + ' deleted', 0, { desc: r.deleted + ' line' + (r.deleted > 1 ? 's' : '') + ' removed' + (g.lines.some(l => l.isq > 0) ? ' - its issues stay in Issues' : '') }); mrAfter(false)
+    }
+    catch (e) { me.textContent = e.message; b.disabled = false }
+  }
+  async function mrCancel() {
+    const g = MRG, me = $('#me'); const b = $('#mrcancel'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.innerHTML = LU(MRI.ban) + ' Click again to cancel ' + esc(g.mr); return }
+    b.disabled = true; try { await runT({ s: 'Requisition', a: 'Cancel' }, 'api_mrCancel', g.mr, ''); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); $('#mc').textContent = 'Cancel'; toast(g.mr + ' cancelled'); mrAfter(false) }
+    catch (e) { me.textContent = e.message; b.disabled = false }
+  }
+
+  /* ---------- management dashboard ---------- */
+  function mrDashDraw() {
+    if (!MRP.from) { const r = mgRange(MRP.pre); MRP.from = iso(r[0]); MRP.to = iso(r[1]) }
+    $('#view').innerHTML = mrTabs() + '<section class="mzr" id="mrd"><div class="mgh"><div class="mgr">' + LU(MRI.clock) + '<span id="mrdsub">Loading...</span></div><div class="seg" role="tablist" aria-label="Date range">' +
+      [['month', 'This month'], ['last', 'Last month'], ['q', '3 months'], ['fy', 'This FY'], ['lfy', 'Last FY'], ['custom', 'Custom']].map(x => '<button type="button" role="tab" class="' + (MRP.pre === x[0] ? 'on' : '') + '" data-mrp="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>' +
+      '<div class="mgc' + (MRP.pre === 'custom' ? ' on' : '') + '"><label>From<input type="date" id="mrfrom" value="' + MRP.from + '"></label><label>To<input type="date" id="mrto2" value="' + MRP.to + '"></label><button type="button" class="sbtn" id="mrgo">Apply</button></div><div id="mrdb"><div class="mgload">Loading...</div></div></section>';
+    const box = $('#mrd'); box.addEventListener('mousemove', mgTip); box.addEventListener('mouseleave', () => { const t = $('#mgtip'); if (t) t.classList.remove('on') });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-mrp]'); if (b) {
+        MRP.pre = b.dataset.mrp; box.querySelectorAll('[data-mrp]').forEach(x => x.classList.toggle('on', x === b)); box.querySelector('.mgc').classList.toggle('on', MRP.pre === 'custom');
+        if (MRP.pre !== 'custom') { const r = mgRange(MRP.pre); MRP.from = iso(r[0]); MRP.to = iso(r[1]); mrDashLoad() } return
+      }
+      if (e.target.id === 'mrgo') { MRP.from = $('#mrfrom').value; MRP.to = $('#mrto2').value; mrDashLoad() }
+      const w = e.target.closest('[data-mrwo]'); if (w) { MRV = 'list'; try { localStorage.setItem('mr_view', 'list') } catch (x) { } Q = w.dataset.mrwo; const qi = $('#q'); if (qi) qi.value = Q; draw() }
+    });
+    if (MRD && MRD.key === MRP.from + '|' + MRP.to) mrDashPaint(MRD.d); mrDashLoad()
+  }
+  async function mrDashLoad() {
+    const b = $('#mrdb'); if (!b) return; b.classList.add('busy');
+    try { const d = await run('api_mrDash', MRP.from, MRP.to); MRD = { key: MRP.from + '|' + MRP.to, d: d }; if ($('#mrdb')) mrDashPaint(d) } catch (e) { if ($('#mrdb')) $('#mrdb').innerHTML = '<div class="mgload">' + esc(e.message) + '</div>' } finally { const x = $('#mrdb'); x && x.classList.remove('busy') }
+  }
+  function mrDashPaint(d) {
+    const k = d.k, pv = d.prev;
+    $('#mrdsub').innerHTML = '<b>' + esc(d.from) + ' &ndash; ' + esc(d.to) + '</b><span>' + k.mrs + ' requisition' + (k.mrs === 1 ? '' : 's') + ' &middot; ' + k.lines + ' extra line' + (k.lines === 1 ? '' : 's') + '</span>';
+    const t = [mgTile('Requisitions raised', MRI.clip, k.mrs.toLocaleString('en-IN'), mgTrend(k.mrs, pv.mrs)),
+    mgTile('Waiting for approval', MRI.clock, '<span class="' + (k.pendMr ? 'mrw' : '') + '">' + k.pendMr + '</span>', '<p class="cf">Extra material, as of today</p>'),
+    mgTile('To issue', MRI.box, String(k.okMr), '<p class="cf">Requisitions inventory still has to issue</p>'),
+    mgTile('Issued as per BOM', MRI.list, inrS(k.bomIssV), '<p class="cf">Through requisitions' + (k.screenV ? ' &middot; ' + inrS(k.screenV) + ' from the BOM screen' : '') + '</p>'),
+    mgTile('Extra material issued', MRI.rupee, inrS(k.issV), mgTrend(k.issV, pv.issV) + (k.noRate ? '<p class="cf w">' + k.noRate + ' line' + (k.noRate > 1 ? 's' : '') + ' without a rate not valued</p>' : '')),
+    mgTile('Extra vs BOM', MRI.pct, k.pctBom == null ? '&ndash;' : k.pctBom + '%', '<p class="cf">Extra issued / BOM value of the same WOs</p>')];
+    let h = '<div class="scg">' + t.join('') + '</div>';
+    if (!k.mrs && !k.pendMr && !k.okMr) { h += '<div class="ccard"><div class="mrempty">' + LU(MRI.clip) + '<h4 style="margin:8px 0 4px;color:var(--ink)">No requisitions in this period</h4><p>When production needs material after the BOM, they raise it with <b>+ New requisition</b>.</p>' + (MRM && MRM.can.new ? '<button type="button" class="btn pri" data-mrnew2>+ New requisition</button>' : '') + '</div></div>'; $('#mrdb').innerHTML = h; return }
+    h += '<div class="cg">';
+    const ta = d.months.reduce((a, m) => a + m.pur, 0), ti = d.months.reduce((a, m) => a + m.rcv, 0);
+    h += '<div class="ccard wide"><div class="cch"><div><h4>Extra material by month</h4><p>Extra (more than the BOM) value asked for, and value issued, ' + esc(d.from) + ' &ndash; ' + esc(d.to) + '</p></div></div>' + mgMonths(d.months, true, true, ['Asked', 'Issued']) +
+      '<div class="leg"><span><i style="background:var(--c1)"></i>Asked</span><span><i style="background:var(--c2)"></i>Issued</span></div><div class="ccf"><span>Asked <b>' + inrS(ta) + '</b></span><span>Issued <b>' + inrS(ti) + '</b></span>' + (k.rejV ? '<span>Rejected <b>' + inrS(k.rejV) + '</b></span>' : '') + '</div></div>';
+    h += '<div class="ccard"><div class="cch"><div><h4>Why extra material was needed</h4><p>Issued value by reason</p></div></div>' + mgBars(d.reasons, 'Nothing issued yet in this period.', 'Reason') + '</div>';
+    h += '<div class="ccard"><div class="cch"><div><h4>Who asks the most</h4><p>Issued value by the person who raised it</p></div></div>' + mgBars(d.people, 'Nothing issued yet in this period.', 'Raised by') + '</div>';
+    h += '<div class="ccard wide"><div class="cch"><div><h4>Work orders with the most extra material</h4><p>Click a WO to see its requisitions</p></div></div><div class="wrap"><table class="mgtbl mrtbl" style="display:table"><thead><tr><th>WO#</th><th>Project</th><th class="num">Lines</th><th class="num">BOM value</th><th class="num">Extra asked</th><th class="num">Extra issued</th><th class="num">Extra vs BOM</th></tr></thead><tbody>' +
+      (d.wos.length ? d.wos.map(w => '<tr><td><span class="mrid" data-mrwo="' + esc(w.wo) + '">' + esc(w.wo) + '</span></td><td>' + esc(w.proj || '') + '</td><td class="num">' + w.c + '</td><td class="num">' + (w.bom ? inrF(w.bom) : '&ndash;') + '</td><td class="num">' + inrF(w.ask) + '</td><td class="num"><b>' + inrF(w.v) + '</b></td><td class="num"><span class="mrpct' + (w.pct != null && w.pct >= 5 ? ' hi' : '') + '">' + (w.pct == null ? '&ndash;' : w.pct + '%') + '</span></td></tr>').join('') : '<tr><td colspan="7" class="mrempty">No requisitions in this period.</td></tr>') + '</tbody></table></div></div>';
+    h += '<div class="ccard wide"><div class="cch"><div><h4>Materials taken most after the BOM</h4><p>Extra qty issued in this period</p></div></div><div class="wrap"><table class="mgtbl mrtbl" style="display:table"><thead><tr><th>Material ID</th><th>Material</th><th class="num">Requisitions</th><th class="num">Extra qty issued</th><th class="num">Value</th></tr></thead><tbody>' +
+      (d.mats.length ? d.mats.map(m => '<tr><td><b>' + esc(m.id) + '</b></td><td class="nm" title="' + esc(m.name) + '">' + esc(m.name) + '</td><td class="num">' + m.c + '</td><td class="num">' + mrN(m.q) + '</td><td class="num">' + (m.v ? inrF(m.v) : '&ndash;') + '</td></tr>').join('') : '<tr><td colspan="5" class="mrempty">Nothing yet.</td></tr>') + '</tbody></table></div></div>';
+    $('#mrdb').innerHTML = h + '</div>'; requestAnimationFrame(() => document.querySelectorAll('#mrdb [data-grow]').forEach(e => e.classList.add('in')))
+  }
+
+  /* ---------- issue log: what was issued, day by day ---------- */
+  const MRSRC = [['all', 'All'], ['Requisition - BOM', 'As per BOM'], ['Requisition - extra', 'Extra'], ['BOM screen', 'BOM screen'], ['Issues screen', 'Issues screen']];
+  function mrLogDraw() {
+    if (!MRLP.from) mrLogRange(MRLP.pre);
+    $('#view').innerHTML = mrTabs() + '<section class="mzr" id="mrl"><div class="mgh"><div class="mgr">' + LU(MRI.cal) + '<span id="mrlsub">Loading...</span></div><div class="seg" role="tablist" aria-label="Date range">' +
+      [['today', 'Today'], ['week', 'Last 7 days'], ['month', 'This month'], ['last', 'Last month'], ['q', '3 months'], ['custom', 'Custom']].map(x => '<button type="button" role="tab" class="' + (MRLP.pre === x[0] ? 'on' : '') + '" data-mrlp="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>' +
+      '<div class="mgc' + (MRLP.pre === 'custom' ? ' on' : '') + '"><label>From<input type="date" id="mrlfrom" value="' + MRLP.from + '"></label><label>To<input type="date" id="mrlto" value="' + MRLP.to + '"></label><button type="button" class="sbtn" id="mrlgo">Apply</button></div><div id="mrlb"><div class="mgload">Loading...</div></div></section>';
+    const box = $('#mrl');
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-mrlp]'); if (b) { MRLP.pre = b.dataset.mrlp; box.querySelectorAll('[data-mrlp]').forEach(x => x.classList.toggle('on', x === b)); box.querySelector('.mgc').classList.toggle('on', MRLP.pre === 'custom'); if (MRLP.pre !== 'custom') { mrLogRange(MRLP.pre); mrLogLoad() } return }
+      if (e.target.id === 'mrlgo') { MRLP.from = $('#mrlfrom').value; MRLP.to = $('#mrlto').value; MRLP.day = ''; mrLogLoad(); return }
+      const c = e.target.closest('[data-mrsrc]'); if (c) { MRLP.src = c.dataset.mrsrc; mrLogPaint(); return }
+      const d = e.target.closest('[data-mrday]'); if (d) { MRLP.day = MRLP.day === d.dataset.mrday ? '' : d.dataset.mrday; mrLogPaint(); return }
+      const m = e.target.closest('[data-mrlmr]'); if (m) { mrOpen(m.dataset.mrlmr) }
+    });
+    box.addEventListener('input', e => { if (e.target.id === 'mrlq') { MRLP.q = e.target.value; mrLogRows() } });
+    if (MRL && MRL.key === MRLP.from + '|' + MRLP.to) mrLogPaint(); mrLogLoad()
+  }
+  function mrLogRange(p) { const t = new Date(); if (p === 'today') { MRLP.from = MRLP.to = iso(t) } else if (p === 'week') { MRLP.to = iso(t); MRLP.from = iso(new Date(t.getTime() - 6 * 864e5)) } else { const r = mgRange(p); MRLP.from = iso(r[0]); MRLP.to = iso(r[1]) } MRLP.day = '' }
+  async function mrLogLoad() {
+    const b = $('#mrlb'); if (!b) return; b.classList.add('busy');
+    try { const d = await run('api_mrLog', MRLP.from, MRLP.to); MRL = { key: MRLP.from + '|' + MRLP.to, d: d }; if ($('#mrlb')) mrLogPaint() } catch (e) { if ($('#mrlb')) $('#mrlb').innerHTML = '<div class="mgload">' + esc(e.message) + '</div>' } finally { const x = $('#mrlb'); x && x.classList.remove('busy') }
+  }
+  function mrLogPaint() {
+    const b = $('#mrlb'); if (!b || !MRL) return; const d = MRL.d;
+    $('#mrlsub').innerHTML = '<b>' + esc(d.from) + ' &ndash; ' + esc(d.to) + '</b><span>' + d.total + ' issue' + (d.total === 1 ? '' : 's') + ' on ' + d.days.length + ' day' + (d.days.length === 1 ? '' : 's') + '</span>';
+    if (!d.total) { b.innerHTML = '<div class="ccard"><div class="mrempty">Nothing was issued in this period.</div></div>'; return }
+    const tb = d.days.reduce((a, x) => a + x.bom, 0), tx = d.days.reduce((a, x) => a + x.extra, 0), to = d.days.reduce((a, x) => a + x.other, 0);
+    let h = '<div class="cg"><div class="ccard wide"><div class="cch"><div><h4>Issued day by day</h4><p>Click a day to see what was issued that day</p></div></div><div class="wrap"><table class="mgtbl mrtbl" style="display:table"><thead><tr><th>Date</th><th class="num">Issues</th><th class="num">WOs</th><th class="num">As per BOM</th><th class="num">Extra</th><th class="num">Other issues</th><th class="num">Total value</th></tr></thead><tbody>' +
+      d.days.map(x => '<tr class="mrdayr' + (MRLP.day === x.dt ? ' on' : '') + '" data-mrday="' + esc(x.dt) + '" style="cursor:pointer"><td><b>' + esc(x.dt) + '</b></td><td class="num">' + x.n + '</td><td class="num">' + x.wos + '</td><td class="num">' + (x.bom ? inrF(x.bom) : '&ndash;') + '</td><td class="num">' + (x.extra ? '<span class="mrw">' + inrF(x.extra) + '</span>' : '&ndash;') + '</td><td class="num">' + (x.other ? inrF(x.other) : '&ndash;') + '</td><td class="num"><b>' + inrF(x.bom + x.extra + x.other) + '</b></td></tr>').join('') +
+      '</tbody><tfoot><tr><td><b>Total</b></td><td class="num"><b>' + d.total + '</b></td><td></td><td class="num"><b>' + inrF(tb) + '</b></td><td class="num"><b>' + inrF(tx) + '</b></td><td class="num"><b>' + inrF(to) + '</b></td><td class="num"><b>' + inrF(tb + tx + to) + '</b></td></tr></tfoot></table></div></div>';
+    const cnt = k => d.rows.filter(r => (k === 'all' || r.src === k) && (!MRLP.day || r.dt === MRLP.day)).length;
+    h += '<div class="ccard wide"><div class="cch"><div><h4>' + (MRLP.day ? 'Issued on ' + esc(MRLP.day) : 'Every issue') + '</h4><p>' + (MRLP.day ? '<span class="mrid" data-mrday="' + esc(MRLP.day) + '">Show all days</span>' : 'Newest first') + '</p></div></div>' +
+      '<div class="mrbar" style="margin-bottom:10px"><div class="tabs" style="margin:0">' + MRSRC.map(x => '<button type="button" class="tab' + (MRLP.src === x[0] ? ' on' : '') + '" data-mrsrc="' + esc(x[0]) + '">' + x[1] + '<b>' + cnt(x[0]) + '</b></button>').join('') + '</div><input type="search" id="mrlq" placeholder="Search WO, material, MR, slip, person..." value="' + esc(MRLP.q) + '"></div><div id="mrlrows"></div></div></div>';
+    b.innerHTML = h; mrLogRows()
+  }
+  function mrLogRows() {
+    const el = $('#mrlrows'); if (!el || !MRL) return; const q = (MRLP.q || '').toLowerCase();
+    const R = MRL.d.rows.filter(r => (MRLP.src === 'all' || r.src === MRLP.src) && (!MRLP.day || r.dt === MRLP.day) && (!q || [r.dt, r.id, r.wo, r.mat, r.name, r.mr, r.slip, r.to, r.by, r.src].join(' ').toLowerCase().includes(q)));
+    const ty = s => s === 'Requisition - BOM' ? '<span class="mrty b">As per BOM</span>' : s === 'Requisition - extra' ? '<span class="mrty x">Extra</span>' : '<span class="mrrs">' + esc(s) + '</span>';
+    el.innerHTML = '<div class="wrap"><table class="mgtbl mrtbl" style="display:table"><thead><tr><th>Date</th><th>Issue ID</th><th>WO#</th><th>Material</th><th class="num">Qty</th><th>Type</th><th>Requisition</th><th>Slip #</th><th>Issued to</th><th>Issued by</th><th class="num">Value</th></tr></thead><tbody>' +
+      (R.length ? R.slice(0, 300).map(r => '<tr><td>' + esc(r.dt) + '</td><td>' + esc(r.id) + '</td><td><b>' + esc(r.wo) + '</b></td><td><b>' + esc(r.mat) + '</b> <span class="mnm" style="display:inline">' + esc(r.name) + '</span></td><td class="num"><b>' + mrN(r.q) + '</b></td><td>' + ty(r.src) + '</td><td>' + (r.mr ? '<span class="mrid" data-mrlmr="' + esc(r.mr) + '">' + esc(r.mr) + '</span>' : '&ndash;') + '</td><td>' + esc(r.slip) + '</td><td>' + esc(r.to) + '</td><td>' + esc(r.by) + '</td><td class="num">' + (r.v ? inrF(r.v) : '&ndash;') + '</td></tr>').join('') : '<tr><td colspan="11" class="mrempty">No issues match.</td></tr>') + '</tbody></table></div>' +
+      (R.length > 300 ? '<p class="cf" style="margin-top:8px">Showing the newest 300 of ' + R.length + ' - narrow the dates or search.</p>' : '')
+  }
+
+  /* ---------- issue many requisitions of one WO at once (one slip) ---------- */
+  let MRW = null;
+  async function mrWoIssue(wo) {
+    $('#mt').textContent = 'Issue for a WO'; $('#me').textContent = ''; $('#ms').style.display = 'none'; $('#mf').innerHTML = '<div class="mrbox"><div class="mrempty">Loading...</div></div>';
+    const box = $('#modal').querySelector('.box'); box.classList.add('wide'); $('#modal').style.display = 'flex'; $('#mc').textContent = 'Close';
+    $('#mc').onclick = () => { $('#modal').style.display = 'none'; box.classList.remove('wide'); $('#mc').textContent = 'Cancel' };
+    if (!wo) {
+      let r; try { r = await run('api_mrWoOpen', '') } catch (e) { $('#mf').innerHTML = '<div class="mrbox"><div class="mrempty">' + esc(e.message) + '</div></div>'; return }
+      $('#mf').innerHTML = '<div class="mrbox"><div class="mrinfo">' + LU(MRI.info) + '<span>Pick a WO - every requisition of that WO still to issue comes on one screen, issued on <b>one slip</b>.</span></div>' +
+        (r.wos.length ? '<div class="mrwol">' + r.wos.map(w => '<button type="button" class="mrwob" data-mrwopick="' + esc(w.wo) + '"><b>WO ' + esc(w.wo) + '</b><span>' + (w.proj ? 'Project ' + esc(w.proj) + ' &middot; ' : '') + w.mrs + ' requisition' + (w.mrs > 1 ? 's' : '') + ' &middot; ' + w.n + ' line' + (w.n > 1 ? 's' : '') + '</span></button>').join('') + '</div>' : '<div class="mrempty">Nothing is waiting to be issued.</div>') + '</div>';
+      $('#mf').querySelector('.mrbox').addEventListener('click', e => { const b = e.target.closest('[data-mrwopick]'); if (b) mrWoIssue(b.dataset.mrwopick) }); return
+    }
+    let r; try { r = await run('api_mrWoOpen', wo) } catch (e) { $('#mf').innerHTML = '<div class="mrbox"><div class="mrempty">' + esc(e.message) + '</div></div>'; return }
+    const left = {}; r.lines.forEach(l => { const k = l.mat; if (!(k in left)) left[k] = l.avail == null ? Infinity : Math.max(0, l.avail); const want = Math.max(0, l.apq - l.isq), q = Math.min(want, left[k]); left[k] -= q; l.q = Math.round(q * 1000) / 1000; l.left = want });
+    MRW = r; $('#mt').textContent = 'Issue for WO ' + wo; mrWoDraw()
+  }
+  function mrWoDraw() {
+    const r = MRW, mrs = [...new Set(r.lines.map(l => l.mr))], by = [...new Set(r.lines.map(l => l.by))].join(', ');
+    let h = '<div class="mrbox"><div class="mrmeta"><span>WO <b>' + esc(r.wo) + '</b></span>' + (r.proj ? '<span>Project <b>' + esc(r.proj) + '</b></span>' : '') + '<span><b>' + mrs.length + '</b> requisition' + (mrs.length > 1 ? 's' : '') + ' &middot; <b>' + r.lines.length + '</b> line' + (r.lines.length > 1 ? 's' : '') + '</span><span class="mrid" data-mrwoback="1">Choose another WO</span></div>';
+    if (!r.lines.length) { h += '<div class="mrempty">Nothing is waiting to be issued for this WO.</div></div>'; $('#mf').innerHTML = h; $('#ms').style.display = 'none'; mrWoWire(); return }
+    h += '<div class="mrinfo">' + LU(MRI.info) + '<span>All requisitions of this WO that are still to issue. Qty is filled in (limited to stock) - change any line, or set 0 to leave it for later. Everything goes on <b>one slip</b>.</span></div>';
+    h += '<div class="mrscroll"><table class="mrt"><thead><tr><th>Requisition</th><th>Material</th><th>Type</th><th class="num">BOM qty</th><th class="num">Issued on BOM</th><th class="num">To give</th><th class="num">In stock</th><th>Issue now</th></tr></thead><tbody>' +
+      r.lines.map((l, i) => '<tr data-wi="' + i + '" class="' + (+l.q > 0 ? 'on' : '') + '"><td><b>' + esc(l.mr) + '</b><span class="mnm">' + esc(l.dt) + ' &middot; ' + esc(l.by) + '</span></td><td><span class="mid">' + esc(l.mat) + '</span><span class="mnm" title="' + esc(l.name) + '">' + esc(l.name) + '</span></td><td>' + (l.type === 'BOM' ? '<span class="mrty b">As per BOM</span>' : '<span class="mrty x">Extra</span><span class="mnm">' + esc(l.reason) + '</span>') + '</td>' +
+        '<td class="num">' + (l.bom ? mrN(l.bom) : '&ndash;') + '</td><td class="num">' + mrN(l.bomi) + '</td><td class="num"><b>' + mrN(l.left) + '</b></td><td class="num' + (l.avail != null && l.avail < l.left ? ' mrw' : '') + '">' + (l.avail == null ? '&ndash;' : mrN(l.avail)) + '</td><td style="white-space:nowrap"><input class="q" type="number" min="0" step="any" data-k="q" value="' + esc(l.q) + '"> <small>of ' + mrN(l.left) + '</small></td></tr>').join('') + '</tbody></table></div>';
+    h += '<div class="mrhead"><label>Issue Slip / Challan #<input id="mrwslip" maxlength="60" placeholder="' + esc(mrs[0] + (mrs.length > 1 ? ' +' + (mrs.length - 1) : '')) + '"></label><label>Issued to<input id="mrwto" maxlength="100" value="' + esc(by) + '"></label></div><div class="mrsum" id="mrwsum"></div></div>';
+    $('#mf').innerHTML = h; mrWoSum(); const ms = $('#ms'); ms.style.display = ''; ms.disabled = false; ms.textContent = 'Issue all'; ms.onclick = mrWoSave; mrWoWire()
+  }
+  function mrWoWire() {
+    const B = $('#mf').querySelector('.mrbox'); if (!B) return;
+    B.addEventListener('click', e => { if (e.target.closest('[data-mrwoback]')) mrWoIssue('') });
+    B.addEventListener('input', e => { const t = e.target; if (t.dataset.k !== 'q') return; const tr = t.closest('tr'), l = MRW.lines[+tr.dataset.wi]; l.q = t.value; tr.classList.toggle('on', +t.value > 0); mrWoSum() })
+  }
+  function mrWoSum() { const s = $('#mrwsum'); if (!s) return; const L = MRW.lines.filter(l => +l.q > 0); s.innerHTML = '<span>Lines to issue: <b>' + L.length + '</b></span>' + (L.some(l => l.type === 'BOM') ? '<span class="mrty b">' + L.filter(l => l.type === 'BOM').length + ' as per BOM</span>' : '') + (L.some(l => l.type !== 'BOM') ? '<span class="mrty x">' + L.filter(l => l.type !== 'BOM').length + ' extra</span>' : '') }
+  async function mrWoSave() {
+    const me = $('#me'); me.textContent = ''; const L = MRW.lines.filter(l => +l.q > 0); if (!L.length) { me.textContent = 'Enter the qty to issue on at least one line.'; return }
+    for (const l of L) { if (+l.q > l.left + 1e-9) { me.textContent = l.mat + ' (' + l.mr + '): only ' + mrN(l.left) + ' left to issue.'; return } }
+    const need = {}; L.forEach(l => { need[l.mat] = (need[l.mat] || 0) + (+l.q) }); for (const k in need) { const l = L.find(x => x.mat === k); if (l.avail != null && need[k] > l.avail + 1e-9) { me.textContent = 'Not enough stock for ' + k + ': in stock ' + mrN(l.avail) + ', on this slip ' + mrN(need[k]) + '.'; return } }
+    const ms = $('#ms'); ms.disabled = true; ms.textContent = 'Issuing...';
+    try {
+      const r = await runT({ s: 'Requisition', a: 'Issue for WO' }, 'api_mrIssueWo', MRW.wo, L.map(l => ({ mr: l.mr, row: l.row, qty: l.q })), $('#mrwslip').value, $('#mrwto').value);
+      $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); $('#mc').textContent = 'Cancel';
+      toast('WO ' + MRW.wo + ' issued', 0, { desc: r.n + ' line' + (r.n > 1 ? 's' : '') + ' from ' + r.mrs.length + ' requisition' + (r.mrs.length > 1 ? 's' : '') + ' on slip ' + r.slip + ' - stock updated' }); mrAfter(true)
+    }
+    catch (e) { me.textContent = e.message } finally { ms.disabled = false; ms.textContent = 'Issue all' }
+  }
+
+  /* ---------- Admin: issue only through Requisition ---------- */
+  async function mrRule() {
+    $('#mt').textContent = 'Issue rule'; $('#me').textContent = ''; $('#ms').style.display = 'none'; $('#mf').innerHTML = '<div class="mrbox"><div class="mrempty">Loading...</div></div>';
+    const box = $('#modal').querySelector('.box'); box.classList.remove('wide'); $('#modal').style.display = 'flex'; $('#mc').onclick = () => { $('#modal').style.display = 'none' };
+    let r; try { r = await run('api_mrIssueRule', null) } catch (e) { $('#mf').innerHTML = '<div class="mrbox"><div class="mrempty">' + esc(e.message) + '</div></div>'; return }
+    let cur = r.on ? '1' : '0'; const opt = (v, t, d) => '<button type="button" role="radio" class="mrro' + (cur === v ? ' on' : '') + '" aria-checked="' + (cur === v) + '" data-rule="' + v + '"><i></i><span><b>' + t + '</b><small>' + d + '</small></span></button>';
+    $('#mf').innerHTML = '<div class="mrbox">' + opt('1', 'Only through Requisition', 'Issues screen: no + New / Issue many. BOM lines: no Issue options. Every issue is raised by production and issued from Requisition.') + opt('0', 'Also directly', 'Inventory can still issue from the Issues screen and from BOM lines (as before).') + '</div>';
+    $('#mf').querySelector('.mrbox').addEventListener('click', e => { const b = e.target.closest('[data-rule]'); if (!b) return; cur = b.dataset.rule; $('#mf').querySelectorAll('[data-rule]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b) }) });
+    const ms = $('#ms'); ms.style.display = ''; ms.textContent = 'Save rule'; ms.disabled = false;
+    ms.onclick = async () => {
+      const v = cur; ms.disabled = true; try {
+        const x = await runT({ s: 'Requisition', a: 'Issue rule' }, 'api_mrIssueRule', v === '1'); $('#modal').style.display = 'none';
+        toast(x.on ? 'Issues now go only through Requisition' : 'Direct issues allowed again', 0, { desc: 'Every user gets it at their next refresh.' }); try { drop('issues'); drop('prod') } catch (e) { } if (typeof reboot === 'function') reboot()
+      } catch (e) { $('#me').textContent = e.message } finally { ms.disabled = false }
+    }
+  }
+</script>

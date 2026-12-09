@@ -1,0 +1,314 @@
+<!-- PurchaseUI.html - Purchase screens: order the lines of a WO from one vendor, PO PDF.
+     Code.gs adds it to the page. Its own script block, so an error here cannot stop the other screens. -->
+<style>
+  .pcxb {
+    margin-left: 6px;
+    border: 1px solid color-mix(in srgb, var(--bad, #e5484d) 45%, transparent);
+    color: var(--bad, #e5484d);
+    background: transparent;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    cursor: pointer;
+    line-height: 18px
+  }
+
+  .pcxb:hover {
+    background: color-mix(in srgb, var(--bad, #e5484d) 12%, transparent)
+  }
+
+  .pcx {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+  }
+
+  .pcx .pcxh {
+    font-size: 13px;
+    color: var(--mut)
+  }
+
+  .pcx table td.num,
+  .pcx table th.num {
+    text-align: right
+  }
+
+  .pcx tr.off td {
+    opacity: .55
+  }
+
+  .pcx .pt {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap
+  }
+
+  .pcx .pt.c {
+    background: color-mix(in srgb, #e5484d 14%, transparent);
+    color: #d13438
+  }
+
+  .pcx .pt.s {
+    background: color-mix(in srgb, #f5a524 18%, transparent);
+    color: #b26a00
+  }
+
+  .pcx .pt.n {
+    background: color-mix(in srgb, var(--mut) 14%, transparent);
+    color: var(--mut)
+  }
+
+  .pcx .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+  }
+
+  .pcx .chips button {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer
+  }
+
+  .pcx .chips button.on {
+    border-color: var(--acc, #2563eb);
+    background: color-mix(in srgb, var(--acc, #2563eb) 12%, transparent);
+    font-weight: 600
+  }
+
+  .pcx .lbl {
+    font-size: 12px;
+    color: var(--mut);
+    margin-bottom: 6px;
+    font-weight: 600
+  }
+
+  .pcx .lbl b {
+    color: var(--bad, #e5484d)
+  }
+
+  .pcx input.pcxn {
+    width: 100%
+  }
+
+  .pcx .sum {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap
+  }
+
+  .pcx .sum div {
+    flex: 1;
+    min-width: 140px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px
+  }
+
+  .pcx .sum em {
+    display: block;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .pcx .sum b {
+    font-size: 18px
+  }
+
+  .pcx .sum .m b {
+    color: #d13438
+  }
+
+  .pcx .why {
+    font-size: 12.5px;
+    color: var(--mut)
+  }
+</style>
+<script>
+  function poCan() { return CUR === 'pos' && CFG.pos && CFG.pos.edit }
+  function poGet(r, n) { const i = H.indexOf(n); return i < 0 ? '' : String(r[i + 1] == null ? '' : r[i + 1]).trim() }
+  function poToBuy(r) { return !r.job && !poGet(r, 'Purchase action') && !poGet(r, 'JC PO#') }
+  function poWoBar() {
+    if (!poCan()) return ''; const m = {}; D.forEach(r => { if (!poToBuy(r)) return; const k = poGet(r, 'WO#') || ''; (m[k] = m[k] || []).push(r) });
+    const ks = Object.keys(m).sort((a, b) => (a === '' ? 1 : 0) - (b === '' ? 1 : 0) || b.localeCompare(a, undefined, { numeric: true })); if (!ks.length && POWF == null) return '';
+    const n = ks.reduce((t, k) => t + m[k].length, 0), f = POWF;
+    return '<div class="wwait"><div class="wh"><b>To buy by WO</b><span>' + n + ' line' + (n > 1 ? 's' : '') + ' in ' + ks.length + ' group' + (ks.length > 1 ? 's' : '') + '. Click a WO to see its lines, then tick the lines one vendor will supply.</span></div><div class="wl">' +
+      ks.map(k => {
+        const rs = m[k], p = [...new Set(rs.map(r => poGet(r, 'Required by')).filter(Boolean))].sort((a, b) => String(toISO(a)).localeCompare(String(toISO(b))))[0] || '';
+        return '<button class="wchip' + (f === k ? ' on' : '') + '" data-pw="' + esc(k) + '"><span class="t1">' + (k ? 'WO ' + esc(k) : 'No WO (stock / MSL)') + '</span><span class="t2">' + rs.length + ' line' + (rs.length > 1 ? 's' : '') + ' to buy</span><span class="t2">' + (p ? 'Earliest need: ' + esc(p) : '&nbsp;') + '</span>' + (k && woOf(k) ? '<span class="t2" title="' + esc(woTip(k)) + '">Dispatch ' + esc(woEarliest(woOf(k)) || 'not set') + (woOf(k).items.some(i => /high|urgent/i.test(i.priority)) ? ' - <b>' + esc(woOf(k).items.find(i => /high|urgent/i.test(i.priority)).priority) + '</b>' : '') + '</span>' : '') + '</button>'
+      }).join('') +
+      (f != null ? '<button class="wchip all" data-pwsel="1">Select all ' + (f ? 'WO ' + esc(f) : 'these') + ' lines</button><button class="wchip all" data-pw="__all">Show all</button>' : '') + '</div></div>'
+  }
+  function poTools(v) {
+    v = v || CUR; let b = $('#posel');
+    if (v !== 'pos' || !(CFG.pos && CFG.pos.edit)) { if (b) b.style.display = 'none'; return }
+    if (!b) { b = document.createElement('button'); b.id = 'posel'; b.className = 'btn pri'; b.onclick = () => openOrder([...SEL]); $('#act').prepend(b) }
+    b.style.display = SEL.size ? '' : 'none'; b.textContent = 'Order selected (' + SEL.size + ')'
+  }
+  /* Material code (Materials > Code) of a PO line - from the line itself, else from the material list already in the browser */
+  function poCode(r) { const c = poGet(r, 'Code'); if (c && c !== '-') return c; const m = typeof MATID !== 'undefined' && MATID[poGet(r, 'Material ID')]; if (!m || !MATS) return ''; const i = MATS.h.indexOf('Code'); const v = i >= 0 ? String(m[i + 1] || '').trim() : ''; return v === '-' ? '' : v }
+  /* the next JC PO# as far as this browser can see (the server gives the real one - it also counts cancelled / deleted POs) */
+  function jcNextLocal() { const d = (CACHE.pos && CACHE.pos.r.d) || D || []; let mx = 0; d.forEach(r => { const m = String(poGet(r, 'JC PO#') || '').trim().match(/^(?:jc\s*-?\s*)?(\d+)$/i); if (m) mx = Math.max(mx, +m[1]) }); return 'JC-' + String(mx + 1).padStart(3, '0') }
+  function openOrder(sel) {
+    const rows = sel.map(x => D.find(r => String(r[0]) === String(x))).filter(r => r && poToBuy(r));
+    if (!rows.length) { toast('Tick the lines to buy first', 1); return }
+    const wos = [...new Set(rows.map(r => poGet(r, 'WO#')).filter(Boolean))];
+    $('#mt').textContent = 'Order ' + rows.length + ' line' + (rows.length > 1 ? 's' : '') + (wos.length ? ' - WO ' + wos.join(', ') : ''); $('#me').textContent = '';
+    const F = CFG.pos.edit.filter(f => ['Ordered Qty', 'Purchase action', 'Rate'].indexOf(f[0]) < 0);
+    $('#mf').innerHTML = F.map(f => field(f, null)).join('') + '<div class="vcard" id="vcard">Pick a vendor to see their phone and email.</div>' +
+      '<div class="olines"><table><thead><tr><th>Req ID</th><th>Material</th><th>Code</th><th>WO#</th><th>Required</th><th>Ordered Qty</th><th>Rate (₹) <b class="req">*</b></th><th class="num">Amount</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td><span class="id">' + esc(poGet(r, 'Req ID')) + '</span></td><td><b>' + esc(poGet(r, 'Material ID')) + '</b> ' + esc(poGet(r, 'Product')) + '<div class="sub">' + esc(['Finish', 'Thickness', 'Size', 'Brand'].map(n => poGet(r, n)).filter(x => x && x !== '-').join(' | ')) + '</div></td><td class="ocode">' + (poCode(r) ? '<b>' + esc(poCode(r)) + '</b>' : '<span class="sub">-</span>') + '</td><td>' + esc(poGet(r, 'WO#') || '-') + '</td><td>' + esc(poGet(r, 'Required Qty')) + ' ' + esc(poGet(r, 'Unit')) + '<div class="sub">by ' + esc(poGet(r, 'Required by') || '-') + '</div></td><td><input type="number" step="any" min="0" data-oq="' + r[0] + '" value="' + esc(poGet(r, 'Required Qty')) + '"></td><td><input type="number" step="any" min="0" required data-or="' + r[0] + '" value="' + esc((rateOf(poGet(r, 'Material ID')) || {}).rate || '') + '" placeholder="Rate" title="Last rate: ' + esc(((rateOf(poGet(r, 'Material ID')) || {}).src) || 'none') + '"></td><td class="num" data-oa="' + r[0] + '">-</td></tr>').join('') + '</tbody><tfoot><tr><td colspan="6" style="text-align:right;font-weight:600">PO total</td><td class="num" id="otot" style="font-weight:600">-</td></tr></tfoot></table></div>';
+    const oSum = () => { let t = 0, miss = 0; rows.forEach(r => { const q = +(($('#mf [data-oq="' + r[0] + '"]') || {}).value || 0), e = $('#mf [data-or="' + r[0] + '"]'), rt = +(e ? e.value : 0) || 0, c = $('#mf [data-oa="' + r[0] + '"]'); if (rt > 0 && q > 0) { t += q * rt; if (c) c.textContent = inr(q * rt) } else { miss++; if (c) c.textContent = '-' } }); $('#otot').textContent = inr(t) + (miss ? ' (' + miss + ' without rate)' : '') };
+    $('#mf').addEventListener('input', e => { if (e.target.dataset.oq || e.target.dataset.or) oSum() }); setTimeout(oSum, 0);
+    if (!RATES) ratesGet().then(() => { document.querySelectorAll('#mf [data-or]').forEach(el => { const r = D.find(x => String(x[0]) === el.dataset.or), rt = r && rateOf(poGet(r, 'Material ID')); if (rt) { if (el.value === '') el.value = rt.rate; el.title = 'Last rate: ' + rt.src + ' - check it' } }); if ($('#otot')) $('#mf [data-oq]') && $('#mf [data-oq]').dispatchEvent(new Event('input', { bubbles: true })) });
+    {/* JC PO# is given by the app (JC-008, JC-009 ...): empty = new PO. Typing an existing number adds these lines to that PO. */
+      const j = $('#mf [data-k="JC PO#"]'); if (j) { j.value = ''; j.placeholder = 'Automatic - next ' + jcNextLocal(); const hint = document.createElement('small'); hint.className = 'pcv'; hint.textContent = 'Leave empty for a new PO. To add these lines to an existing PO, type its number.'; j.insertAdjacentElement('afterend', hint); const st = j.parentElement && j.parentElement.querySelector('.req'); if (st) st.remove() }
+    }
+    const vs = $('#mf [data-k="Vendor"]'); if (vs) vs.onchange = async () => {
+      const c = $('#vcard'); if (!vs.value) { c.textContent = 'Pick a vendor to see their phone and email.'; return } c.textContent = 'Loading vendor details...';
+      try { const v = await run('api_vendorInfo', vs.value); if (vs.value !== v.name && vs.value.toLowerCase() !== String(v.name).toLowerCase()) return; c.innerHTML = '<b>' + esc(v.name) + '</b><br>WhatsApp: ' + (v.phone ? esc(v.phone) : '<i>no phone in Vendor Master</i>') + '<br>Email: ' + (v.email ? esc(v.email) + ' (the PDF is emailed automatically)' : '<i>none - add one in Vendor Master to email the PDF automatically</i>') } catch (e) { c.textContent = e.message }
+    };
+    $('#modal').querySelector('.box').classList.add('wide'); $('#modal').style.display = 'flex'; $('#ms').textContent = 'Place order';
+    $('#mc').onclick = () => { $('#modal').style.display = 'none'; $('#ms').textContent = 'Save' };
+    $('#ms').onclick = async () => {
+      const o = {}; document.querySelectorAll('#mf [data-k]').forEach(el => o[el.dataset.k] = el.value);
+      const miss = F.filter(f => f[2] && f[0] !== 'JC PO#' && !String(o[f[0]] || '').trim()).map(f => f[0]); if (miss.length) { $('#me').textContent = miss.join(', ') + (miss.length > 1 ? ' are' : ' is') + ' required.'; return }
+      o.lines = rows.map(r => ({ row: r[0], fp: fpFrom(H, r), mat: poGet(r, 'Material ID'), qty: ($('#mf [data-oq="' + r[0] + '"]') || {}).value, rate: (($('#mf [data-or="' + r[0] + '"]') || {}).value || '').trim() }));
+      { const nr = o.lines.filter(l => !(Number(l.rate) > 0)); document.querySelectorAll('#mf [data-or]').forEach(e => e.classList.toggle('bad', !(Number(e.value) > 0))); if (nr.length) { $('#me').textContent = 'Rate is required on every line - missing for ' + nr.map(l => l.mat).join(', ') + '.'; const f = document.querySelector('#mf [data-or].bad'); f && f.focus(); return } }
+      if (o.lines.some(l => !(Number(l.qty) > 0))) { $('#me').textContent = 'Enter an Ordered Qty above 0 on every line.'; return }
+      const b = $('#ms'); b.classList.add('spin'); b.disabled = true; $('#me').textContent = '';
+      try {
+        const res = await runT({ s: 'Purchase Orders', a: 'Order ' + rows.length + ' lines' }, 'api_poOrder', o);
+        $('#modal').style.display = 'none'; $('#ms').textContent = 'Save'; SEL.clear(); POWF = null; delTools();
+        const qmap = {}; o.lines.forEach(l => qmap[l.row] = l.qty);
+        const rmap = {}; o.lines.forEach(l => rmap[l.row] = l.rate); RATES = null;
+        const lines = rows.map(r => ({ req: poGet(r, 'Req ID'), id: poGet(r, 'Material ID'), wo: poGet(r, 'WO#'), qty: qmap[r[0]], rate: rmap[r[0]], reqBy: poGet(r, 'Required by') }));
+        toast('Ordered - JC PO# ' + res.jc, 0, { desc: rows.length + ' line' + (rows.length > 1 ? 's' : '') + ' from ' + res.vendor.name });
+        drop('pos'); if (res.v) applyView('pos', res.v); else quietRefresh('pos');
+        poSend({ jc: res.jc, date: o['JC PO Dt'], exp: o['Exp material arrival date'], pi: o['Vendor PI#'], remarks: o['Purchase remarks'] }, res.vendor, lines, true)
+      }
+      catch (e) { $('#me').textContent = e.message; if (/list changed|no longer exists|Already ordered/.test(e.message)) { drop('pos'); quietRefresh('pos') } }
+      finally { b.classList.remove('spin'); b.disabled = false }
+    }
+  }
+  async function poSend(po, v, lines, auto) {
+    if (!window.jspdf) { toast('The PDF engine is still loading - please try again in a moment.', 1); return }
+    const f = (m, n) => { const i = MATS.h.indexOf(n); return i > 0 ? String(m[i + 1] == null ? '' : m[i + 1]).trim() : '' };
+    let tot = 0; const L = lines.map(l => {
+      const m = MATID[l.id] || [], rt = Number(l.rate) > 0 ? Number(l.rate) : 0; tot += rt * Number(l.qty || 0); return {
+        id: l.id, name: f(m, 'Product') || l.id, unit: f(m, 'Unit'), qty: l.qty,
+        detail: ['Code', 'Finish', 'Thickness', 'Size', 'Brand'].map(n => { const x = f(m, n); return x && x !== '-' ? n + ': ' + x : '' }).filter(Boolean).concat([rt ? 'Rate Rs ' + rt.toLocaleString('en-IN') + '  Amount Rs ' + (rt * Number(l.qty || 0)).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '', l.wo ? 'WO ' + l.wo : '', l.req || '', l.reqBy ? 'Need by ' + l.reqBy : '']).filter(Boolean).join('  |  ')
+      }
+    });
+    const dd = x => x ? (DRE.test(x) ? x : fmtD(x)) : '';
+    const info = {
+      title: 'PURCHASE ORDER', sub: 'Jaroi purchase order', badge: ['ORDERED', 'green'], ref: 'JC PO# ' + po.jc, cont: 'Purchase Order (continued)', foot: 'Purchase Order  |  JC PO# ' + po.jc + '  |  ' + v.name, qtyLabel: 'ORDERED QTY',
+      cards: [['JC PO#', po.jc], ['PO DATE', dd(po.date)], ['DELIVERY BY', dd(po.exp) || '-'], ['VENDOR PI#', po.pi || '-']],
+      meta: ['To: ' + v.name + (v.address ? '  |  ' + v.address : '') + (tot ? '  |  PO value: Rs ' + tot.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : ''), (v.phone ? 'Phone: ' + v.phone + '     ' : '') + (v.gst ? 'GST: ' + v.gst + '     ' : '') + 'Ordered by: ' + ME.u + '     Generated: ' + pdfDate(new Date()) + (po.remarks ? '     Note: ' + po.remarks : '')],
+      signs: ['Ordered by', 'Approved by', 'Vendor acceptance']
+    };
+    let doc, name = 'Jaroi_PO_' + String(po.jc).replace(/[^\w.-]+/g, '_') + '.pdf';
+    try { doc = makeWoPdf(window.jspdf.jsPDF, info, L, JAROI_LOGO, ME.u) } catch (e) { toast('Could not create the PDF: ' + e.message, 1); return }
+    const dl = () => { try { doc.save(name) } catch (e) { window.open(doc.output('bloburl'), '_blank') } }; dl();
+    const ph = String(v.phone || '').replace(/\D/g, ''), wa = ph ? (ph.length === 10 ? '91' + ph : ph) : '';
+    const msg = 'Dear ' + (v.contact || v.name) + ',\n\nPlease find our Purchase Order ' + po.jc + ' attached (' + L.length + ' item' + (L.length > 1 ? 's' : '') + (po.exp ? ', delivery by ' + dd(po.exp) : '') + '):\n' + L.slice(0, 15).map((l, i) => (i + 1) + '. ' + l.id + ' ' + l.name + ' - ' + l.qty + ' ' + (l.unit || '')).join('\n') + (L.length > 15 ? '\n...' : '') + '\n\nKindly confirm the order and delivery date.\n\nRegards,\n' + ME.u + '\nJaroi - Purchase';
+    const waUrl = wa ? 'https:' + '/' + '/wa.me/' + wa + '?text=' + encodeURIComponent(msg) : '';
+    dmOpen('Send PO ' + po.jc + ' to ' + v.name, '<div class="sendbox">' +
+      '<div class="sendrow"><span class="si pd">PDF</span><span class="st"><b>PO PDF downloaded</b><span>' + esc(name) + '</span></span><button class="btn" id="podl">Download again</button></div>' +
+      '<div class="sendrow"><span class="si wa">WA</span><span class="st"><b>WhatsApp' + (wa ? ' ' + esc(v.phone) : '') + '</b><span id="pows">' + (wa ? 'Sending the PDF on WhatsApp...' : 'No phone number in Vendor Master for this vendor.') + '</span></span>' + (wa ? '<button class="btn" id="powa" style="display:none">Open WhatsApp</button>' : '') + '</div>' +
+      '<div class="sendrow"><span class="si em">@</span><span class="st"><b>Email</b><span id="poem">' + (v.email ? 'Sending to ' + esc(v.email) + '...' : 'No email in Vendor Master - add one there to email POs automatically.') + '</span></span></div></div>', '', 'Done', async () => { });
+    $('#dm').classList.add('info');
+    setTimeout(() => { const a = $('#podl'), w = $('#powa'); if (a) a.onclick = dl; if (w) w.onclick = () => window.open(waUrl, '_blank', 'noopener') }, 0);
+    const manual = t => { const w = $('#pows'), b = $('#powa'); if (w) w.textContent = t; if (b) { b.style.display = ''; b.classList.add('pri') } };
+    if (!wa && !v.email) return;
+    try {
+      const b64 = doc.output('datauristring').split(',')[1]; const r = await runT({ s: 'Purchase Orders', a: 'Send PO' }, 'api_poSend', po.jc, b64, name);
+      const W = r.wa || {}, E = r.email || { emailed: r.emailed, to: r.to, why: r.why };
+      if (wa) {
+        if (W.sent) { const w = $('#pows'); if (w) w.textContent = 'Sent automatically on WhatsApp with the PDF attached.'; else toast('PO ' + po.jc + ' sent on WhatsApp', 0, { desc: v.name }) }
+        else if (W.why === 'error') manual('Automatic send failed (' + (W.error || 'error') + '). Use the button: attach the downloaded PDF, then tap Send.');
+        else manual('Opens WhatsApp with the message ready. Attach the downloaded PDF, then tap Send.')
+      }
+      const e = $('#poem'), t = E.sent || E.emailed ? 'Emailed to ' + (E.to || '') + ' with the PDF attached.' : E.why === 'quota' ? 'Daily email limit reached - send it on WhatsApp instead.' : E.why === 'error' ? 'Email not sent: ' + (E.error || 'error') : 'No email in Vendor Master - add one there to email POs automatically.';
+      if (e) e.textContent = t
+    }
+    catch (x) { manual('Could not send automatically (' + x.message + '). Use the button: attach the downloaded PDF, then tap Send.'); const e = $('#poem'); if (e && v.email) e.textContent = 'Email not sent: ' + x.message }
+  }
+  async function poPdfAgain(jc) {
+    const rows = D.filter(r => !r.job && poGet(r, 'JC PO#') === String(jc)); if (!rows.length) return; const r0 = rows[0];
+    let v; try { v = await run('api_vendorInfo', poGet(r0, 'Vendor')) } catch (e) { v = { name: poGet(r0, 'Vendor') } }
+    poSend({ jc: jc, date: poGet(r0, 'JC PO Dt'), exp: poGet(r0, 'Exp material arrival date'), pi: poGet(r0, 'Vendor PI#'), remarks: poGet(r0, 'Purchase remarks') }, v,
+      rows.map(r => ({ req: poGet(r, 'Req ID'), id: poGet(r, 'Material ID'), wo: poGet(r, 'WO#'), qty: poGet(r, 'Ordered Qty'), rate: poGet(r, 'Rate'), reqBy: poGet(r, 'Required by') })), false)
+  }
+  function poAmt() {
+    const q = $('#mf [data-k="Ordered Qty"]'), r = $('#mf [data-k="Rate"]'); if (!q || !r) return; let el = $('#pamt');
+    if (!el) { r.closest('div').insertAdjacentHTML('afterend', '<div id="pamt" class="pamt"></div>'); el = $('#pamt') }
+    const a = (+q.value || 0) * (+r.value || 0); el.innerHTML = '<em>Amount (Ordered Qty x Rate)</em><b>' + (a > 0 ? inr(a) : '-') + '</b>'
+  }
+
+  /* ---------- Cancel PO: whole JC PO# or some lines. Amount comes off automatically. ---------- */
+  let PCXD = null, PCXS = null;
+  function poCxOk(jc) { if (!(CFG.pos && CFG.pos.edit)) return false; if (PCXD !== D) { PCXD = D; PCXS = {}; D.forEach(r => { const j = poGet(r, 'JC PO#'); if (!j || r.job) return; if (/cancel/i.test(poGet(r, 'Purchase action'))) return; if (Number(poGet(r, 'Balance') || 0) > 0) PCXS[j] = 1 }) } return !!PCXS[String(jc)] }
+  async function poCancelOpen(jc) {
+    if (!(CFG.pos && CFG.pos.edit)) { toast('Only Purchase can cancel a PO', 1); return }
+    let P; try { P = await run('api_poCxlGet', jc) } catch (e) { toast(e.message, 1); return }
+    const L = P.lines, live = L.filter(l => l.mode === 'cancel' || l.mode === 'short');
+    if (!live.length) { toast('Nothing left to cancel on PO ' + jc, 1, { desc: 'Every line is already received or cancelled.' }); return }
+    const st = { sel: new Set(live.map(l => String(l.row))), why: '', reopen: false };
+    const tag = l => l.mode === 'cancel' ? '<span class="pt c">Cancel ' + esc(l.left) + '</span>' : l.mode === 'short' ? '<span class="pt s">Short-close: cancel ' + esc(l.left) + '</span>' : l.mode === 'received' ? '<span class="pt n">Fully received</span>' : '<span class="pt n">Already cancelled</span>';
+    $('#mt').textContent = 'Cancel PO ' + P.jc + (P.vendor ? ' - ' + P.vendor : ''); $('#me').textContent = '';
+    $('#mf').innerHTML = '<div class="pcx"><div class="pcxh">Only the qty not received yet is cancelled. Lines with some qty received are short-closed (they keep the received qty). The PO amount comes off automatically everywhere.</div>' +
+      '<div class="olines"><table><thead><tr><th><input type="checkbox" id="pcxall" checked title="All lines"></th><th>Req ID</th><th>Material</th><th>WO#</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Rate</th><th class="num">Amount now</th><th class="num">After</th><th>What happens</th></tr></thead><tbody>' +
+      L.map(l => { const ok = l.mode === 'cancel' || l.mode === 'short'; return '<tr class="' + (ok ? '' : 'off') + '"><td>' + (ok ? '<input type="checkbox" data-pcx="' + l.row + '" checked>' : '') + '</td><td><span class="id">' + esc(l.req) + '</span></td><td><b>' + esc(l.mat) + '</b></td><td>' + esc(l.wo || '-') + '</td><td class="num">' + esc(l.ord) + '</td><td class="num">' + esc(l.recd) + '</td><td class="num">' + (l.rate ? inr(l.rate) : '-') + '</td><td class="num">' + (l.amt ? inr(l.amt) : '-') + '</td><td class="num" data-pcaft="' + l.row + '">' + inr(l.after) + '</td><td>' + tag(l) + '</td></tr>' }).join('') + '</tbody></table></div>' +
+      '<div><div class="lbl">Reason <b>*</b></div><div class="chips" id="pcxwhy">' + (P.why || []).map(w => '<button type="button" data-pw0="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div></div>' +
+      '<div><div class="lbl">Note <span id="pcxnr"></span></div><input class="pcxn" id="pcxnote" maxlength="200" placeholder="e.g. vendor out of stock till next month"></div>' +
+      '<div id="pcxro"><div class="lbl">Lines with nothing received</div><div class="chips"><button type="button" data-pro="0" class="on">Keep as cancelled</button><button type="button" data-pro="1">Send back to "To buy" - order again from another vendor</button></div></div>' +
+      '<div class="sum"><div><em>PO amount now</em><b id="pcxb4">-</b></div><div><em>After cancel</em><b id="pcxaf">-</b></div><div class="m"><em>Amount minus</em><b id="pcxmn">-</b></div></div></div>';
+    const sum = () => {
+      let b = 0, a = 0, n = 0, c = 0; L.forEach(l => { b += l.amt; const on = st.sel.has(String(l.row)); const af = on ? l.after : l.amt; a += af; if (on) { n++; if (l.mode === 'cancel') c++ } const e = $('#mf [data-pcaft="' + l.row + '"]'); if (e) e.textContent = inr(af) });
+      $('#pcxb4').textContent = inr(b); $('#pcxaf').textContent = inr(a); $('#pcxmn').textContent = (b - a > 0 ? '- ' : '') + inr(b - a); $('#pcxro').style.display = c ? '' : 'none';
+      $('#ms').disabled = !n; $('#ms').textContent = n === live.length ? 'Cancel PO' : 'Cancel ' + n + ' line' + (n > 1 ? 's' : ''); const all = $('#pcxall'); if (all) all.checked = n === live.length
+    };
+    $('#mf').onclick = e => {
+      const w = e.target.closest('[data-pw0]'), r = e.target.closest('[data-pro]');
+      if (w) { st.why = w.dataset.pw0; document.querySelectorAll('#pcxwhy button').forEach(x => x.classList.toggle('on', x === w)); $('#pcxnr').innerHTML = /^other$/i.test(st.why) ? '<b style="color:var(--bad,#e5484d)">*</b>' : ''; $('#me').textContent = '' }
+      if (r) { st.reopen = r.dataset.pro === '1'; document.querySelectorAll('#pcxro button').forEach(x => x.classList.toggle('on', x === r)) }
+    };
+    $('#mf').onchange = e => { const c = e.target; if (c.id === 'pcxall') { st.sel = c.checked ? new Set(live.map(l => String(l.row))) : new Set(); document.querySelectorAll('#mf [data-pcx]').forEach(x => x.checked = c.checked) } else if (c.dataset.pcx) { c.checked ? st.sel.add(c.dataset.pcx) : st.sel.delete(c.dataset.pcx) } sum() };
+    const box = $('#modal').querySelector('.box'); box.classList.add('wide'); $('#modal').style.display = 'flex';
+    const ms = $('#ms'), mc = $('#mc'); ms.classList.add('dang'); mc.textContent = 'Back';
+    const close = () => { $('#modal').style.display = 'none'; ms.textContent = 'Save'; ms.classList.remove('dang'); ms.disabled = false; mc.textContent = 'Cancel'; $('#mf').onclick = null; $('#mf').onchange = null };
+    mc.onclick = close; sum();
+    ms.onclick = async () => {
+      if (!st.sel.size) { $('#me').textContent = 'Tick at least one line.'; return }
+      if (!st.why) { $('#me').textContent = 'Pick a reason.'; return }
+      const note = $('#pcxnote').value.trim(); if (/^other$/i.test(st.why) && !note) { $('#me').textContent = 'Write the reason in the note.'; $('#pcxnote').focus(); return }
+      const rows = [...st.sel].map(Number), all = rows.length === live.length;
+      ms.classList.add('spin'); ms.disabled = true; $('#me').textContent = '';
+      try {
+        const res = await runT({ s: 'Purchase Orders', a: 'Cancel PO ' + P.jc }, 'api_poCancel', { jc: P.jc, rows: all ? [] : rows, reason: st.why, note: note, reopen: st.reopen });
+        close(); SEL.clear(); delTools();
+        toast((all ? 'PO ' + res.jc + ' cancelled' : res.lines + ' line' + (res.lines > 1 ? 's' : '') + ' of PO ' + res.jc + ' cancelled'), 0, { desc: 'Amount minus ' + inr(res.minus) + ' (now ' + inr(res.after) + ')' + (res.short ? ' - ' + res.short + ' short-closed' : '') + (res.reopened ? ' - ' + res.reopened + ' back to To buy' : '') });
+        drop('pos'); drop('openpos'); drop('stock'); if (res.v) applyView('pos', res.v); else quietRefresh('pos')
+      }
+      catch (e) { $('#me').textContent = e.message; if (/CHANGED|no longer/.test(e.message)) { drop('pos'); quietRefresh('pos') } }
+      finally { ms.classList.remove('spin'); if ($('#modal').style.display !== 'none') ms.disabled = false }
+    }
+  }
+</script>
+<style>
+  .olines td.ocode b {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap
+  }
+</style>

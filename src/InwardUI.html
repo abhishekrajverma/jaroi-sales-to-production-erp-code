@@ -1,0 +1,295 @@
+<style>
+  .inv-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 12px;
+    align-items: stretch
+  }
+
+  .inv-top .ic {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-width: 190px;
+    flex: 1
+  }
+
+  .inv-top .ic em {
+    display: block;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .inv-top .ic b {
+    display: block;
+    font-size: 20px;
+    margin: 2px 0
+  }
+
+  .inv-top .ic small {
+    color: var(--mut);
+    font-size: 12px
+  }
+
+  .inv-top .ic.warn b {
+    color: #d13438
+  }
+
+  .inv-top .ic.go {
+    cursor: pointer
+  }
+
+  .inv-top .ic.go:hover {
+    border-color: var(--acc, #2563eb)
+  }
+
+  .inv-top .ia {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center
+  }
+
+  .inb {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap
+  }
+
+  .inb.r {
+    background: color-mix(in srgb, #e5484d 14%, transparent);
+    color: #d13438
+  }
+
+  .inb.g {
+    background: color-mix(in srgb, #30a46c 16%, transparent);
+    color: #1f8a55
+  }
+
+  .inb.n {
+    background: color-mix(in srgb, var(--mut) 14%, transparent);
+    color: var(--mut)
+  }
+
+  .inv-inv {
+    font-weight: 700
+  }
+
+  .inr {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+  }
+
+  .inr .seg2 {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center
+  }
+
+  .inr .seg2 button {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 13px;
+    cursor: pointer
+  }
+
+  .inr .seg2 button.on {
+    border-color: var(--acc, #2563eb);
+    background: color-mix(in srgb, var(--acc, #2563eb) 12%, transparent);
+    font-weight: 600
+  }
+
+  .inr .seg2 input {
+    flex: 1;
+    min-width: 180px
+  }
+
+  .inr .tw {
+    max-height: 52vh;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px
+  }
+
+  .inr table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+  }
+
+  .inr th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    z-index: 1;
+    text-align: left;
+    font-size: 12px;
+    color: var(--mut);
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .inr td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle
+  }
+
+  .inr td.n,
+  .inr th.n {
+    text-align: right;
+    white-space: nowrap
+  }
+
+  .inr td small {
+    display: block;
+    color: var(--mut);
+    font-size: 11.5px
+  }
+
+  .inr input.rt {
+    width: 100px;
+    text-align: right
+  }
+
+  .inr input.rt.ch {
+    border-color: var(--acc, #2563eb);
+    background: color-mix(in srgb, var(--acc, #2563eb) 7%, transparent)
+  }
+
+  .inr .sug {
+    border: 0;
+    background: none;
+    color: var(--acc, #2563eb);
+    cursor: pointer;
+    font-size: 11.5px;
+    padding: 0
+  }
+
+  .inr .foot {
+    display: block;
+    line-height: 1.5;
+    font-size: 13px;
+    color: var(--mut)
+  }
+
+  .inr .foot b {
+    color: var(--fg, inherit)
+  }
+
+  .inr .empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--mut)
+  }
+</style>
+<script>
+  /* Material Inward (Accounts): received materials with the invoice first, rates for what came without a PO rate, inventory value. */
+  let INV_V = null, INV_P = null;
+  function invValLoad(force) { if (!force && INV_V) return Promise.resolve(INV_V); if (INV_P) return INV_P; INV_P = run('api_invValue').then(v => { INV_V = v; INV_P = null; return v }).catch(e => { INV_P = null; throw e }); return INV_P }
+  function invTop() {
+    const ir = H.indexOf('Rate from') + 1, ii = H.indexOf('Invoice#') + 1, miss = ir ? D.filter(r => r[ir] === 'Rate missing').length : 0, inv = new Set(); if (ii) D.forEach(r => { if (r[ii]) inv.add(String(r[ii]).trim().toLowerCase()) });
+    const v = INV_V;
+    setTimeout(() => { if (!INV_V) invValLoad().then(() => { if (CUR === 'inward') draw() }).catch(() => { }) }, 0);
+    return '<div class="inv-top">' +
+      '<div class="ic"><em>Inventory value (stock on hand)</em><b>' + (v ? inr(v.total) : '...') + '</b><small>' + (v ? v.items + ' materials in stock' + (v.est ? ' - ' + inr(v.est) + ' from PO / standard rate' : '') : 'Working it out...') + '</small></div>' +
+      '<div class="ic go' + (v && v.unvalued ? ' warn' : '') + '" data-inrates="open" title="Materials in stock that have no rate at all"><em>In stock without any rate</em><b>' + (v ? v.unvalued : '...') + '</b><small>' + (v && v.unvalued ? 'Not in the value - click to add rates' : 'Every material in stock has a rate') + '</small></div>' +
+      '<div class="ic go' + (miss ? ' warn' : '') + '" data-inrates="rcv" title="Receipts with no invoice rate and no PO rate"><em>Receipts without a rate</em><b>' + miss + '</b><small>' + (miss ? 'Click to type the invoice rates' : 'All receipts are priced') + '</small></div>' +
+      '<div class="ic"><em>Invoices</em><b>' + inv.size + '</b><small>' + D.length + ' receipt line' + (D.length === 1 ? '' : 's') + '</small></div>' +
+      '</div>'
+  }
+  function invCell(h, v) {
+    if (h === 'Invoice#') return v ? '<span class="inv-inv">' + esc(v) + '</span>' : '<span class="inb r">No invoice#</span>';
+    if (h === 'Rate') return v === '' ? '<span class="inb r">Missing</span>' : inr(v);
+    if (h === 'Amount') return v === '' ? '' : '<b>' + inr(v) + '</b>';
+    if (h === 'Rate from') return !v ? '' : v === 'Rate missing' ? '<span class="inb r">Rate missing</span>' : v === 'Invoice rate' ? '<span class="inb g">Invoice rate</span>' : '<span class="inb n">' + esc(v) + '</span>';
+    return null
+  }
+  /* ---------- rates pop-up ---------- */
+  let INR = null;
+  async function invRates(tab) {
+    if (!CFG.inward) { toast('No access to Material Inward', 1); return }
+    INR = { tab: tab === 'open' ? 'open' : 'rcv', all: false, q: '', ch: { rcv: {}, open: {} }, d: null };
+    $('#mt').textContent = 'Rates - for inventory value'; $('#me').textContent = ''; $('#mf').innerHTML = '<div class="inr"><div class="empty">Loading...</div></div>';
+    const box = $('#modal').querySelector('.box'); box.classList.add('wide'); $('#modal').style.display = 'flex'; $('#ms').textContent = 'Save rates';
+    $('#mc').onclick = () => { $('#modal').style.display = 'none'; $('#ms').textContent = 'Save'; $('#mf').oninput = null; $('#mf').onclick = null };
+    $('#ms').onclick = invSave;
+    await invRLoad();
+    $('#mf').onclick = e => {
+      const t = e.target.closest('[data-int],[data-inall],[data-insug],[data-inusesug]'); if (!t) return;
+      if (t.dataset.int) { INR.tab = t.dataset.int; invRDraw() }
+      else if (t.dataset.inall != null) { INR.all = t.dataset.inall === '1'; invRLoad() }
+      else if (t.dataset.insug) { const [k, i] = t.dataset.insug.split(':'), l = INR.d[k][+i]; INR.ch[k][i] = String(l.sug); invRDraw() }
+      else if (t.dataset.inusesug != null) { const k = INR.tab; invRows().forEach(x => { const l = x.l; if (l.sug !== '' && (INR.ch[k][x.i] == null || INR.ch[k][x.i] === '') && (l.own === '' || l.own == null) && (k === 'rcv' ? l.rate === '' : l.rate === '')) INR.ch[k][x.i] = String(l.sug) }); invRDraw() }
+    };
+    $('#mf').oninput = e => {
+      const t = e.target; if (t.id === 'inq') { INR.q = t.value.trim().toLowerCase(); invRDraw(true); return }
+      if (t.dataset.inr) { const [k, i] = t.dataset.inr.split(':'); INR.ch[k][i] = t.value; t.classList.toggle('ch', t.value !== String(k === 'rcv' ? (INR.d.rcv[+i].own ?? '') : (INR.d.open[+i].rate ?? ''))); invFoot() }
+    }
+  }
+  async function invRLoad() { try { INR.d = await run('api_inMissing', INR.all); INV_V = INR.d.value; INR.ch = { rcv: {}, open: {} }; const o = INR.tab === 'rcv' ? 'open' : 'rcv'; if (!INR.all && !INR.d[INR.tab].length && INR.d[o].length) INR.tab = o; invRDraw() } catch (e) { $('#mf').innerHTML = '<div class="inr"><div class="empty">' + esc(e.message) + '</div></div>' } }
+  function invRows() { const k = INR.tab, q = INR.q; return (INR.d[k] || []).map((l, i) => ({ l: l, i: i })).filter(x => !q || [x.l.mat, x.l.name, x.l.det, x.l.inv, x.l.vendor, x.l.jc, x.l.rid, x.l.dt].join(' ').toLowerCase().indexOf(q) >= 0) }
+  function invRDraw(keepFocus) {
+    const d = INR.d, k = INR.tab, R = invRows(), v = d.value || {};
+    const head = '<div class="seg2"><button type="button" data-int="rcv" class="' + (k === 'rcv' ? 'on' : '') + '">Receipts (' + d.rcv.length + (d.more ? '+' : '') + ')</button><button type="button" data-int="open" class="' + (k === 'open' ? 'on' : '') + '">Opening stock (' + d.open.length + ')</button>' +
+      '<span style="width:10px"></span><button type="button" data-inall="0" class="' + (!INR.all ? 'on' : '') + '">Only missing</button><button type="button" data-inall="1" class="' + (INR.all ? 'on' : '') + '">All (correct a rate)</button>' +
+      '<input id="inq" placeholder="Search invoice, vendor, material..." value="' + esc(INR.q) + '"></div>' +
+      '<div class="foot">' + (k === 'rcv' ? 'Type the <b>rate from the invoice</b> for materials that came without a PO rate (bought outside the ERP). A blank box keeps the PO rate.' : 'Type the <b>rate</b> of the stock that was there before the ERP started (Opening & MSL).') + ' Suggested = the current average / PO / standard rate.</div>';
+    const rows = !R.length ? '<div class="empty">' + (INR.all ? 'Nothing found.' : k === 'rcv' ? 'Every receipt has a rate.' : 'Every opening stock line has a rate.') + '</div>' :
+      '<div class="tw"><table><thead><tr>' + (k === 'rcv' ? '<th>Arrived</th><th>Invoice# / Vendor</th>' : '') + '<th>Material</th><th class="n">Qty</th><th class="n">' + (k === 'rcv' && INR.all ? 'Rate now' : 'Suggested') + '</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>' +
+      R.slice(0, 400).map(x => {
+        const l = x.l, cv = INR.ch[k][x.i], base = k === 'rcv' ? (l.own ?? '') : (l.rate ?? ''), val = cv != null ? cv : String(base), rt = parseFloat(val) > 0 ? parseFloat(val) : (k === 'rcv' && l.rate !== '' ? +l.rate : 0);
+        return '<tr>' + (k === 'rcv' ? '<td>' + esc(l.dt) + '<small>' + esc(l.rid) + '</small></td><td><b>' + esc(l.inv || '-') + '</b><small>' + esc(l.vendor || '') + (l.jc ? ' - PO ' + esc(l.jc) : '') + '</small></td>' : '') +
+          '<td><b>' + esc(l.name || l.mat) + '</b><small>' + esc(l.mat) + (l.det ? ' - ' + esc(l.det) : '') + '</small></td><td class="n">' + esc(l.q) + (l.unit ? ' <small style="display:inline">' + esc(l.unit) + '</small>' : '') + '</td>' +
+          '<td class="n">' + (k === 'rcv' && INR.all && l.rate !== '' ? inr(l.rate) + '<small>' + esc(l.src) + '</small>' : l.sug !== '' ? '<button type="button" class="sug" data-insug="' + k + ':' + x.i + '" title="' + esc(l.sugsrc) + ' - click to use">' + inr(l.sug) + '</button><small>' + esc(l.sugsrc) + '</small>' : '<small>none</small>') + '</td>' +
+          '<td class="n"><input class="rt' + (cv != null && cv !== String(base) ? ' ch' : '') + '" type="number" step="any" min="0" data-inr="' + k + ':' + x.i + '" value="' + esc(val) + '" placeholder="' + (k === 'rcv' && l.rate !== '' && !(l.own > 0) ? esc(l.rate) : '0.00') + '"></td><td class="n" data-ina="' + k + ':' + x.i + '">' + (rt ? inr(Math.round(rt * l.q * 100) / 100) : '-') + '</td></tr>'
+      }).join('') + '</tbody></table></div>' + (R.length > 400 ? '<div class="foot">Showing 400 of ' + R.length + ' - search to narrow.</div>' : '');
+    const foot = '<div class="foot" id="infoot"></div>';
+    const html = '<div class="inr">' + head + rows + '<div class="seg2">' + (R.some(x => x.l.sug !== '') ? '<button type="button" data-inusesug="1">Use suggested rate for every empty box</button>' : '') + '</div>' + foot + '</div>';
+    const qp = keepFocus && document.activeElement && document.activeElement.id === 'inq' ? document.activeElement.selectionStart : null;
+    $('#mf').innerHTML = html; if (qp != null) { const q = $('#inq'); q.focus(); try { q.setSelectionRange(qp, qp) } catch (e) { } }
+    $('#mt').textContent = 'Rates - inventory value ' + (v.total != null ? inr(v.total) : ''); invFoot()
+  }
+  function invFoot() {
+    const f = $('#infoot'); if (!f) return; let n = 0, add = 0;['rcv', 'open'].forEach(k => Object.keys(INR.ch[k]).forEach(i => {
+      const l = INR.d[k][+i], cv = INR.ch[k][i], base = String(k === 'rcv' ? (l.own ?? '') : (l.rate ?? '')); if (cv === base) return; n++; const r = parseFloat(cv) || 0; add += r * l.q;
+      const a = document.querySelector('[data-ina="' + k + ':' + i + '"]'); if (a) a.textContent = r > 0 ? inr(Math.round(r * l.q * 100) / 100) : (k === 'rcv' && l.rate !== '' ? inr(Math.round(l.rate * l.q * 100) / 100) : '-')
+    }));
+    f.innerHTML = n ? '<b>' + n + '</b> rate' + (n > 1 ? 's' : '') + ' changed - amount <b>' + inr(Math.round(add * 100) / 100) + '</b>' : 'Nothing changed yet.'; $('#ms').disabled = !n
+  }
+  async function invSave() {
+    const o = { rcv: [], open: [] }; let bad = '';
+    ['rcv', 'open'].forEach(k => Object.keys(INR.ch[k]).forEach(i => {
+      const l = INR.d[k][+i], cv = String(INR.ch[k][i]).trim(), base = String(k === 'rcv' ? (l.own ?? '') : (l.rate ?? '')); if (cv === base) return; if (cv !== '' && !(parseFloat(cv) >= 0)) bad = bad || (l.mat + ': rate must be a number');
+      if (k === 'rcv') o.rcv.push({ row: l.row, rid: l.rid, rate: cv }); else o.open.push({ row: l.row, mat: l.mat, rate: cv })
+    }));
+    if (bad) { $('#me').textContent = bad; return } if (!o.rcv.length && !o.open.length) { $('#me').textContent = 'Type a rate first.'; return }
+    const b = $('#ms'); b.classList.add('spin'); b.disabled = true; $('#me').textContent = '';
+    try {
+      const r = await runT({ s: 'Material Inward', a: 'Rates' }, 'api_inRates', o); const res = r && r.r ? r.r : r; INV_V = res.value;
+      toast((res.rcv + res.open) + ' rate' + (res.rcv + res.open > 1 ? 's' : '') + ' saved', 0, { desc: 'Inventory value now ' + inr(res.value.total) + (res.value.unvalued ? ' - ' + res.value.unvalued + ' materials still without a rate' : '') });
+      ['inward', 'receipts', 'stock', 'opening'].forEach(k => { try { drop(k) } catch (e) { } }); await invRLoad(); if (CUR === 'inward' || CUR === 'stock' || CUR === 'receipts') quietRefresh(CUR)
+    }
+    catch (e) { $('#me').textContent = e.message; if (/CHANGED/.test(e.message)) invRLoad() } finally { b.classList.remove('spin'); b.disabled = false; invFoot() }
+  }
+
+  MODHOOK.inward = {
+    tools() { if (CUR !== 'inward' || $('#act [data-intools]')) return; const b = document.createElement('button'); b.className = 'btn pri'; b.dataset.intools = '1'; b.textContent = 'Rates'; b.title = 'Type invoice rates for receipts without a rate, and the rate of opening stock'; b.onclick = () => invRates('rcv'); $('#act').prepend(b) },
+    top() { return invTop() },
+    cell(h, v) { return invCell(h, v) }
+  };
+  MODLIVE.push(ch => { if (ch.indexOf('receipts') >= 0 || ch.indexOf('opening') >= 0 || ch.indexOf('inward') >= 0 || ch.indexOf('stock') >= 0) INV_V = null });
+  document.addEventListener('click', e => { const t = e.target.closest('[data-inrates]'); if (!t || CUR !== 'inward') return; invRates(t.dataset.inrates) });
+</script>

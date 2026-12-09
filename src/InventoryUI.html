@@ -1,0 +1,386 @@
+<!-- InventoryUI.html - Inventory screens: receipts JC PO# picker, receipt / issue rules, Issue many / Receive many, Issue slip and GRN PDF.
+     Code.gs adds it to the page. Its own script block, so an error here cannot stop the other screens. -->
+<style>
+  .alres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px
+  }
+
+  .alres>span {
+    flex: 1;
+    min-width: 240px
+  }
+
+  .alwos {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center
+  }
+
+  .alwos em {
+    font-style: normal;
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .alwo {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    cursor: pointer
+  }
+
+  .alwo:hover {
+    border-color: var(--acc, #2563eb)
+  }
+
+  .alwo i {
+    font-style: normal;
+    font-size: 11px;
+    background: color-mix(in srgb, var(--acc, #2563eb) 14%, transparent);
+    border-radius: 999px;
+    padding: 0 6px;
+    margin-left: 4px
+  }
+
+  .alib {
+    margin-left: 6px;
+    border: 1px solid color-mix(in srgb, var(--acc, #2563eb) 45%, transparent);
+    color: var(--acc, #2563eb);
+    background: transparent;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    cursor: pointer;
+    line-height: 18px
+  }
+
+  .alib:hover {
+    background: color-mix(in srgb, var(--acc, #2563eb) 12%, transparent)
+  }
+
+  .mdu {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+  }
+
+  .mdu .mdg {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden
+  }
+
+  .mdu .mdg h4 {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 13px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-weight: 600
+  }
+
+  .mdu table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+  }
+
+  .mdu td {
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .mdu tr:last-child td {
+    border-bottom: 0
+  }
+
+  .mdu .kp {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    border-radius: 7px;
+    padding: 3px 10px;
+    font-size: 12px;
+    cursor: pointer
+  }
+
+  .mdu .kp.on {
+    border-color: #30a46c;
+    background: color-mix(in srgb, #30a46c 14%, transparent);
+    color: #1f8a55;
+    font-weight: 600
+  }
+
+  .mdu .rm {
+    color: #d13438;
+    font-weight: 600;
+    font-size: 12px
+  }
+
+  .mdu .us {
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .mdu .us b {
+    color: #b26a00
+  }
+
+  .mdu .hd {
+    font-size: 13px;
+    color: var(--mut)
+  }
+</style>
+<script>
+  function oplLoad(force) {
+    if (!CFG.receipts) return Promise.resolve(); if (!force && OPL.d && Date.now() - OPL.at < 120000) return Promise.resolve(OPL.d); if (OPL.p) return OPL.p;
+    OPL.p = run('api_openPoLines').then(d => { OPL.d = d || []; OPL.at = Date.now(); OPL.p = null; return OPL.d }).catch(() => { OPL.p = null; OPL.d = OPL.d || []; return OPL.d }); return OPL.p
+  }
+  function rcvForm() { return CUR === 'receipts' && $('#modal').style.display === 'flex' && $('#mf [data-k="JC PO#"]') }
+  function rcvMat() { const m = $('#mf input.mpick:not([data-ml])'); if (m) return m.value.trim(); return '' }
+  function opGroups(mat, q) {
+    q = String(q || '').trim().toLowerCase(); const by = {}; (OPL.d || []).forEach(l => { if (mat && l.mat !== mat) return; const k = l.jc; (by[k] = by[k] || { jc: l.jc, dt: l.dt, vendor: l.vendor, lines: [], bal: 0 }).lines.push(l); by[k].bal += l.bal });
+    return Object.values(by).filter(g => !q || (g.jc + ' ' + g.vendor).toLowerCase().indexOf(q) >= 0).sort((a, b) => String(b.dt).localeCompare(String(a.dt)))
+  }
+  function opOpen(inp) {
+    const box = $('#oppop'); if (!OPL.d) { box.innerHTML = '<div class="ssn">Loading open POs...</div>'; opPlace(inp); oplLoad().then(() => { if (document.activeElement === inp) opOpen(inp) }); return }
+    const mat = rcvMat(), G = opGroups(mat, inp.value); MP.op = inp;
+    box.innerHTML = '<div class="oph"><span>' + (mat ? 'Open POs with <b>' + esc(mat) + '</b>' : 'Open POs (still to receive)') + '</span><span>' + G.length + ' PO' + (G.length === 1 ? '' : 's') + '</span></div>' + (G.length ? G.slice(0, 60).map((g, i) => {
+      const l = mat ? g.lines[0] : null;
+      return '<div class="opi" data-op="' + esc(g.jc) + '"><div><b>' + esc(g.jc) + '</b><span>' + esc(g.vendor || '-') + '</span><em>' + esc(g.dt || '') + '</em></div><small>' + (l ? 'Balance ' + l.bal + ' of ' + l.ord + (l.wo ? ' - WO ' + esc(l.wo) : '') + (l.exp ? ' - expected ' + esc(l.exp) : '') : g.lines.length + ' line' + (g.lines.length > 1 ? 's' : '') + ' to come: ' + esc(g.lines.slice(0, 4).map(x => x.mat + ' (' + x.bal + ')').join(', ')) + (g.lines.length > 4 ? ' ...' : '')) + '</small></div>'
+    }).join('') : '<div class="ssn">' + (mat ? 'No open PO has ' + esc(mat) + ' - it can be received without a PO.' : 'No open PO matches.') + '</div>');
+    opPlace(inp)
+  }
+  function opPlace(inp) { const box = $('#oppop'), b = inp.getBoundingClientRect(), w = Math.min(520, innerWidth - 16); box.style.width = w + 'px'; box.style.left = Math.max(8, Math.min(b.left, innerWidth - w - 8)) + 'px'; const below = innerHeight - b.bottom > 280; box.style.top = below ? (b.bottom + 4) + 'px' : 'auto'; box.style.bottom = below ? 'auto' : (innerHeight - b.top + 4) + 'px'; box.style.maxHeight = Math.max(200, (below ? innerHeight - b.bottom : b.top) - 20) + 'px'; box.classList.add('on') }
+  function opClose() { $('#oppop').classList.remove('on') }
+  function opSetVendor(v) {
+    const sel = $('#mf select[data-k="Vendor"]'); if (!sel || !v) return; if (![...sel.options].some(o => o.value === v)) { const o = document.createElement('option'); o.value = o.textContent = v; sel.appendChild(o) }
+    sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); const w = sel.closest('.sswrap'); if (w) { const i = w.querySelector('.ssin'); if (i) i.value = v }
+  }
+  function opPick(jc, auto) {
+    const inp = $('#mf [data-k="JC PO#"]'); if (!inp) return; const g = (OPL.d || []).filter(l => l.jc === jc), mat = rcvMat(), l = g.find(x => x.mat === mat) || g[0]; inp.value = jc; opClose(); opSetVendor(l && l.vendor);
+    const q = $('#mf [data-k="Recd Qty"]'); if (CFG.receipts.af && q && !q.value && l && mat && l.mat === mat) q.value = l.bal;
+    opHint(auto ? 'Filled from PO ' + jc + (l && l.vendor ? ' - ' + l.vendor : '') + (mat && l ? ' - balance ' + l.bal : '') : (l && l.vendor ? 'Vendor: ' + l.vendor : ''), 'ok');
+    if ($('#mlpo') && !auto) { if (CFG.receipts.af) $('#mlpo').click(); else opHint((l && l.vendor ? 'Vendor: ' + l.vendor + ' - ' : '') + 'add the materials received, or click Load PO lines', '') }
+  }
+  function opHint(t, c) { const inp = $('#mf [data-k="JC PO#"]'); if (!inp) return; let h = $('#ophint'); if (!h) { inp.insertAdjacentHTML('afterend', '<small id="ophint" class="ophint"></small>'); h = $('#ophint') } h.textContent = t || ''; h.className = 'ophint ' + (c || '') }
+  function opAuto() {
+    if (!rcvForm()) return; const inp = $('#mf [data-k="JC PO#"]'), mat = rcvMat(); if (!mat) return; oplLoad().then(() => {
+      if (!rcvForm() || rcvMat() !== mat) return; const G = opGroups(mat, '');
+      if (inp.value.trim()) { const ok = G.some(g => g.jc.toLowerCase() === inp.value.trim().toLowerCase()); if (!ok && G.length) opHint(mat + ' is on ' + G.map(g => g.jc).slice(0, 3).join(', ') + ' - check the JC PO#', 'bad'); return }
+      if (G.length === 1) opPick(G[0].jc, true); else if (G.length > 1) opHint(G.length + ' open POs have ' + mat + ' - click JC PO# to choose', 'warn'); else opHint('No open PO has ' + mat + ' - receive without a PO', '')
+    })
+  }
+  async function openIssRule() {
+    let R; try { R = await run('api_issRule') } catch (e) { toast(e.message, 1); return }
+    $('#mt').textContent = 'Issues - WO# rule'; $('#me').textContent = ''; $('#ms').textContent = 'Save'; $('#modal').querySelector('.box').classList.remove('wide');
+    const help = { any: 'Use while old work orders (made before this ERP) are still running. WO# is still required and must look like a WO number, but it does not have to be in BOM or Work Orders.', known: 'Strict: the WO# must be on a published BOM or in Work Orders. Switch to this once every running WO is in the app.' };
+    $('#mf').innerHTML = '<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:10px">' + Object.keys(R.rules).map(k => '<label style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:400"><input type="radio" name="issr" value="' + k + '"' + (R.rule === k ? ' checked' : '') + ' style="width:auto;margin-top:3px"><span><b style="font-weight:600;color:var(--ink)">' + esc(R.rules[k]) + '</b><br><small style="color:var(--mut)">' + esc(help[k]) + '</small></span></label>').join('') + '</div>';
+    $('#modal').style.display = 'flex'; $('#mc').onclick = () => { $('#modal').style.display = 'none' };
+    $('#ms').onclick = async () => {
+      const k = (document.querySelector('[name=issr]:checked') || {}).value; if (!k) return; const b = $('#ms'); b.disabled = true;
+      try { const r = await run('api_issRule', k); CFG.issues.wor = r.rule; $('#modal').style.display = 'none'; toast('WO# rule saved', 0, { desc: R.rules[r.rule] }) } catch (e) { $('#me').textContent = e.message } b.disabled = false
+    }
+  }
+  async function openRcvRule() {
+    let R; try { R = await run('api_rcvRule') } catch (e) { toast(e.message, 1); return }
+    $('#mt').textContent = 'Receipts - JC PO# rule'; $('#me').textContent = ''; $('#ms').textContent = 'Save'; $('#modal').querySelector('.box').classList.remove('wide');
+    $('#mf').innerHTML = '<div style="grid-column:1/-1;display:flex;flex-direction:column;gap:10px">' + Object.keys(R.rules).map(k => '<label style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:400"><input type="radio" name="rcvr" value="' + k + '"' + (R.rule === k ? ' checked' : '') + ' style="width:auto;margin-top:3px"><span><b style="font-weight:600;color:var(--ink)">' + esc(R.rules[k]) + '</b><br><small style="color:var(--mut)">' + esc({ ordered: 'Free stock can be received without a PO. A material that purchase ordered must be received on that same JC PO#.', always: 'Every receipt line needs a JC PO#.', off: 'No check - JC PO# can be left blank or be any number.' }[k]) + '</small></span></label>').join('') + '</div>';
+    $('#mf').insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1;margin-top:6px"><div class="psec" style="margin:4px 0 8px">When a JC PO# is picked</div><label style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:400"><input type="checkbox" id="rcvaf"' + (R.autofill ? ' checked' : '') + ' style="width:auto;margin-top:3px"><span><b style="font-weight:600;color:var(--ink)">Fill the PO\'s materials automatically</b><br><small style="color:var(--mut)">On: Receive many loads every material still to come on that PO, and Recd Qty starts at the balance. Off: only the PO number and vendor are filled - inventory adds the materials (or clicks Load PO lines).</small></span></label></div>');
+    $('#modal').style.display = 'flex'; $('#mc').onclick = () => { $('#modal').style.display = 'none' };
+    $('#ms').onclick = async () => {
+      const k = (document.querySelector('[name=rcvr]:checked') || {}).value; if (!k) return; const b = $('#ms'); b.disabled = true;
+      try { const r = await run('api_rcvRule', k, $('#rcvaf').checked); CFG.receipts.po = r.rule; CFG.receipts.af = r.autofill ? 1 : 0; const f = CFG.receipts.add.find(x => x[0] === 'JC PO#'); if (f) f[2] = r.rule === 'always' ? 1 : 0; $('#modal').style.display = 'none'; toast('Receipt settings saved', 0, { desc: R.rules[r.rule] + (r.autofill ? ' - materials fill from the PO' : ' - materials are not filled from the PO') }) } catch (e) { $('#me').textContent = e.message } b.disabled = false
+    }
+  }
+  /* Allocations: an Issue button on every WO that still has reserved stock -> Issue many, filled with that WO's reserved lines */
+  let ALD = null, ALS = null;
+  function alcIssOk(wo) { if (CUR !== 'allocations' || !(CFG.issues || ME.issViaMr)) return false; if (ALD !== D) { ALD = D; ALS = {}; const iw = H.indexOf('WO#') + 1, is = H.indexOf('Allocation status') + 1; if (iw && is) D.forEach(r => { if (String(r[is]).trim().toLowerCase() === 'open' && r[iw]) ALS[String(r[iw]).trim()] = 1 }) } return !!ALS[String(wo).trim()] }
+  function alcIssue(wo) {
+    if (ME.issViaMr) { toast('Issues go through Requisition', 1, { desc: 'The Admin set: materials are issued only from Requisitions. Raise or issue a requisition for WO ' + wo + ' - its reserved stock is used first.' }); return }
+    if (!CFG.issues || !CFG.issues.add) { toast('You cannot issue materials', 1, { desc: 'Ask the Admin for the Issues screen.' }); return }
+    go('issues').then(() => openMany('issues', { wo: wo }))
+  }
+  const MANY = { issues: { q: 'Issue Qty', need: 'Issue Slip/Challan#', t: 'Issue many materials', ok: 'issued' }, receipts: { q: 'Recd Qty', need: 'JC PO#', t: 'Receive many materials', ok: 'received' }, requirements: { q: 'Required Qty', t: 'Raise many requirements', ok: 'raised as requirements' } };
+  let ML = [];
+  function manyRows(key) {
+    const M = MANY[key]; return ML.map((l, i) => '<tr><td style="width:34px;color:var(--mut)">' + (i + 1) + '</td><td><input class="mpick" autocomplete="off" data-ml="' + i + '" data-f="id" value="' + esc(l.id || '') + '" placeholder="Search any column"></td><td class="md" data-md="' + i + '" title="Click to see every Materials column" style="color:var(--mut);font-size:12.5px;max-width:320px;cursor:pointer">' + esc(matTxt(l.id) || (l.id ? 'Not in Materials' : '')) + (l.note ? '<br><small>' + esc(l.note) + '</small>' : '') + '</td><td><input class="q" type="number" step="any" min="0" data-ml="' + i + '" data-f="q" value="' + esc(l.q || '') + '"></td>' +
+      (key === 'receipts' ? '<td><input data-ml="' + i + '" data-f="wo" value="' + esc(l.wo || '') + '" placeholder="WO# (optional)" style="min-width:110px"></td><td><input class="q" type="number" step="any" min="0" data-ml="' + i + '" data-f="rq" value="' + esc(l.rq || '') + '" placeholder="all"></td>' : '') + '<td><button class="ib" type="button" data-mlx="' + i + '" title="Remove">&#10005;</button></td></tr>').join('')
+  }
+  function openMany(key, pre) {
+    pre = pre || {}; if (key === 'receipts') oplLoad(); const M = MANY[key], F = CFG[key].add.filter(f => f[0] !== 'Material ID' && f[0] !== M.q && !(key === 'receipts' && f[0] === 'Rate')).map(f => f[0] === M.need && (key === 'issues' || CFG[key].po === 'always') ? [f[0], f[1], 1].concat(f.slice(3)) : f); ML = [{}, {}, {}];
+    $('#mt').textContent = M.t; $('#me').textContent = ''; $('#ms').textContent = key === 'issues' ? 'Issue all' : key === 'requirements' ? 'Raise all' : 'Receive all';
+    const dv = {}; F.forEach(f => { if (f[1] === 'd' && f[2]) dv[f[0]] = today() }); $('#mf').innerHTML = F.map(f => field(f, dv)).join('') + (CFG[key].by ? '<div><label>' + esc(CFG[key].by) + ' <i style="font-style:normal;color:var(--mut)">(automatic)</i></label><input value="' + esc(ME.u) + '" disabled style="opacity:.7"></div>' : '') +
+      (key === 'receipts' ? '<div class="woinfo" style="grid-column:1/-1"><span>' + (CFG.receipts.po === 'off' ? 'JC PO# is optional. ' : CFG.receipts.po === 'always' ? 'JC PO# is required. ' : 'JC PO# is needed only for materials ordered on a PO - and it must be that PO. ') + 'Enter the JC PO# and click <b>Load PO lines</b> to fill every material still to come on that PO. A line with a <b>WO#</b> is reserved for that WO (Allocations); clear it to keep the stock free.</span> <button class="btn" type="button" id="mlpo">Load PO lines</button></div>' : '') +
+      (key === 'requirements' ? '<div class="woinfo" style="grid-column:1/-1"><span>Date, WO#, reason and the other details above go on <b>every</b> line. Add as many materials as you need - each one becomes its own requirement (REQ-) and goes to Purchase at once.</span></div>' : '') +
+      (key === 'issues' ? '<div class="woinfo alres" style="grid-column:1/-1"><span>Stock <b>reserved for a WO</b> (Allocations) can be issued to that WO only. Enter the WO# and click <b>Load reserved</b>, or pick a WO below.</span> <button class="btn" type="button" id="mlal">Load reserved</button><div id="alwos" class="alwos"></div></div>' : '') +
+      '<div class="wlines"><table><thead><tr><th>#</th><th>Material ID *</th><th>Details</th><th>' + esc(M.q) + ' *</th>' + (key === 'receipts' ? '<th title="Keep what arrives aside for this WO (an Open allocation)">Reserve for WO#</th><th>Reserve qty</th>' : '') + '<th></th></tr></thead><tbody id="mlb">' + manyRows(key) + '</tbody></table></div><button class="btn wadd" type="button" id="mladd">+ Add material</button><div id="mlsum" style="grid-column:1/-1;color:var(--mut);font-size:13px"></div>';
+    const sum = () => { const n = ML.filter(l => l.id && +l.q > 0).length; $('#mlsum').textContent = n ? n + ' material' + (n > 1 ? 's' : '') + ' ready to be ' + M.ok + '.' : '' };
+    const draw = () => { $('#mlb').innerHTML = manyRows(key); sum() };
+    $('#mf').oninput = e => { const i = e.target.dataset.ml; if (i == null) return; const l = ML[+i]; const f = e.target.dataset.f; if (f === 'id') { l.id = e.target.value.trim(); const d = document.querySelector('[data-md="' + i + '"]'); if (d) d.textContent = matTxt(l.id) || (l.id ? 'Not in Materials' : '') } else if (f === 'wo') l.wo = e.target.value.trim(); else if (f === 'rq') l.rq = e.target.value; else l.q = e.target.value; sum() };
+    $('#mf').onclick = async e => {
+      if (e.target.id === 'mladd') { ML.push({}); draw(); const n = document.querySelectorAll('#mlb [data-f="id"]'); n[n.length - 1].focus(); return }
+      const x = e.target.closest('[data-mlx]'); if (x) { ML.splice(+x.dataset.mlx, 1); if (!ML.length) ML.push({}); draw(); return }
+      const aw = e.target.closest('[data-alwo]'); if (aw) { const w = $('#mf [data-k="WO#"]'); if (w) { w.value = aw.dataset.alwo; w.dispatchEvent(new Event('input', { bubbles: true })) } alLoad(aw.dataset.alwo); return }
+      if (e.target.id === 'mlal') { const wo = (($('#mf [data-k="WO#"]') || {}).value || '').trim(); if (!wo) { $('#me').textContent = 'Enter the WO# first.'; return } alLoad(wo); return }
+      if (e.target.id === 'mlpo') {
+        const jc = ($('#mf [data-k="JC PO#"]') || {}).value || ''; if (!jc.trim()) { $('#me').textContent = 'Enter the JC PO# first.'; return } e.target.disabled = true;
+        try { const L = await run('api_poLines', jc.trim()); const open = L.filter(x => x.balance > 0); if (!L.length) $('#me').textContent = 'No lines found for PO ' + jc + '.'; else { ML = (open.length ? open : L).map(x => ({ id: x.id, q: x.balance > 0 ? x.balance : '', wo: x.wo || '', note: 'Ordered ' + x.ordered + ', received ' + x.received + (x.wo ? ' - for WO ' + x.wo : '') })); $('#me').textContent = open.length ? '' : 'Everything on this PO is already received.'; draw() } } catch (er) { $('#me').textContent = er.message } e.target.disabled = false
+      }
+    };
+    const alLoad = async wo => {
+      const b = $('#mlal'); if (b) b.disabled = true; $('#me').textContent = '';
+      try {
+        const L = await run('api_allocWo', wo); if (!L.length) { $('#me').textContent = 'Nothing is reserved for WO ' + wo + '.'; return }
+        const keep = ML.filter(l => l.id && !L.some(x => x.mat === l.id)); ML = L.map(x => ({ id: x.mat, q: x.q, note: 'Reserved for WO ' + wo + ': ' + x.q + (x.unit ? ' ' + x.unit : '') + ' - free stock ' + x.free })).concat(keep); draw();
+        toast(L.length + ' reserved material' + (L.length > 1 ? 's' : '') + ' loaded for WO ' + wo, 0, { desc: 'Change a qty to issue less - the rest stays reserved.' })
+      }
+      catch (er) { $('#me').textContent = er.message } finally { if (b) b.disabled = false }
+    };
+    if (key === 'issues') { run('api_allocWo', '').then(W => { const box = $('#alwos'); if (!box) return; box.innerHTML = W.length ? '<em>Reserved:</em>' + W.slice(0, 30).map(w => '<button type="button" class="alwo" data-alwo="' + esc(w.wo) + '" title="' + w.n + ' allocation' + (w.n > 1 ? 's' : '') + '">WO ' + esc(w.wo) + ' <i>' + w.n + '</i></button>').join('') + (W.length > 30 ? '<em>+' + (W.length - 30) + ' more</em>' : '') : '<em>No stock is reserved right now.</em>' }).catch(() => { }) }
+    if (pre.wo) { const w = $('#mf [data-k="WO#"]'); if (w) w.value = pre.wo; setTimeout(() => alLoad(pre.wo), 0) }
+    if (pre.head) { Object.keys(pre.head).forEach(k => { const el = $('#mf [data-k="' + k + '"]'); if (el && pre.head[k]) el.value = pre.head[k] }); const mid = pre.head['Material ID'], q = pre.head[M.q]; if (mid || q) { ML[0] = { id: mid || '', q: q || '' }; draw() } }
+    $('#modal').querySelector('.box').classList.add('wide'); $('#modal').style.display = 'flex';
+    $('#mc').onclick = () => { $('#modal').style.display = 'none'; $('#ms').textContent = 'Save' };
+    $('#ms').onclick = async () => {
+      const head = {}; document.querySelectorAll('#mf [data-k]').forEach(el => head[el.dataset.k] = el.value);
+      const miss = F.filter(f => f[2] && !String(head[f[0]] || '').trim()).map(f => f[0]); if (miss.length) { $('#me').textContent = miss.join(', ') + (miss.length > 1 ? ' are' : ' is') + ' required.'; return }
+      const lines = ML.filter(l => l.id || l.q).map(l => Object.assign({ 'Material ID': l.id, [M.q]: l.q }, key === 'receipts' && l.wo ? { 'Reserve WO#': l.wo, 'Reserve Qty': l.rq || '' } : {}));
+      const over = key === 'receipts' ? ML.findIndex(l => l.wo && l.rq !== '' && l.rq != null && +l.rq > +l.q) : -1; if (over >= 0) { $('#me').textContent = 'Line ' + (over + 1) + ': cannot reserve more than is received.'; return } if (!lines.length) { $('#me').textContent = 'Add at least one material.'; return }
+      const bad = lines.findIndex(l => !l['Material ID'] || !(+l[M.q] > 0)); if (bad >= 0) { $('#me').textContent = 'Line ' + (bad + 1) + ': needs a Material ID and a ' + M.q + ' above 0.'; return }
+      const b = $('#ms'); b.classList.add('spin'); b.disabled = true; $('#me').textContent = '';
+      try {
+        const r = await runT({ s: scrT(key), a: M.t }, 'api_addMany', key, head, lines); const res = r && r.r ? r.r : r; $('#modal').style.display = 'none'; $('#ms').textContent = 'Save';
+        toast(res.n + ' material' + (res.n > 1 ? 's' : '') + ' ' + M.ok, 0, { desc: (key === 'requirements' ? (head['WO#'] ? 'WO ' + head['WO#'] : 'For stock') : key === 'issues' ? 'Issue Slip ' + head[M.need] : head[M.need] ? 'PO ' + head[M.need] : 'No PO') + ' - ' + res.first + (res.n > 1 ? ' to ' + res.last : '') + (res.reserved ? ' - ' + res.reserved + ' reserved for their WO (Allocations)' : '') });
+        const keep = r && r.p ? CACHE[key] : null; drop(key); if (keep) CACHE[key] = keep; drop('stock'); if (key === 'requirements') drop('pos'); if (res.reserved || key === 'issues') drop('allocations'); if (r && r.v) applyView(key, r.v); else if (r && r.p) applyPatch(key, r.p); else quietRefresh(key); queueReorderCheck()
+      }
+      catch (er) { $('#me').textContent = er.message } finally { b.classList.remove('spin'); b.disabled = false }
+    }
+  }
+  function slipPdf(id) {
+    if (!window.jspdf) { toast('PDF tool is still loading - try again in a moment', 1); return }
+    const iss = CUR === 'issues', g = (r, h) => { const i = H.indexOf(h); return i < 0 ? '' : String(r[i + 1] == null ? '' : r[i + 1]).trim() }, idH = iss ? 'Issue ID' : 'Receipt ID', me = D.find(r => g(r, idH) === id); if (!me) { toast(id + ' not found', 1); return }
+    let rows; if (iss) { const sl = g(me, 'Issue Slip/Challan#'); rows = sl ? D.filter(r => g(r, 'Issue Slip/Challan#') === sl && g(r, 'Issue Dt') === g(me, 'Issue Dt')) : [me] }
+    else { const jc = g(me, 'JC PO#'), inv = g(me, 'Invoice#'); rows = inv || jc ? D.filter(r => g(r, 'JC PO#') === jc && g(r, 'Invoice#') === inv && g(r, 'Receipt Dt') === g(me, 'Receipt Dt')) : [me] }
+    rows = rows.slice().sort((a, b) => g(a, idH).localeCompare(g(b, idH), undefined, { numeric: true }));
+    if (!iss && !CACHE.pos && CFG.pos && g(me, 'JC PO#')) { run('api_list', 'pos').then(r => { CACHE.pos = { r: r, t: Date.now() }; slipPdf(id) }).catch(() => { CACHE.pos = { r: { h: [], d: [] }, t: Date.now() }; slipPdf(id) }); return }
+    try {
+      const doc = makeSlipPdf(window.jspdf.jsPDF, iss, rows, g, JAROI_LOGO), ref = iss ? (g(me, 'Issue Slip/Challan#') || id) : (g(me, 'Invoice#') || g(me, 'JC PO#') || id);
+      doc.save('Jaroi_' + (iss ? 'Issue_Slip_' : 'Goods_Receipt_') + String(ref).replace(/[^\w.-]+/g, '_') + '.pdf'); toast((iss ? 'Issue slip' : 'Goods receipt') + ' PDF downloaded', 0, { desc: rows.length + ' line' + (rows.length > 1 ? 's' : '') + ' - ' + ref })
+    }
+    catch (e) { toast('Could not create the PDF: ' + e.message, 1) }
+  }
+  function makeSlipPdf(JS, iss, rows, g, logo) {
+    const doc = new JS({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }), W = 210, PH = 297, M = 12, CW = W - 2 * M, BOT = PH - 34;
+    const CR = [243, 240, 231], TP = [171, 145, 120], INK = [40, 31, 26], MUT = [110, 98, 88], BR = [89, 40, 10], LN = [196, 182, 166], WH = [255, 255, 255], CARD = [251, 249, 245];
+    const fill = c => doc.setFillColor(c[0], c[1], c[2]), ink = c => doc.setTextColor(c[0], c[1], c[2]), stroke = c => doc.setDrawColor(c[0], c[1], c[2]);
+    const bg = () => { fill(CR); doc.rect(0, 0, W, PH, 'F') }, f0 = rows[0], uniq = h => [...new Set(rows.map(r => g(r, h)).filter(Boolean))].join(', ');
+    const rs = v => 'Rs. ' + Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }), qn = v => { const n = parseFloat(v); return isNaN(n) ? String(v || '') : (Math.round(n * 1000) / 1000).toLocaleString('en-IN') };
+    bg(); const lw = 52, lh = lw * logo.h / logo.w; doc.addImage(logo.data, 'PNG', M, 11, lw, lh, 'jaroi', 'FAST');
+    const rx = W - M, line = (k, t, yy, bold, col, sz) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(sz || 8.4); ink(col || INK); doc.text(t, rx, yy, { align: 'right' }); if (k) { const w = doc.getTextWidth(t); try { doc.addImage(PI_ICO[k], 'PNG', rx - w - 5, yy - 3, 3.2, 3.2) } catch (e) { } } };
+    line('', 'Jaroi Interiors LLP', 12.5, 1, BR, 10.5); line('loc', '429, 1st Floor, Satbari, Chattarpur Road, New Delhi - 110074', 18); line('tel', '+91 98084 00300  |  +91 99588 22418', 23); line('mail', 'business@jaroi.in', 28, 0, [40, 90, 160]);
+    fill(TP); doc.rect(0, 33, W, 1.6, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(BR); doc.text(iss ? 'MATERIAL ISSUE SLIP' : 'GOODS RECEIPT NOTE', M, 45);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); ink(MUT); doc.text(iss ? 'Materials issued from store' : 'Materials received into store', M, 50);
+    const ids = rows.map(r => g(r, iss ? 'Issue ID' : 'Receipt ID')), idTxt = ids.length > 1 ? ids[0] + ' to ' + ids[ids.length - 1] : ids[0], idBox = ids.length > 1 ? ids[0] + ' +' + (ids.length - 1) : ids[0];
+    const facts = iss ? [['SLIP / CHALLAN #', g(f0, 'Issue Slip/Challan#') || '-'], ['DATE', g(f0, 'Issue Dt')], ['ISSUE ID', idBox]] : [['JC PO #', g(f0, 'JC PO#') || 'No PO'], ['DATE', g(f0, 'Receipt Dt')], ['INVOICE #', g(f0, 'Invoice#') || '-']];
+    const fw = 31, fg = 2.5, fx0 = W - M - (fw * 3 + fg * 2); facts.forEach((f, k) => {
+      const fx = fx0 + k * (fw + fg); fill(k === 0 ? BR : CARD); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(fx, 39, fw, 13, 1.6, 1.6, k === 0 ? 'F' : 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.2); ink(k === 0 ? [235, 220, 205] : MUT); doc.text(f[0], fx + fw / 2, 43.3, { align: 'center' }); doc.setFontSize(String(f[1]).length > 14 ? 7.4 : 9.2); ink(k === 0 ? WH : INK); doc.text(doc.splitTextToSize(String(f[1]), fw - 3)[0], fx + fw / 2, 49, { align: 'center' })
+    });
+    /* info cards */
+    let y = 57; const cw2 = (CW - 4) / 2, card = (x, lab, big, sub) => {
+      fill(CARD); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(x, y, cw2, 19, 2, 2, 'FD'); fill(TP); doc.roundedRect(x, y, 1.4, 19, .7, .7, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.6); ink(MUT); doc.text(lab, x + 5, y + 5); doc.setFontSize(10.5); ink(INK); doc.text(doc.splitTextToSize(String(big || '-'), cw2 - 9)[0], x + 5, y + 11);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); ink(MUT); doc.text(doc.splitTextToSize(String(sub || ''), cw2 - 9)[0] || '', x + 5, y + 16)
+    };
+    if (iss) { card(M, 'ISSUED TO', g(f0, 'Issued to') || '-', 'WO# ' + (uniq('WO#') || '-')); card(M + cw2 + 4, 'ISSUED BY', uniq('Issued by') || '-', rows.length + ' line' + (rows.length > 1 ? 's' : '') + ' - ' + idTxt) }
+    else {
+      const jc = g(f0, 'JC PO#'); let ven = uniq('Vendor'); if (!ven && jc) { const P = CACHE.pos && CACHE.pos.r; if (P) { const ji = P.h.indexOf('JC PO#') + 1, vi = P.h.indexOf('Vendor') + 1; const hit = P.d.find(x => String(x[ji]).trim() === jc && x[vi]); if (hit) ven = String(hit[vi]) } }
+      if (ven) card(M, 'VENDOR', ven, 'Godown: ' + (uniq('Godown / location') || '-')); else card(M, 'GODOWN / LOCATION', uniq('Godown / location') || '-', jc ? 'PO ' + jc : 'Received without a PO'); card(M + cw2 + 4, 'RECEIVED BY', uniq('Received by') || '-', rows.length + ' line' + (rows.length > 1 ? 's' : '') + ' - ' + idTxt)
+    }
+    y += 25;
+    /* lines table */
+    const money = !iss && H.indexOf('Amount') >= 0, desc = r => ['Product', 'Finish', 'Thickness', 'Size', 'Brand'].map(h => g(r, h)).filter(x => x && x !== '-').join(' | ') || matTxt(g(r, 'Material ID')), unit = r => g(r, 'Unit') || matUnit(g(r, 'Material ID'));
+    const awo = !iss && H.indexOf('Against WO') >= 0, awl = r => g(r, 'Against WO').split(/,\s*/).filter(Boolean);
+    const C = iss ? [{ t: '#', w: 9, a: 'c' }, { t: 'MATERIAL ID', w: 26 }, { t: 'DESCRIPTION', w: 72 }, { t: 'WO#', w: 18, a: 'c' }, { t: 'UNIT', w: 16, a: 'c' }, { t: 'QTY ISSUED', w: 22, a: 'r' }, { t: 'REMARKS', w: 23 }]
+      : awo && money ? [{ t: '#', w: 8, a: 'c' }, { t: 'MATERIAL ID', w: 24 }, { t: 'DESCRIPTION', w: 48 }, { t: 'UNIT', w: 12, a: 'c' }, { t: 'QTY RECD', w: 18, a: 'r' }, { t: 'AGAINST WO', w: 32 }, { t: 'RATE', w: 20, a: 'r' }, { t: 'AMOUNT', w: 24, a: 'r' }]
+        : awo ? [{ t: '#', w: 9, a: 'c' }, { t: 'MATERIAL ID', w: 26 }, { t: 'DESCRIPTION', w: 62 }, { t: 'UNIT', w: 14, a: 'c' }, { t: 'QTY RECD', w: 20, a: 'r' }, { t: 'AGAINST WO', w: 32 }, { t: 'REMARKS', w: 23 }]
+          : money ? [{ t: '#', w: 9, a: 'c' }, { t: 'MATERIAL ID', w: 26 }, { t: 'DESCRIPTION', w: 66 }, { t: 'UNIT', w: 14, a: 'c' }, { t: 'QTY RECD', w: 20, a: 'r' }, { t: 'RATE', w: 22, a: 'r' }, { t: 'AMOUNT', w: 29, a: 'r' }]
+            : [{ t: '#', w: 9, a: 'c' }, { t: 'MATERIAL ID', w: 28 }, { t: 'DESCRIPTION', w: 82 }, { t: 'UNIT', w: 16, a: 'c' }, { t: 'QTY RECD', w: 22, a: 'r' }, { t: 'REMARKS', w: 29 }];
+    const X = []; let x0 = M; C.forEach(c => { X.push(x0); x0 += c.w }); const tx = (k, t, yy) => { const c = C[k]; doc.text(String(t), c.a === 'c' ? X[k] + c.w / 2 : c.a === 'r' ? X[k] + c.w - 2 : X[k] + 2, yy, { align: c.a === 'c' ? 'center' : c.a === 'r' ? 'right' : 'left' }) };
+    const head = () => { fill(TP); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.4); ink(WH); C.forEach((c, k) => tx(k, c.t, y + 4.7)); y += 7 };
+    const newPage = () => { doc.addPage(); bg(); y = 14; doc.setFont('helvetica', 'bold'); doc.setFontSize(8); ink(BR); doc.text((iss ? 'Issue slip ' : 'Goods receipt ') + facts[0][1] + '  (continued)', M, y); y += 5; head() };
+    head(); let tq = 0, ta = 0, na = 0;
+    rows.forEach((r, i) => {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); const di = C.findIndex(c => c.t === 'DESCRIPTION'), dl = doc.splitTextToSize(desc(r), C[di].w - 4), ri = C.findIndex(c => c.t === 'REMARKS'), rl = ri >= 0 ? doc.splitTextToSize(g(r, 'Remarks'), C[ri].w - 4).slice(0, 3) : [], wl = awo ? awl(r) : [];
+      const rh = Math.max(8, Math.max(dl.length, rl.length, wl.length) * 3.7 + 4.4); if (y + rh > BOT) newPage();
+      if (i % 2) { fill(CARD); doc.rect(M, y, CW, rh, 'F') } stroke(LN); doc.setLineWidth(.2); doc.line(M, y + rh, W - M, y + rh);
+      const my = y + 4.9, q = parseFloat(g(r, iss ? 'Issue Qty' : 'Recd Qty')) || 0; tq += q; ink(INK);
+      C.forEach((c, k) => {
+        const t = c.t; doc.setFont('helvetica', t === 'MATERIAL ID' || t === 'QTY ISSUED' || t === 'QTY RECD' || t === 'AMOUNT' ? 'bold' : 'normal');
+        if (t === '#') tx(k, i + 1, my); else if (t === 'MATERIAL ID') tx(k, g(r, 'Material ID'), my); else if (t === 'DESCRIPTION') doc.text(dl, X[k] + 2, my); else if (t === 'WO#') tx(k, g(r, 'WO#') || '-', my);
+        else if (t === 'UNIT') tx(k, unit(r) || '-', my); else if (t === 'QTY ISSUED' || t === 'QTY RECD') tx(k, qn(q), my); else if (t === 'REMARKS') { ink(MUT); doc.text(rl, X[k] + 2, my); ink(INK) }
+        else if (t === 'AGAINST WO') { if (!wl.length) { ink(MUT); tx(k, '-', my); ink(INK) } else wl.forEach((w, j) => { const m = /^(.*?):\s*(.*)$/.exec(w) || [w, w, '']; doc.setFont('helvetica', 'bold'); doc.text(m[1], X[k] + 2, my + j * 3.7); doc.setFont('helvetica', 'normal'); doc.text(m[2], X[k] + C[k].w - 2, my + j * 3.7, { align: 'right' }) }) }
+        else if (t === 'RATE') { const v = g(r, 'Rate'); tx(k, v ? rs(v) : '-', my) } else if (t === 'AMOUNT') { const v = g(r, 'Amount'); if (v !== '') { ta += parseFloat(v) || 0; na++ } tx(k, v !== '' ? rs(v) : '-', my) }
+      }); y += rh
+    });
+    /* totals */
+    if (y + 9 > BOT) newPage(); fill(TP); doc.rect(M, y, CW, 8, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.6); ink(WH); doc.text('TOTAL  (' + rows.length + ' line' + (rows.length > 1 ? 's' : '') + ')', X[1] + 2, y + 5.3);
+    const qi = C.findIndex(c => /^QTY/.test(c.t)); tx(qi, qn(tq), y + 5.3); if (money) { tx(C.length - 1, rs(ta), y + 5.3) } y += 12;
+    if (awo) {
+      const T = {}; rows.forEach(r => awl(r).forEach(w => { const m = /^(.*?):\s*([\d.,]+)$/.exec(w); if (m) T[m[1]] = (T[m[1]] || 0) + (parseFloat(m[2].replace(/,/g, '')) || 0) })); const ks = Object.keys(T);
+      if (ks.length) {
+        if (y + 8 > BOT) newPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); ink(BR); doc.text('RECEIVED AGAINST WO', M, y); doc.setFont('helvetica', 'normal'); ink(INK);
+        doc.text(doc.splitTextToSize(ks.map(k => k + ': ' + qn(T[k])).join('    '), CW - 38), M + 36, y); y += 6
+      }
+    }
+    if (money && na < rows.length) { doc.setFont('helvetica', 'italic'); doc.setFontSize(7.4); ink(MUT); doc.text((rows.length - na) + ' line' + (rows.length - na > 1 ? 's have' : ' has') + ' no rate - amount not included.', M, y); y += 5 }
+    /* signatures at the bottom of the last page */
+    const sy = Math.max(y + 14, PH - 30); if (sy > PH - 22) { doc.addPage(); bg() } const yy = sy > PH - 22 ? PH - 30 : sy, labs = iss ? ['Issued by (store)', 'Received by', 'Approved by'] : ['Received by (store)', 'Checked by', 'Approved by'], sw = (CW - 16) / 3;
+    labs.forEach((l, k) => {
+      const sx = M + k * (sw + 8); stroke(INK); doc.setLineWidth(.3); doc.line(sx, yy, sx + sw, yy); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); ink(MUT); doc.text(l, sx, yy + 4.2);
+      const nm = k === 0 ? (iss ? uniq('Issued by') : uniq('Received by')) : k === 1 && iss ? g(f0, 'Issued to') : ''; if (nm) { doc.setFont('helvetica', 'bold'); ink(INK); doc.text(nm, sx, yy - 2) }
+    });
+    const n = doc.getNumberOfPages(); for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); ink(MUT); doc.text('Jaroi Interiors LLP  |  ' + (iss ? 'Issue slip ' : 'Goods receipt ') + facts[0][1] + '  |  printed ' + piD(isoToday()), M, PH - 8); doc.text('Page ' + p + ' of ' + n, W - M, PH - 8, { align: 'right' }) }
+    return doc
+  }
+
+  /* Admin: duplicate materials - every column the same. Keep one, the copies are removed (their uses are moved to the kept one). */
+  async function matDupOpen() {
+    $('#mt').textContent = 'Duplicate materials'; $('#me').textContent = ''; $('#mf').innerHTML = '<div class="mdu"><div class="hd">Looking for duplicates...</div></div>';
+    $('#modal').querySelector('.box').classList.add('wide'); $('#modal').style.display = 'flex'; const ms = $('#ms'), mc = $('#mc'); ms.textContent = 'Remove copies'; ms.disabled = true; ms.classList.add('dang');
+    const close = () => { $('#modal').style.display = 'none'; ms.textContent = 'Save'; ms.classList.remove('dang'); ms.disabled = false; $('#mf').onclick = null }; mc.onclick = close;
+    let G; try { G = (await run('api_matDupes')).groups } catch (e) { $('#mf').innerHTML = '<div class="mdu"><div class="hd">' + esc(e.message) + '</div></div>'; return }
+    if (!G.length) { $('#mf').innerHTML = '<div class="mdu"><div class="hd">No duplicates - every material is different.</div></div>'; return }
+    const keep = G.map(g => { const u = g.filter(m => m.used); return (u.length === 1 ? u[0] : g[0]).id });
+    const draw = () => {
+      let n = 0; $('#mf').innerHTML = '<div class="mdu"><div class="hd"><b>' + G.length + '</b> material' + (G.length > 1 ? 's are' : ' is') + ' in the sheet more than once (' + G.reduce((a, g) => a + g.length - 1, 0) + ' extra rows). Pick the one to <b>keep</b> - the others are deleted. If a copy was used (BOM, stock, PO...), those rows are moved to the kept ID first.</div>' +
+        G.map((g, gi) => '<div class="mdg"><h4>' + esc(g[0].txt) + '</h4><table>' + g.map(m => {
+          const k = m.id === keep[gi]; if (!k) n++; const w = Object.keys(m.where || {}).map(x => x + ' ' + m.where[x]).join(', ');
+          return '<tr><td style="width:120px"><span class="id">' + esc(m.id) + '</span></td><td class="us">Row ' + m.row + ' - ' + (m.used ? 'used in <b>' + esc(w) + '</b>' : 'not used anywhere') + '</td><td style="text-align:right">' + (k ? '<button type="button" class="kp on">Keep</button>' : '<span class="rm">Delete</span> <button type="button" class="kp" data-mdk="' + gi + '|' + esc(m.id) + '">Keep this</button>') + '</td></tr>'
+        }).join('') + '</table></div>').join('') + '</div>';
+      ms.disabled = !n; ms.textContent = 'Remove ' + n + ' cop' + (n > 1 ? 'ies' : 'y')
+    };
+    $('#mf').onclick = e => { const b = e.target.closest('[data-mdk]'); if (!b) return; const [gi, id] = b.dataset.mdk.split('|'); keep[+gi] = id; draw() }; draw();
+    ms.onclick = async () => {
+      const fix = G.map((g, gi) => ({ keep: keep[gi], drop: g.filter(m => m.id !== keep[gi]).map(m => m.id) })); ms.classList.add('spin'); ms.disabled = true; $('#me').textContent = '';
+      try {
+        const r = await runT({ s: 'Materials', a: 'Remove duplicates' }, 'api_matDupFix', fix); close();
+        toast(r.removed + ' duplicate material' + (r.removed > 1 ? 's' : '') + ' removed', 0, { desc: r.moved ? r.moved + ' row' + (r.moved > 1 ? 's' : '') + ' moved to the kept ID' + (r.merged ? ', ' + r.merged + ' opening row' + (r.merged > 1 ? 's' : '') + ' merged' : '') : 'None of them was used anywhere.' });
+        Object.keys(CACHE).forEach(k => { try { drop(k) } catch (e) { } }); if (typeof refreshMats === 'function') refreshMats(); go(CUR, true)
+      }
+      catch (e) { $('#me').textContent = e.message } finally { ms.classList.remove('spin'); if ($('#modal').style.display !== 'none') ms.disabled = false }
+    }
+  }
+</script>

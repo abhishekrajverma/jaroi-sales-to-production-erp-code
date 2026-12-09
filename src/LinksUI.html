@@ -1,0 +1,383 @@
+<!-- LinksUI.html - App switcher: dropdown at the top of the sidebar with links to the other company web apps.
+     Code.gs adds it to the page. Its own script block, so an error here cannot stop the other screens. -->
+<style>
+     .appsw {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin: 0 2px 10px;
+          padding: 8px 9px;
+          border-radius: 12px;
+          color: inherit;
+          background: color-mix(in srgb, currentColor 5%, transparent);
+          border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+          cursor: pointer;
+          transition: background .2s, border-color .2s;
+          user-select: none
+     }
+
+     .appsw:hover,
+     .appsw.on {
+          background: color-mix(in srgb, currentColor 10%, transparent);
+          border-color: color-mix(in srgb, currentColor 22%, transparent)
+     }
+
+     .appsw .swi {
+          width: 34px;
+          height: 34px;
+          border-radius: 9px;
+          display: grid;
+          place-items: center;
+          flex: none;
+          background: linear-gradient(135deg, var(--brand), var(--brand2));
+          color: var(--accentFg)
+     }
+
+     .appsw .swi svg {
+          width: 18px;
+          height: 18px
+     }
+
+     .appsw .swx {
+          flex: 1;
+          min-width: 0;
+          line-height: 1.25
+     }
+
+     .appsw .swx b {
+          display: block;
+          color: inherit;
+          font-size: 13.5px;
+          font-weight: 650;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis
+     }
+
+     .appsw .swx span {
+          display: block;
+          color: inherit;
+          opacity: .62;
+          font-size: 11px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis
+     }
+
+     .appsw .swc {
+          width: 16px;
+          height: 16px;
+          opacity: .6;
+          flex: none;
+          display: grid;
+          place-items: center
+     }
+
+     .appsw .swc svg {
+          width: 16px;
+          height: 16px
+     }
+
+     body.mini .appsw {
+          justify-content: center;
+          padding: 8px 0;
+          margin: 0 0 10px
+     }
+
+     body.mini .appsw .swx,
+     body.mini .appsw .swc {
+          display: none
+     }
+
+     #appdd {
+          position: fixed;
+          z-index: 60;
+          width: 282px;
+          background: var(--card);
+          color: var(--ink);
+          border: 1px solid var(--line);
+          border-radius: 14px;
+          box-shadow: 0 18px 48px rgba(20, 12, 6, .22);
+          padding: 6px;
+          opacity: 0;
+          transform: translateY(-4px) scale(.98);
+          transform-origin: top left;
+          pointer-events: none;
+          transition: opacity .16s, transform .16s
+     }
+
+     #appdd.on {
+          opacity: 1;
+          transform: none;
+          pointer-events: auto
+     }
+
+     #appdd .swh {
+          font-size: 12px;
+          color: var(--mut);
+          padding: 8px 10px 6px;
+          font-weight: 600
+     }
+
+     #appdd .swo {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          padding: 8px 10px;
+          border-radius: 10px;
+          cursor: pointer;
+          text-decoration: none;
+          color: var(--ink)
+     }
+
+     #appdd .swo:hover,
+     #appdd .swo:focus {
+          background: color-mix(in srgb, var(--brand2) 12%, transparent);
+          outline: none
+     }
+
+     #appdd .swo .swi {
+          width: 32px;
+          height: 32px;
+          border-radius: 9px;
+          border: 1px solid var(--line);
+          display: grid;
+          place-items: center;
+          flex: none;
+          color: var(--ink);
+          background: var(--card)
+     }
+
+     #appdd .swo .swi svg {
+          width: 17px;
+          height: 17px
+     }
+
+     #appdd .swo.cur .swi {
+          background: linear-gradient(135deg, var(--brand), var(--brand2));
+          color: var(--accentFg);
+          border-color: transparent
+     }
+
+     #appdd .swo .swx {
+          flex: 1;
+          min-width: 0;
+          line-height: 1.25
+     }
+
+     #appdd .swo b {
+          display: block;
+          font-size: 14px;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis
+     }
+
+     #appdd .swo small {
+          display: block;
+          color: var(--mut);
+          font-size: 11.5px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis
+     }
+
+     #appdd kbd {
+          font: 500 11.5px Inter, system-ui, sans-serif;
+          color: var(--mut);
+          background: none;
+          border: 0;
+          white-space: nowrap
+     }
+
+     #appdd .swk {
+          width: 16px;
+          height: 16px;
+          color: var(--ok)
+     }
+
+     #appdd hr {
+          border: 0;
+          border-top: 1px solid var(--line);
+          margin: 6px 4px
+     }
+
+     #appdd .swadd {
+          color: var(--mut)
+     }
+
+     #appdd .swadd .swi {
+          border-style: solid
+     }
+
+     #appdd .swe {
+          padding: 6px 10px 10px;
+          font-size: 12px;
+          color: var(--mut)
+     }
+
+     .alm {
+          grid-column: 1/-1;
+          display: flex;
+          flex-direction: column;
+          gap: 10px
+     }
+
+     .alr {
+          display: grid;
+          grid-template-columns: 44px 1fr 1fr 2fr 34px;
+          gap: 8px;
+          align-items: center;
+          padding: 10px;
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          background: var(--card)
+     }
+
+     .alr select {
+          padding: 6px 4px
+     }
+
+     .alr input {
+          width: 100%;
+          min-width: 0
+     }
+
+     .alr .alx {
+          width: 32px;
+          height: 32px;
+          border-radius: 8px;
+          border: 1px solid var(--line);
+          background: none;
+          color: var(--bad);
+          cursor: pointer;
+          display: grid;
+          place-items: center
+     }
+
+     .alr .alx svg {
+          width: 15px;
+          height: 15px
+     }
+
+     .alhd {
+          display: grid;
+          grid-template-columns: 44px 1fr 1fr 2fr 34px;
+          gap: 8px;
+          padding: 0 10px;
+          font-size: 11.5px;
+          color: var(--mut);
+          font-weight: 600
+     }
+
+     .swnote {
+          font-size: 12.5px;
+          color: var(--mut);
+          line-height: 1.5
+     }
+
+     @media(max-width:820px) {
+
+          .alr,
+          .alhd {
+               grid-template-columns: 1fr 1fr
+          }
+
+          .alhd {
+               display: none
+          }
+
+          .alr .alu {
+               grid-column: 1/-1
+          }
+     }
+</style>
+<script>
+     const APPIC = {
+          box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+          factory: '<path d="M2 20h20"/><path d="M4 20V9l6 4V9l6 4V5h4v15"/>',
+          tasks: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+          chart: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+          wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/>',
+          users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+          cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6.5"/>',
+          doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+          globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+          pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
+     };
+     const APPIN = { box: 'Box', factory: 'Factory', tasks: 'Tasks', chart: 'Chart', wallet: 'Wallet', users: 'People', cart: 'Cart', doc: 'Document', globe: 'Globe', pen: 'Design' };
+     const APSV = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+     const APP_SELF = { name: 'Jaroi ERP', sub: 'Sales to Production', icon: 'box' };
+     function appList() { const a = window.APPLINKS; return a && Array.isArray(a.list) ? a.list : [] }
+     function appAdmin() { const a = window.APPLINKS; return !!(a && a.admin) }
+     function appEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) }
+     /* the card at the top of the sidebar (core menu() puts it under the logo) */
+     function appSwHtml() { return '<div class="appsw" id="appsw" role="button" tabindex="0" aria-haspopup="menu" title="Switch app"><span class="swi">' + APSV(APPIC[APP_SELF.icon]) + '</span><span class="swx"><b>' + APP_SELF.name + '</b><span>' + APP_SELF.sub + '</span></span><span class="swc">' + APSV('<path d="M8 9l4-4 4 4"/><path d="M8 15l4 4 4-4"/>') + '</span></div>' }
+     function appDdHtml() {
+          const L = appList();
+          let h = '<div class="swh">Apps</div><div class="swo cur" data-appself tabindex="0"><span class="swi">' + APSV(APPIC[APP_SELF.icon]) + '</span><span class="swx"><b>' + APP_SELF.name + '</b><small>This app</small></span><span class="swk">' + APSV('<path d="M5 12l5 5 9-10"/>') + '</span></div>';
+          L.forEach((x, i) => { h += '<div class="swo" data-appl="' + i + '" tabindex="0" title="Open ' + appEsc(x.name) + ' in a new tab"><span class="swi">' + APSV(APPIC[x.icon] || APPIC.globe) + '</span><span class="swx"><b>' + appEsc(x.name) + '</b>' + (x.sub ? '<small>' + appEsc(x.sub) + '</small>' : '') + '</span>' + (i < 9 ? '<kbd>Alt ' + (i + 1) + '</kbd>' : '') + '</div>' });
+          if (!L.length) h += '<div class="swe">' + (appAdmin() ? 'No other apps linked yet - add your Production, Task Manager or any other app.' : 'No other apps linked yet. Ask the Admin to add them.') + '</div>';
+          if (appAdmin()) h += '<hr><div class="swo swadd" data-appadd tabindex="0"><span class="swi">' + APSV('<path d="M12 5v14"/><path d="M5 12h14"/>') + '</span><span class="swx"><b>' + (L.length ? 'Add / edit apps' : 'Add app') + '</b></span></div>';
+          return h
+     }
+     function appDdOpen() {
+          let d = document.getElementById('appdd'); if (!d) { d = document.createElement('div'); d.id = 'appdd'; d.setAttribute('role', 'menu'); document.body.appendChild(d) }
+          const sw = document.getElementById('appsw'); if (!sw) return; d.innerHTML = appDdHtml(); const r = sw.getBoundingClientRect(), w = 282;
+          let x = r.right + 10, y = r.top; if (x + w > innerWidth - 8) { x = Math.max(8, r.left); y = r.bottom + 8 } d.style.left = x + 'px'; d.style.top = y + 'px';
+          requestAnimationFrame(() => { d.classList.add('on'); sw.classList.add('on') })
+     }
+     function appDdClose() { const d = document.getElementById('appdd'), sw = document.getElementById('appsw'); if (d) d.classList.remove('on'); if (sw) sw.classList.remove('on') }
+     function appDdIsOpen() { const d = document.getElementById('appdd'); return !!(d && d.classList.contains('on')) }
+     function appGo(i) { const x = appList()[i]; if (!x) return; appDdClose(); const w = window.open(x.url, '_blank'); if (w) { try { w.opener = null } catch (e) { } } else { try { toast('Your browser blocked the new tab - allow pop-ups for this site, then try again.', 1) } catch (e) { } } }
+     document.addEventListener('click', e => {
+          const t = e.target; if (!t || !t.closest) return;
+          if (t.closest('#appsw')) { e.preventDefault(); appDdIsOpen() ? appDdClose() : appDdOpen(); return }
+          const l = t.closest('[data-appl]'); if (l) { appGo(+l.dataset.appl); return }
+          if (t.closest('[data-appself]')) { appDdClose(); return }
+          if (t.closest('[data-appadd]')) { appDdClose(); appManage(); return }
+          if (appDdIsOpen() && !t.closest('#appdd')) appDdClose()
+     });
+     document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && appDdIsOpen()) { e.stopPropagation(); appDdClose(); return }
+          if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'appsw') { e.preventDefault(); appDdIsOpen() ? appDdClose() : appDdOpen(); return }
+          if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('#appdd')) { e.target.click(); return }
+          if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-9]$/.test(e.code || '')) { const i = +e.code.slice(5) - 1; if (appList()[i] && typeof ME !== 'undefined' && ME) { e.preventDefault(); appGo(i) } }
+     }, true);
+     addEventListener('resize', appDdClose);
+     /* Admin: add / edit / remove the links */
+     let ALE = [];
+     function alRow(x, i) {
+          return '<div class="alr" data-ali="' + i + '"><select data-alk="icon" title="Icon">' + Object.keys(APPIC).map(k => '<option value="' + k + '"' + (x.icon === k ? ' selected' : '') + '>' + APPIN[k] + '</option>').join('') + '</select>' +
+               '<input data-alk="name" placeholder="App name (e.g. Production ERP)" maxlength="40" value="' + appEsc(x.name) + '">' +
+               '<input data-alk="sub" placeholder="Short line (e.g. Planning & WO tracking)" maxlength="50" value="' + appEsc(x.sub) + '">' +
+               '<input class="alu" data-alk="url" placeholder="Paste the app link (starts with https)" value="' + appEsc(x.url) + '">' +
+               '<button type="button" class="alx" data-alx="' + i + '" title="Remove">' + APSV('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>') + '</button></div>'
+     }
+     function alDraw() { const b = document.getElementById('alist'); if (b) b.innerHTML = ALE.length ? ALE.map(alRow).join('') : '<div class="swnote">No apps yet. Click <b>+ Add another app</b>.</div>' }
+     function appManage() {
+          ALE = appList().map(x => Object.assign({}, x)); if (!ALE.length) ALE.push({ name: '', sub: '', url: '', icon: 'factory' });
+          $('#mt').textContent = 'Apps in the switcher'; $('#me').textContent = ''; $('#ms').textContent = 'Save apps'; $('#ms').style.display = '';
+          $('#mf').innerHTML = '<div class="alm"><div class="swnote">These show in the dropdown at the top of the sidebar for every user. Each opens in a new tab. Copy the link from the browser address bar of the other app (the /exec link for Apps Script apps).</div><div class="alhd"><span>Icon</span><span>Name</span><span>Short line</span><span>Link</span><span></span></div><div id="alist"></div><div><button type="button" class="btn sm" id="aladd">+ Add another app</button></div></div>';
+          alDraw(); const box = $('#modal').querySelector('.box'); box.classList.add('wide'); $('#modal').style.display = 'flex';
+          $('#mc').onclick = () => { $('#modal').style.display = 'none'; box.classList.remove('wide') };
+          const mf = $('#mf'); mf.oninput = mf.onchange = e => { const t = e.target, r = t.closest && t.closest('[data-ali]'); if (r && t.dataset.alk) ALE[+r.dataset.ali][t.dataset.alk] = t.value };
+          mf.onclick = e => {
+               const x = e.target.closest && e.target.closest('[data-alx]'); if (x) { ALE.splice(+x.dataset.alx, 1); alDraw(); return }
+               if (e.target.id === 'aladd') { if (ALE.length >= 12) { $('#me').textContent = 'Up to 12 apps can be linked.'; return } ALE.push({ name: '', sub: '', url: '', icon: 'globe' }); alDraw(); const r = document.querySelectorAll('#alist .alr'); const l = r[r.length - 1]; if (l) l.querySelector('[data-alk="name"]').focus() }
+          };
+          $('#ms').onclick = appSave
+     }
+     async function appSave() {
+          const L = ALE.map(x => ({ id: x.id, name: String(x.name || '').trim(), sub: String(x.sub || '').trim(), url: String(x.url || '').trim(), icon: x.icon })).filter(x => x.name || x.url);
+          const hs = 'https:' + '/' + '/'; for (const x of L) { if (!x.name) { $('#me').textContent = 'Every app needs a name.'; return } if (x.url.toLowerCase().indexOf(hs) !== 0) { $('#me').textContent = x.name + ': the link must start with https (copy it from the browser).'; return } }
+          const ms = $('#ms'); ms.disabled = true; $('#me').textContent = '';
+          try {
+               const r = await run('api_linksSave', L); window.APPLINKS = r; $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide');
+               if (typeof menu === 'function') { menu(); document.querySelectorAll('#side a').forEach(a => a.classList.toggle('on', a.dataset.v === CUR)) }
+               toast(L.length ? 'Apps saved - ' + L.length + ' in the switcher' : 'All app links removed')
+          }
+          catch (e) { $('#me').textContent = e.message } finally { ms.disabled = false }
+     }
+</script>

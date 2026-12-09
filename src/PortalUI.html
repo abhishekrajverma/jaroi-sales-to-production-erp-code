@@ -1,0 +1,598 @@
+<!-- PortalUI.html - Client Tracking screen for the team: each client's stage, payment summary, the client link, and the pop-up
+     to set expected dates / mark stages / write a note the client sees. The client page itself is ClientUI.html.
+     Code.gs adds this file to the page. Its own script block, so an error here cannot stop the other screens. -->
+<style>
+  .ctst {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap
+  }
+
+  .ctdots {
+    display: inline-flex;
+    gap: 3px
+  }
+
+  .ctdots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--mut) 30%, transparent)
+  }
+
+  .ctdots i.d {
+    background: #16a34a
+  }
+
+  .ctdots i.a {
+    background: #ea8a1e;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #ea8a1e 22%, transparent)
+  }
+
+  .cttone {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap
+  }
+
+  .cttone i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor
+  }
+
+  .cttone.info {
+    background: color-mix(in srgb, var(--info) 13%, transparent);
+    color: #2563eb
+  }
+
+  .cttone.ok {
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+    color: #0a8a54
+  }
+
+  .cttone.warn {
+    background: color-mix(in srgb, var(--warn) 16%, transparent);
+    color: #a86200
+  }
+
+  .cttone.bad {
+    background: color-mix(in srgb, var(--bad) 12%, transparent);
+    color: #d1343a
+  }
+
+  [data-theme=dark] .cttone.info {
+    color: #7aa7ff
+  }
+
+  [data-theme=dark] .cttone.ok {
+    color: #4fd69c
+  }
+
+  [data-theme=dark] .cttone.warn {
+    color: #f5b54a
+  }
+
+  [data-theme=dark] .cttone.bad {
+    color: #ff7a7e
+  }
+
+  .ctbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px
+  }
+
+  .ctbar span {
+    width: 56px;
+    height: 6px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--line) 90%, transparent);
+    overflow: hidden
+  }
+
+  .ctbar span i {
+    display: block;
+    height: 100%;
+    background: #16a34a;
+    border-radius: 9px
+  }
+
+  .ctdr {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap
+  }
+
+  .ctdr em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--line);
+    color: var(--mut)
+  }
+
+  .ctdr em.x {
+    background: color-mix(in srgb, var(--bad) 12%, transparent);
+    color: #d1343a
+  }
+
+  .ctdr em.o {
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+    color: #0a8a54
+  }
+
+  .ctdr i.nw {
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+    background: #e5484d;
+    border-radius: 999px;
+    padding: 1px 6px
+  }
+
+  .ctdrs {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px
+  }
+
+  .ctdrh {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px
+  }
+
+  .ctdrh b {
+    display: block;
+    font-size: 13.5px
+  }
+
+  .ctdrh small {
+    display: block;
+    color: var(--mut);
+    font-size: 12px;
+    margin-top: 2px
+  }
+
+  .ctdrh .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap
+  }
+
+  .ctdrh .btn svg {
+    width: 15px;
+    height: 15px
+  }
+
+  .ctdri {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line)
+  }
+
+  .ctdri:first-child {
+    border-top: 0
+  }
+
+  .ctdric {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--brand2) 12%, transparent);
+    color: var(--brand);
+    flex: none
+  }
+
+  .ctdric svg {
+    width: 17px;
+    height: 17px
+  }
+
+  .ctdrt {
+    flex: 1;
+    min-width: 0
+  }
+
+  .ctdrt b {
+    display: block;
+    font-size: 13px
+  }
+
+  .ctdrt small {
+    display: block;
+    color: var(--mut);
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+  }
+
+  .ctdrc {
+    display: block;
+    margin-top: 4px;
+    font-size: 12.5px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--warn) 10%, transparent)
+  }
+
+  .ctdrc small {
+    display: inline;
+    font-size: 11px
+  }
+
+  .ctdrs2 {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--line);
+    color: var(--mut);
+    white-space: nowrap
+  }
+
+  .ctdrs2.o {
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
+    color: #0a8a54
+  }
+
+  .ctdrs2.x {
+    background: color-mix(in srgb, var(--bad) 12%, transparent);
+    color: #d1343a
+  }
+
+  .ctdre {
+    color: var(--mut);
+    font-size: 12.5px;
+    padding: 6px 0
+  }
+
+  .ctdri .spin {
+    width: 16px;
+    height: 16px;
+    border: 2px solid color-mix(in srgb, var(--brand) 30%, transparent);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: ctsp .7s linear infinite
+  }
+
+  @keyframes ctsp {
+    to {
+      transform: rotate(360deg)
+    }
+  }
+
+  .ctnomob {
+    color: #d1343a;
+    font-weight: 600
+  }
+
+  .ctbtn {
+    padding: 5px 11px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    white-space: nowrap
+  }
+
+  .ctbox {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+  }
+
+  .ctinfo {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--info) 8%, transparent);
+    font-size: 12.5px;
+    line-height: 1.45
+  }
+
+  .ctinfo svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: var(--info);
+    margin-top: 1px
+  }
+
+  .ctinfo.w {
+    background: color-mix(in srgb, var(--warn) 12%, transparent)
+  }
+
+  .ctinfo.w svg {
+    color: var(--warn)
+  }
+
+  .ctmeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 12.5px;
+    color: var(--mut)
+  }
+
+  .ctmeta b {
+    color: var(--ink);
+    font-weight: 600
+  }
+
+  .ctrows {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden
+  }
+
+  .ctrow {
+    display: grid;
+    grid-template-columns: 28px 1.1fr 150px 1.6fr;
+    gap: 10px;
+    align-items: start;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .ctrow:last-child {
+    border-bottom: 0
+  }
+
+  .ctrow .ci {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--line);
+    color: var(--mut)
+  }
+
+  .ctrow .ci svg {
+    width: 14px;
+    height: 14px
+  }
+
+  .ctrow.done .ci {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff
+  }
+
+  .ctrow.active .ci {
+    background: #ea8a1e;
+    border-color: #ea8a1e;
+    color: #fff
+  }
+
+  .ctrow b {
+    display: block;
+    font-size: 13.5px
+  }
+
+  .ctrow small {
+    display: block;
+    color: var(--mut);
+    font-size: 11.5px;
+    margin-top: 2px
+  }
+
+  .ctrow select,
+  .ctrow input {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 8px !important;
+    font-size: 12.5px
+  }
+
+  .ctf {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px
+  }
+
+  .ctf label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--mut);
+    font-weight: 600
+  }
+
+  .ctf .full {
+    grid-column: 1/-1
+  }
+
+  .cthead {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px
+  }
+
+  .cthead label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--mut);
+    font-weight: 600
+  }
+
+  .cthead textarea {
+    min-height: 60px;
+    resize: vertical
+  }
+
+  .ctlink {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap
+  }
+
+  .ctlink input {
+    flex: 1;
+    min-width: 220px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12.5px !important
+  }
+
+  .ctmsg {
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--line) 25%, transparent)
+  }
+
+  @media(max-width:820px) {
+    .ctrow {
+      grid-template-columns: 28px 1fr
+    }
+
+    .ctrow>div:nth-child(3),
+    .ctrow>div:nth-child(4) {
+      grid-column: 2
+    }
+  }
+</style>
+<script>
+  /* ===== Client Tracking (screen key: ctrack) ===== */
+  const CTI = {
+    pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    book: '<path d="M5 12l5 5 9-10"/>', design: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/>', prod: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    transit: '<path d="M1 6h13v10H1z"/><path d="M14 9h4l3 3v4h-7z"/><circle cx="5.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>', install: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    done: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+  };
+  const CTN = ['Order Booked', 'In Design', 'In Production', 'In Transit', 'In Installation', 'Project Completed'];
+  try { ICON.ctrack = CTI.pin } catch (e) { }
+  try { STC.ctrack = { c: 'Stage', o: CTN } } catch (e) { }
+  try { XLAB['ctrack.edit'] = 'Update stages, notes & drawings' } catch (e) { }
+  try { BTIP.ctrack = 'Client replies on drawings you have not opened yet' } catch (e) { }
+  function ctBadgeGet() { if (!CFG || !CFG.ctrack) return; run('api_ctBadge').then(b => setBadge('ctrack', b.n)).catch(() => { }) }
+  try { MODLIVE.push(ch => { if (ch.indexOf('ctrack') >= 0) ctBadgeGet() }) } catch (e) { }
+  let CTG = null;
+  const ctInr = v => { const n = Number(v); return isFinite(n) ? '&#8377;' + Math.round(n).toLocaleString('en-IN') : '' };
+  function ctDots(stage) { const i = CTN.indexOf(stage); return '<span class="ctdots">' + CTN.map((x, k) => '<i class="' + (i < 0 ? '' : k < i ? 'd' : k === i ? (i === 5 ? 'd' : 'a') : '') + '"></i>').join('') + '</span>' }
+  function ctTone(s) { return /cancel/i.test(s) ? 'bad' : /hold|delay/i.test(s) ? 'warn' : /completed/i.test(s) ? 'ok' : 'info' }
+  MODHOOK.ctrack = {
+    tools() { if ($('#act [data-cttools]')) return; const b = document.createElement('button'); b.className = 'btn'; b.dataset.cttools = '1'; b.innerHTML = LU(CTI.link) + ' Client link'; b.title = 'The link clients open to track their order'; b.onclick = () => ctLinkPop(); $('#act').prepend(b) },
+    cell(h, v) {
+      if (h === 'Stage') return '<span class="ctst">' + ctDots(v) + esc(v) + '</span>';
+      if (h === 'Status') return '<span class="cttone ' + ctTone(v) + '"><i></i>' + esc(v) + '</span>';
+      if (h === 'Paid' || h === 'Due' || h === 'Total') return v === '' ? '' : (h === 'Due' && +v > 0.5 ? '<b>' + ctInr(v) + '</b>' : ctInr(v));
+      if (h === 'Paid %') return '<span class="ctbar"><span><i style="width:' + Math.max(0, Math.min(100, +v || 0)) + '%"></i></span>' + (+v || 0) + '%</span>';
+      if (h === 'Mobile' && v === 'No mobile') return '<span class="ctnomob" title="Add the Phone# on the client account - the client logs in with it">No mobile</span>';
+      if (h === 'Next date') return v ? esc(v) : '<span style="color:var(--mut)">&ndash;</span>';
+      if (h === 'Drawings') { if (!v) return '<span style="color:var(--mut)">&ndash;</span>'; const q = String(v).split('|').map(Number); return '<span class="ctdr">' + q[0] + ' drawing' + (q[0] > 1 ? 's' : '') + (q[3] ? '<em class="x">' + q[3] + ' changes</em>' : '') + (q[2] ? '<em class="o">' + q[2] + ' approved</em>' : '') + (q[1] ? '<em>' + q[1] + ' waiting</em>' : '') + (q[4] ? '<i class="nw" title="New reply from the client">' + q[4] + ' new</i>' : '') + '</span>' }
+      if (h === 'Action') return '<button type="button" class="btn pri ctbtn" data-ctwo="' + esc(v) + '">Update</button>';
+      if (h === 'WO No' && v) return '<span class="mrid" style="font-weight:650;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:3px" data-ctwo="' + esc(v) + '">' + esc(v) + '</span>';
+      return null
+    }
+  };
+  document.addEventListener('click', e => { if (CUR !== 'ctrack' || !e.target.closest) return; const b = e.target.closest('#view [data-ctwo]'); if (b) { e.preventDefault(); ctOpen(b.dataset.ctwo) } });
+  function ctModal(title, wide) {
+    $('#mt').textContent = title; $('#me').textContent = ''; $('#ms').style.display = 'none'; const box = $('#modal').querySelector('.box'); box.classList.toggle('wide', !!wide); $('#modal').style.display = 'flex';
+    $('#mc').textContent = 'Close'; $('#mc').onclick = () => { $('#modal').style.display = 'none'; box.classList.remove('wide'); $('#mc').textContent = 'Cancel' }; return box
+  }
+  function ctMsgTxt(o) { return 'Dear ' + (o.client || 'Customer') + ',\nTrack your Jaroi order anytime here:\n' + o.link + '\n\nLogin with\nProject No: ' + (o.proj || o.wo) + '\nMobile: your registered mobile number\n\nThank you - Team Jaroi' }
+  async function ctCopy(t, btn) { try { await navigator.clipboard.writeText(t) } catch (e) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy') } catch (er) { } x.remove() } if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1500) } }
+  /* ---- update one client's tracking ---- */
+  async function ctOpen(wo) {
+    setTimeout(() => run('api_ctSeen', wo).then(r => { if (r && r.n) { ctBadgeGet(); try { drop('ctrack') } catch (e) { } } }).catch(() => { }), 400); ctModal('Client tracking - ' + wo, true); $('#mf').innerHTML = '<div class="ctbox"><div class="mrempty" style="padding:24px;text-align:center;color:var(--mut)">Loading...</div></div>';
+    try { CTG = await run('api_ctGet', wo) } catch (e) { $('#mf').innerHTML = '<div class="ctbox"><div class="ctinfo w">' + LU(CTI.info) + '<span>' + esc(e.message) + '</span></div></div>'; return }
+    CTG.edit = {}; CTG.stages.forEach(x => { const m = CTG.man[x.k] || {}; CTG.edit[x.k] = { s: m.s || '', exp: m.exp || '', dt: m.dt || '', note: m.note || '' } }); ctDraw()
+  }
+  function ctDraw() {
+    const g = CTG, ro = !g.can.edit, dis = ro ? ' disabled' : '';
+    let h = '<div class="ctbox"><div class="ctmeta"><span>WO <b>' + esc(g.wo) + '</b></span>' + (g.proj ? '<span>Project <b>' + esc(g.proj) + '</b></span>' : '') + '<span>Client <b>' + esc(g.client) + '</b></span><span>Mobile <b>' + (g.phones.length ? esc(g.phones.join(', ')) : '<span class="ctnomob">none - add it on the client account</span>') + '</b></span>' + (g.by ? '<span>Last update <b>' + esc(g.by) + '</b> ' + esc(g.on) + '</span>' : '') + '</div>';
+    h += '<div class="ctinfo">' + LU(CTI.info) + '<span>Stages fill in by themselves (WO date, design approved, BOM sent to production, dispatch / installation marked in Accounts). Set an <b>expected date</b> so the client knows what to expect, or change a stage if needed. Notes are shown to the client.</span></div>';
+    if (ro) h += '<div class="ctinfo w">' + LU(CTI.info) + '<span>View only - ask the admin for the "Update stages &amp; notes" tick.</span></div>';
+    h += '<div class="ctdrs"><div class="ctdrh"><div><b>Drawings for the client to review</b><small>PDF or images. The client sees them on their page and taps Approve or Ask for changes.</small></div>' + (ro ? '' : '<label class="btn" style="cursor:pointer">' + LU('<path d="M12 5v14"/><path d="M5 12h14"/>') + ' Add drawings<input type="file" id="ctfile" accept="application/pdf,image/*" multiple hidden></label>') + '</div><div id="ctdrl">' + ctDrList() + '</div></div>';
+    h += '<div class="ctrows">' + g.stages.map(x => {
+      const e = g.edit[x.k]; return '<div class="ctrow ' + x.state + '" data-ck="' + x.k + '"><span class="ci">' + LU(CTI[x.k]) + '</span><div><b>' + esc(x.n) + '</b><small>' + (x.state === 'done' ? 'Completed' + (x.dt ? ' ' + esc(x.dt) : '') : x.state === 'active' ? 'In progress' + (x.exp ? ' - expected ' + esc(x.exp) : '') : 'Upcoming' + (x.exp ? ' - expected ' + esc(x.exp) : '')) + '</small></div>' +
+        '<div><select data-f="s"' + dis + ' title="Leave on Automatic unless the app is wrong"><option value=""' + (e.s === '' ? ' selected' : '') + '>Automatic</option><option value="active"' + (e.s === 'active' ? ' selected' : '') + '>In progress</option><option value="done"' + (e.s === 'done' ? ' selected' : '') + '>Done</option><option value="todo"' + (e.s === 'todo' ? ' selected' : '') + '>Not started</option></select></div>' +
+        '<div class="ctf"><label>Expected completion<input type="date" data-f="exp" value="' + esc(e.exp) + '"' + dis + '></label><label>Completed on<input type="date" data-f="dt" value="' + esc(e.dt) + '"' + dis + ' title="Only if it should differ from the automatic date"></label><label class="full">Note for the client<input data-f="note" maxlength="300" value="' + esc(e.note) + '" placeholder="Optional - e.g. Carcass ready, shutters in polishing"' + dis + '></label></div></div>'
+    }).join('') + '</div>';
+    const SN = ['', 'On hold', 'Delayed', 'Cancellation in Progress', 'Cancelled'], cust = g.statusNote && SN.indexOf(g.statusNote) < 0;
+    h += '<div class="cthead"><label>Project status shown on top<select id="ctstat"' + dis + '><option value="">Automatic (current stage)</option>' + SN.slice(1).map(x => '<option' + (g.statusNote === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '<option value="__c"' + (cust ? ' selected' : '') + '>Other...</option></select><input id="ctstatc" maxlength="80" placeholder="Your own status text" value="' + esc(cust ? g.statusNote : '') + '" style="' + (cust ? '' : 'display:none') + '"' + dis + '></label>' +
+      '<label style="grid-column:span 2">Message to the client (top of their page)<textarea id="ctmsg" maxlength="500" placeholder="Optional - e.g. Installation team visits on Monday 10 am"' + dis + '>' + esc(g.msg) + '</textarea></label></div>';
+    h += '<div class="ctlink"><button type="button" class="btn" id="ctcopy">Copy message for the client</button><button type="button" class="btn" id="ctprev">Open client page</button><span style="font-size:12px;color:var(--mut)">Login: Project No <b>' + esc(g.proj || g.wo) + '</b> + their mobile</span></div></div>';
+    $('#mf').innerHTML = h; const B = $('#mf').querySelector('.ctbox');
+    B.addEventListener('change', ev => { const t = ev.target, r = t.closest('[data-ck]'); if (r && t.dataset.f) { CTG.edit[r.dataset.ck][t.dataset.f] = t.value } if (t.id === 'ctstat') $('#ctstatc').style.display = t.value === '__c' ? '' : 'none' });
+    B.addEventListener('input', ev => { const t = ev.target, r = t.closest('[data-ck]'); if (r && t.dataset.f) CTG.edit[r.dataset.ck][t.dataset.f] = t.value });
+    $('#ctcopy').onclick = e => ctCopy(ctMsgTxt(g), e.target);
+    const fi = $('#ctfile'); if (fi) fi.onchange = () => { ctUpload([...fi.files]); fi.value = '' };
+    B.addEventListener('click', ev => {
+      const o = ev.target.closest('[data-ctfo]'); if (o) { fileOpenVia('api_ctFileGet', [g.wo, o.dataset.ctfo], o); return }
+      const d = ev.target.closest('[data-ctfd]'); if (d) {
+        if (!d.dataset.sure) { d.dataset.sure = '1'; d.textContent = 'Click again to remove'; return } d.disabled = true;
+        run('api_ctFileDel', g.wo, d.dataset.ctfd).then(() => { g.drawings = g.drawings.filter(x => x.id !== d.dataset.ctfd); $('#ctdrl').innerHTML = ctDrList(); try { drop('ctrack') } catch (e) { } }).catch(e => { $('#me').textContent = e.message; d.disabled = false })
+      }
+    }); $('#ctprev').onclick = () => { if (g.link) window.open(g.link, '_blank') };
+    const ms = $('#ms'); if (!ro) { ms.style.display = ''; ms.disabled = false; ms.textContent = 'Save'; ms.onclick = ctSave }
+  }
+  function ctDrList() {
+    const L = CTG.drawings || []; if (!L.length) return '<div class="ctdre">No drawings shared yet.</div>';
+    return L.slice().reverse().map(x => { const st = x.st === 'Approved' ? 'o' : x.st === 'Changes requested' ? 'x' : ''; return '<div class="ctdri"><span class="ctdric">' + LU(/pdf/.test(x.mime) ? '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>' : '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>') + '</span><div class="ctdrt"><b>' + esc(x.title) + '</b><small>' + esc(x.name) + ' &middot; shared ' + esc(x.on) + (x.by ? ' by ' + esc(x.by) : '') + '</small>' + (x.cmt ? '<span class="ctdrc">&ldquo;' + esc(x.cmt) + '&rdquo; <small>- client, ' + esc(x.rOn) + '</small></span>' : '') + '</div><span class="ctdrs2 ' + st + '">' + (x.st === 'Pending' ? 'Waiting for client' : esc(x.st) + (x.rOn && !x.cmt ? ' ' + esc(x.rOn) : '')) + (x.seen === false ? ' &bull; new' : '') + '</span><button type="button" class="btn ctbtn" data-ctfo="' + esc(x.id) + '">Open</button>' + (CTG.can.edit ? '<button type="button" class="btn ctbtn" data-ctfd="' + esc(x.id) + '" style="color:var(--bad)">Remove</button>' : '') + '</div>' }).join('')
+  }
+  async function ctUpload(files) {
+    const me = $('#me'); me.textContent = ''; const L = $('#ctdrl');
+    for (const f of files) {
+      if (!/^(application\/pdf|image\/)/.test(f.type)) { me.textContent = f.name + ': only PDF or images.'; continue } if (f.size > 25 * 1048576) { me.textContent = f.name + ' is larger than 25 MB.'; continue }
+      const tmp = document.createElement('div'); tmp.className = 'ctdri up'; tmp.innerHTML = '<span class="ctdric"><span class="spin"></span></span><div class="ctdrt"><b>' + esc(f.name) + '</b><small>Uploading ' + Math.round(f.size / 1024) + ' KB...</small></div>'; L.prepend(tmp);
+      try {
+        const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Could not read ' + f.name)); r.readAsDataURL(f) });
+        const x = await run('api_ctFileAdd', CTG.wo, { name: f.name, mime: f.type, data: data }, 'ctf' + Date.now() + Math.random().toString(36).slice(2, 7)); CTG.drawings.push(x); L.innerHTML = ctDrList(); try { drop('ctrack') } catch (e) { }
+      }
+      catch (e) { tmp.remove(); me.textContent = e.message }
+    }
+    toast('Drawings shared', 0, { desc: 'The client sees them on their page and can approve or ask for changes.' })
+  }
+  async function ctSave() {
+    const ms = $('#ms'), me = $('#me'); me.textContent = ''; const sv = $('#ctstat').value, stat = sv === '__c' ? $('#ctstatc').value.trim() : sv;
+    ms.disabled = true; ms.textContent = 'Saving...';
+    try {
+      await runT({ s: 'Client Tracking', a: 'Update' }, 'api_ctSave', CTG.wo, CTG.edit, stat, $('#ctmsg').value); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); $('#mc').textContent = 'Cancel';
+      toast('Client tracking saved', 0, { desc: 'WO ' + CTG.wo + ' - the client sees it the next time they open their page' }); try { drop('ctrack') } catch (e) { } quietRefresh('ctrack')
+    }
+    catch (e) { me.textContent = e.message } finally { ms.disabled = false; ms.textContent = 'Save' }
+  }
+  /* ---- the client link + contact shown to clients ---- */
+  async function ctLinkPop() {
+    ctModal('Client link'); $('#mf').innerHTML = '<div class="ctbox"><div style="padding:20px;color:var(--mut)">Loading...</div></div>';
+    let r; try { r = await run('api_ctCfg', null) } catch (e) { $('#mf').innerHTML = '<div class="ctbox"><div class="ctinfo w">' + LU(CTI.info) + '<span>' + esc(e.message) + '</span></div></div>'; return }
+    const c = r.cfg, adm = ME.m.includes('Admin'), dis = adm ? '' : ' disabled';
+    $('#mf').innerHTML = '<div class="ctbox"><div class="ctinfo">' + LU(CTI.info) + '<span>One link for all clients. Each client logs in with their <b>Project No</b> and the <b>mobile number</b> on their client account, and sees only their own order. Use <b>Update &gt; Copy message for the client</b> to send it on WhatsApp.</span></div>' +
+      '<div class="ctlink"><input id="ctl" readonly value="' + esc(r.link || 'Deploy the web app to get the link') + '"><button type="button" class="btn" id="ctlc">Copy link</button><button type="button" class="btn" id="ctlo">Open</button></div>' +
+      '<div class="cthead"><label>Our phone (shown to clients)<input id="ccp" maxlength="40" value="' + esc(c.phone) + '" placeholder="+91 98xxx xxxxx"' + dis + '></label><label>WhatsApp number<input id="ccw" maxlength="15" value="' + esc(c.wa) + '" placeholder="91 98xxxxxxxx"' + dis + '></label><label>Email<input id="cce" maxlength="80" value="' + esc(c.email) + '" placeholder="care@jaroi.in"' + dis + '></label><label style="grid-column:1/-1">Line under the contact<input id="ccn" maxlength="200" value="' + esc(c.note) + '" placeholder="e.g. Mon - Sat, 10 am - 7 pm"' + dis + '></label></div>' + (adm ? '' : '<div class="ctinfo w">' + LU(CTI.info) + '<span>Only an Admin can change the contact details.</span></div>') + '</div>';
+    $('#ctlc').onclick = e => ctCopy($('#ctl').value, e.target); $('#ctlo').onclick = () => { if (r.link) window.open(r.link, '_blank') };
+    if (adm) { const ms = $('#ms'); ms.style.display = ''; ms.disabled = false; ms.textContent = 'Save contact'; ms.onclick = async () => { ms.disabled = true; try { await run('api_ctCfg', { phone: $('#ccp').value, wa: $('#ccw').value, email: $('#cce').value, note: $('#ccn').value }); $('#modal').style.display = 'none'; toast('Contact saved') } catch (e) { $('#me').textContent = e.message } finally { ms.disabled = false } } }
+  }
+</script>

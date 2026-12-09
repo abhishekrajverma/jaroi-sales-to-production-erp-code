@@ -1,0 +1,810 @@
+<style>
+  .s3 {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px
+  }
+
+  .s3 .hd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+    justify-content: space-between
+  }
+
+  .s3 .hd h3 {
+    margin: 0;
+    font-size: 20px
+  }
+
+  .s3 .hd .sub {
+    color: var(--mut);
+    font-size: 13px;
+    margin-top: 3px
+  }
+
+  .s3 .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+  }
+
+  .s3 .stp {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap
+  }
+
+  .s3 .stp span {
+    flex: 1;
+    min-width: 84px;
+    text-align: center;
+    font-size: 11.5px;
+    padding: 6px 4px;
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--mut);
+    border: 1px solid var(--line)
+  }
+
+  .s3 .stp span.done {
+    background: color-mix(in srgb, #30a46c 14%, transparent);
+    color: #1f8a55;
+    border-color: transparent
+  }
+
+  .s3 .stp span.cur {
+    background: var(--brand);
+    color: var(--accentFg);
+    font-weight: 600;
+    border-color: transparent
+  }
+
+  .s3 .kp {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px
+  }
+
+  .s3 .kp div {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: var(--card)
+  }
+
+  .s3 .kp em {
+    display: block;
+    font-style: normal;
+    font-size: 11.5px;
+    color: var(--mut)
+  }
+
+  .s3 .kp b {
+    font-size: 18px;
+    display: block;
+    margin-top: 2px
+  }
+
+  .s3 .kp small {
+    color: var(--mut);
+    font-size: 11.5px
+  }
+
+  .s3 .kp .bad b {
+    color: #d13438
+  }
+
+  .s3 .kp .ok b {
+    color: #1f8a55
+  }
+
+  .s3 .kp .bud {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+    margin-top: 6px;
+    padding: 0;
+    border: 0
+  }
+
+  .s3 .bud i {
+    display: block;
+    height: 100%;
+    background: #30a46c
+  }
+
+  .s3 .bud i.over {
+    background: #e5484d
+  }
+
+  .s3 .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px
+  }
+
+  @media(max-width:820px) {
+    .s3 .two {
+      grid-template-columns: 1fr
+    }
+  }
+
+  .s3 .box {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--card)
+  }
+
+  .s3 .box h4 {
+    margin: 0 0 8px;
+    font-size: 13px
+  }
+
+  .s3 .bar {
+    display: grid;
+    grid-template-columns: 100px 1fr 160px;
+    gap: 8px;
+    align-items: center;
+    font-size: 12.5px;
+    margin: 5px 0
+  }
+
+  .s3 .bar .tr {
+    height: 14px;
+    background: var(--bg);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex
+  }
+
+  .s3 .bar .tr i {
+    display: block;
+    height: 100%;
+    background: #e5484d
+  }
+
+  .s3 .bar .tr i.c {
+    background: #f0a3a5
+  }
+
+  .s3 .bar .v {
+    text-align: right;
+    color: var(--mut);
+    white-space: nowrap
+  }
+
+  .s3 .bar .v b {
+    color: var(--ink, inherit)
+  }
+
+  .s3 .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .s3 .tabs button {
+    border: 0;
+    background: none;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--mut);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px
+  }
+
+  .s3 .tabs button.on {
+    color: var(--ink, inherit);
+    border-bottom-color: var(--brand);
+    font-weight: 600
+  }
+
+  .s3 .tw {
+    overflow: auto;
+    max-height: 56vh;
+    border: 1px solid var(--line);
+    border-radius: 10px
+  }
+
+  .s3 table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px
+  }
+
+  .s3 th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    text-align: left;
+    font-size: 11.5px;
+    color: var(--mut);
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    z-index: 1
+  }
+
+  .s3 td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top
+  }
+
+  .s3 td.n,
+  .s3 th.n {
+    text-align: right;
+    white-space: nowrap
+  }
+
+  .s3 tr.s3r {
+    cursor: pointer
+  }
+
+  .s3 tr.s3r td {
+    text-decoration: none
+  }
+
+  .s3 tr.s3r:hover td {
+    background: color-mix(in srgb, var(--brand) 5%, transparent)
+  }
+
+  .s3 tr.xp td {
+    text-decoration: none;
+    background: var(--bg);
+    font-size: 12px
+  }
+
+  .s3 td small {
+    display: block;
+    color: var(--mut)
+  }
+
+  .s3 .hist {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: 56vh;
+    overflow: auto;
+    padding-right: 4px
+  }
+
+  .s3 .ev {
+    display: grid;
+    grid-template-columns: 96px 18px 1fr;
+    gap: 8px;
+    padding: 6px 0
+  }
+
+  .s3 .ev .d {
+    font-size: 11.5px;
+    color: var(--mut);
+    text-align: right;
+    padding-top: 2px
+  }
+
+  .s3 .ev .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-top: 3px;
+    background: var(--mut);
+    box-shadow: 0 0 0 3px var(--card)
+  }
+
+  .s3 .ev b {
+    font-size: 13px
+  }
+
+  .s3 .ev small {
+    display: block;
+    color: var(--mut);
+    font-size: 12px
+  }
+
+  .s3 .ev.snag .dot {
+    background: #e5484d
+  }
+
+  .s3 .ev.closed .dot {
+    background: #30a46c
+  }
+
+  .s3 .ev.reopen .dot {
+    background: #b26a00
+  }
+
+  .s3 .ev.visit .dot {
+    background: #2563eb
+  }
+
+  .s3 .ev.rework .dot {
+    background: #d13438
+  }
+
+  .s3 .ev.expense .dot {
+    background: #8e7cc3
+  }
+
+  .s3 .ev.stage .dot {
+    background: var(--brand)
+  }
+
+  .sb {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap
+  }
+
+  .sb.r {
+    background: color-mix(in srgb, #e5484d 14%, transparent);
+    color: #d13438
+  }
+
+  .sb.a {
+    background: color-mix(in srgb, #f5a524 18%, transparent);
+    color: #b26a00
+  }
+
+  .sb.g {
+    background: color-mix(in srgb, #30a46c 16%, transparent);
+    color: #1f8a55
+  }
+
+  .sb.b {
+    background: color-mix(in srgb, #2563eb 13%, transparent);
+    color: #2563eb
+  }
+
+  .sb.n {
+    background: color-mix(in srgb, var(--mut) 14%, transparent);
+    color: var(--mut)
+  }
+
+  .slink {
+    color: var(--brand);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--brand) 35%, transparent);
+    text-underline-offset: 2px
+  }
+
+  .sph {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px
+  }
+
+  .sph .p {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    color: var(--mut);
+    cursor: zoom-in
+  }
+
+  .sph .p img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+  }
+
+  .sph .p .x {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 0;
+    background: #e5484d;
+    color: #fff;
+    font-size: 11px;
+    line-height: 18px;
+    padding: 0;
+    cursor: pointer
+  }
+
+  .sph .add {
+    width: 64px;
+    height: 64px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--mut);
+    cursor: pointer;
+    font-size: 12px
+  }
+
+  .sfx {
+    grid-column: 1/-1
+  }
+
+  .sfx textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 14px;
+    min-height: 62px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: inherit;
+    resize: vertical
+  }
+
+  .schips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+  }
+
+  .schips button {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left
+  }
+
+  .schips button.on {
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 10%, transparent);
+    font-weight: 600
+  }
+
+  .schips button small {
+    color: var(--mut);
+    font-weight: 400
+  }
+
+  .shint {
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .sview {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .82);
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    cursor: zoom-out
+  }
+
+  .sview img {
+    max-width: 94vw;
+    max-height: 90vh;
+    border-radius: 6px
+  }
+
+  .modal .box.xwide,
+  #modal .box.xwide {
+    width: min(1280px, 97vw)
+  }
+
+  .srep .fl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center
+  }
+
+  .srep .fl input {
+    width: 150px
+  }
+</style>
+<script>
+  /* ---------- Sites module: site lifecycle, snags, visits, expenses - all linked by IDs ---------- */
+  let SL = null, SLP = null; const SPH = {};
+  function sLists(force) { if (SL && !force) return Promise.resolve(SL); if (SLP) return SLP; SLP = run('api_siteLists').then(r => { SL = r; SLP = null; return r }).catch(e => { SLP = null; throw e }); return SLP }
+  const SKEYS = ['sites', 'snags', 'svisits', 'sexp'], STIT = { sites: 'Site', snags: 'Snag', svisits: 'Site visit', sexp: 'Site expense' };
+  function sDropAll() { SL = null; SKEYS.forEach(k => { try { drop(k) } catch (e) { } }) }
+  function sIso(v) { try { return toISO(v) || '' } catch (e) { return '' } }
+  const sNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0 };
+  function sBadge(h, v) {
+    v = String(v == null ? '' : v); if (!v) return '';
+    if (h === 'Status') { const c = /^closed$/i.test(v) ? 'g' : /reopen/i.test(v) ? 'a' : /fixed/i.test(v) ? 'b' : 'r'; return '<span class="sb ' + c + '">' + esc(v) + '</span>' }
+    if (h === 'Severity') return '<span class="sb ' + (/crit/i.test(v) ? 'r' : /major/i.test(v) ? 'a' : 'n') + '">' + esc(v) + '</span>';
+    if (h === 'Stage') return '<span class="sb ' + (/closed|handover/i.test(v) ? 'g' : /snag/i.test(v) ? 'a' : 'b') + '">' + esc(v) + '</span>';
+    if (h === 'Team') return '<span class="sb ' + (/contractor/i.test(v) ? 'a' : 'b') + '">' + esc(v) + '</span>';
+    return null
+  }
+  /* ---------- photos ---------- */
+  function sShrink(file) {
+    return new Promise((ok, no) => {
+      const fr = new FileReader(); fr.onerror = () => no(new Error('Could not read ' + file.name)); fr.onload = () => {
+        const im = new Image(); im.onerror = () => no(new Error(file.name + ' is not a picture'));
+        im.onload = () => { const mx = 1400, k = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .8)) }; im.src = fr.result
+      }; fr.readAsDataURL(file)
+    })
+  }
+  function sPhotoSrc(id) { if (SPH[id]) return Promise.resolve(SPH[id]); return run('api_sitePhotoGet', id).then(r => (SPH[id] = 'data:' + (r.mime || 'image/jpeg') + ';base64,' + r.data)) }
+  function sThumbs(list, edit) { return (list || []).map((p, i) => '<span class="p" data-sphv="' + esc(p.id || '') + '" title="' + esc((p.name || '') + (p.dt ? ' - ' + p.dt : '') + (p.by ? ' - ' + p.by : '')) + '">' + (p.local || SPH[p.id] ? '<img src="' + (p.local || SPH[p.id]) + '" alt="">' : '<span data-sphl="' + esc(p.id) + '">photo</span>') + (edit ? '<button type="button" class="x" data-sphx="' + i + '">x</button>' : '') + '</span>').join('') }
+  function sLoadThumbs(root) { (root || document).querySelectorAll('[data-sphl]').forEach(el => { const id = el.dataset.sphl; el.removeAttribute('data-sphl'); sPhotoSrc(id).then(src => { el.outerHTML = '<img src="' + src + '" alt="">' }).catch(() => { el.textContent = '-' }) }) }
+  document.addEventListener('click', e => {
+    const v = e.target.closest('[data-sphv]'); if (!v || e.target.closest('[data-sphx]')) return; const id = v.dataset.sphv, im = v.querySelector('img'); if (!im) return;
+    const d = document.createElement('div'); d.className = 'sview'; d.innerHTML = '<img src="' + im.src + '" alt="">'; d.onclick = () => d.remove(); document.body.appendChild(d); if (id && !SPH[id]) sPhotoSrc(id).then(s => { const i = d.querySelector('img'); if (i) i.src = s }).catch(() => { })
+  });
+
+  /* ---------- one form for all 4 kinds ---------- */
+  function sSpec(k, L) {
+    return {
+      sites: [['Site name', 't', 1], ['Client', 't', 1], ['WO No', 't'], ['Project No', 't'], ['Site address', 't', 0, 0, 1], ['Site incharge', 't'], ['Start date', 'd', 1], ['Planned completion', 'd'], ['Actual completion', 'd'], ['Planned budget', 'n'], ['Stage', 'o', 1, L.stages], ['Remarks', 't', 0, 0, 1]],
+      snags: [['Site ID', 'site', 1], ['Reported on', 'd', 1], ['Reported by', 't'], ['Area / location', 't'], ['Description', 't', 1, 0, 1], ['Category', 'o', 1, L.cat], ['Severity', 'o', 1, L.sev], ['Department', 'o', 1, L.depts], ['Responsible person', 'p', 1], ['Assigned to', 'p'], ['Root cause', 't', 0, 0, 1], ['Due date', 'd'], ['Status', 'o', 1, L.status], ['Closed on', 'd'], ['Verified by', 't'], ['Remarks', 't', 0, 0, 1]],
+      svisits: [['Site ID', 'site', 1], ['Visit date', 'd', 1], ['Team', 'o', 1, L.teams], ['Team / contractor name', 'tm', 1], ['Members', 't'], ['Purpose', 'o', 1, L.purpose], ['Hours', 'n'], ['Snag IDs', 'snags'], ['Work done', 't', 0, 0, 1], ['Remarks', 't', 0, 0, 1]],
+      sexp: [['Site ID', 'site', 1], ['Exp date', 'd', 1], ['Head', 'o', 1, L.heads], ['Amount', 'n', 1], ['Snag ID', 'snag'], ['Visit ID', 'visit'], ['Paid to', 't'], ['Bill / ref no', 't'], ['Remarks', 't', 0, 0, 1]]
+    }[k]
+  }
+  const SPHOTO = { sites: 1, snags: 1, svisits: 1 };
+  async function sForm(key, row, preset) {
+    let L; try { L = await sLists() } catch (e) { toast(e.message, 1); return }
+    let cur = { v: {}, photos: [] }; if (row) { try { cur = await run('api_siteGet', key, row) } catch (e) { toast(e.message, 1); return } }
+    const v = Object.assign({}, cur.v, preset || {}), photos = (cur.photos || []).slice(), F = sSpec(key, L), st = { snags: new Set(String(v['Snag IDs'] || '').split(/[,\s]+/).filter(Boolean)), up: 0 };
+    if (!row) { const td = today(); F.forEach(f => { if (f[1] === 'd' && f[2] && !v[f[0]]) v[f[0]] = td }); if (key === 'snags' && !v.Status) v.Status = 'Open'; if (key === 'sites' && !v.Stage) v.Stage = 'Measurement'; if (key === 'snags' && !v['Reported by']) v['Reported by'] = ME.u || '' }
+    const id = row ? (cur.v[{ sites: 'Site ID', snags: 'Snag ID', svisits: 'Visit ID', sexp: 'Expense ID' }[key]] || '') : '';
+    $('#mt').textContent = (row ? 'Edit ' : 'New ') + STIT[key].toLowerCase() + (id ? ' ' + id : '') + (!row && key === 'snags' ? ' (Snag ID is given on save)' : ''); $('#me').textContent = '';
+    const sOpt = (a, val) => '<option value=""></option>' + a.map(x => '<option' + (String(x) === String(val) ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+    const siteOf = () => (($('#mf [data-sk="Site ID"]') || {}).value) || v['Site ID'] || '';
+    const fld = f => {
+      const [k, ty, rq, opt, wide] = f, val = v[k] == null ? '' : v[k], a = 'data-sk="' + esc(k) + '"', lab = '<label>' + esc(k) + (rq ? ' *' : '') + '</label>'; let el;
+      if (ty === 'd') el = '<input ' + a + ' type="date" value="' + esc(sIso(val)) + '">';
+      else if (ty === 'n') el = '<input ' + a + ' type="number" step="any" min="0" value="' + esc(String(val).replace(/,/g, '')) + '">';
+      else if (ty === 'o') el = '<select ' + a + '>' + sOpt(opt, val) + '</select>';
+      else if (ty === 'site') el = '<select ' + a + '><option value=""></option>' + L.sites.map(x => '<option value="' + esc(x.id) + '"' + (x.id === val ? ' selected' : '') + '>' + esc(x.id + ' - ' + x.name + (x.client ? ' (' + x.client + ')' : '')) + '</option>').join('') + '</select>';
+      else if (ty === 'p') el = '<input ' + a + ' list="sdl_people" value="' + esc(val) + '" placeholder="Name">';
+      else if (ty === 'tm') el = '<input ' + a + ' list="sdl_teams" value="' + esc(val) + '" placeholder="Team or contractor name">';
+      else if (ty === 'snag' || ty === 'visit') el = '<select ' + a + ' data-sdep="1"></select>';
+      else if (ty === 'snags') return '<div class="sfx">' + lab + '<div class="schips" id="ssnags"></div><div class="shint">Tap the snags this visit worked on - each tap is counted as one team visit on that snag.</div></div>';
+      else el = wide ? '<textarea ' + a + ' rows="2">' + esc(val) + '</textarea>' : '<input ' + a + ' value="' + esc(val) + '">';
+      return '<div' + (wide ? ' class="sfx"' : '') + '>' + lab + el + '</div>'
+    };
+    $('#mf').innerHTML = F.map(fld).join('') + (SPHOTO[key] ? '<div class="sfx"><label>Photos</label><div class="sph" id="sphs"></div><input type="file" id="sphf" accept="image/*" multiple hidden></div>' : '') +
+      '<datalist id="sdl_people">' + L.people.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist><datalist id="sdl_teams">' + L.teamsUsed.map(x => '<option value="' + esc(x) + '">').join('') + '</datalist>';
+    const dep = () => {
+      const sid = siteOf(); const sn = $('#mf [data-sk="Snag ID"]'), vi = $('#mf [data-sk="Visit ID"]'), box = $('#ssnags');
+      if (sn) { const cv = sn.value || v['Snag ID'] || ''; sn.innerHTML = '<option value="">(not for a snag)</option>' + L.snags.filter(x => x.site === sid).map(x => '<option value="' + esc(x.id) + '"' + (x.id === cv ? ' selected' : '') + '>' + esc(x.id + ' - ' + x.dept + ' - ' + x.desc) + '</option>').join('') }
+      if (vi) { const cv = vi.value || v['Visit ID'] || ''; vi.innerHTML = '<option value="">(not for a visit)</option>' + L.visits.filter(x => x.site === sid).map(x => '<option value="' + esc(x.id) + '"' + (x.id === cv ? ' selected' : '') + '>' + esc(x.id + ' - ' + x.dt + ' - ' + x.who) + '</option>').join('') }
+      if (box) { const list = L.snags.filter(x => x.site === sid); box.innerHTML = list.length ? list.map(x => '<button type="button" data-ssn="' + esc(x.id) + '" class="' + (st.snags.has(x.id) ? 'on' : '') + '"><b>' + esc(x.id) + '</b> <small>' + esc(x.dept + ' - ' + x.status) + '</small><br><small>' + esc(x.desc) + '</small></button>').join('') : '<span class="shint">' + (sid ? 'No snags on this site yet.' : 'Pick the site first.') + '</span>' }
+    };
+    const ph = () => { const b = $('#sphs'); if (!b) return; b.innerHTML = sThumbs(photos, 1) + (photos.length < 30 ? '<button type="button" class="add" id="spha">+ Photo</button>' : ''); sLoadThumbs(b) };
+    dep(); ph();
+    const box = $('#modal').querySelector('.box'); box.classList.add('wide'); $('#modal').style.display = 'flex';
+    const ms = $('#ms'), mc = $('#mc'); ms.style.display = ''; mc.textContent = 'Cancel'; ms.textContent = row ? 'Save' : 'Save ' + STIT[key].toLowerCase();
+    const back = S3 && S3.site && $('#modal').style.display !== 'none' ? S3.site : null;
+    const close = (saved) => { $('#modal').style.display = 'none'; ms.textContent = 'Save'; $('#mf').onclick = null; $('#mf').onchange = null; if (back && !saved) site360(back, 1) }; mc.onclick = () => close();
+    $('#mf').onchange = async e => {
+      const t = e.target; if (t.dataset.sk === 'Site ID') { st.snags.clear(); dep() }
+      if (t.dataset.sk === 'Status' && t.value === 'Closed') { const c = $('#mf [data-sk="Closed on"]'); if (c && !c.value) c.value = today(); const vb = $('#mf [data-sk="Verified by"]'); if (vb && !vb.value) vb.focus() }
+      if (t.id === 'sphf' && t.files && t.files.length) {
+        const fs = [...t.files].slice(0, 30 - photos.length); t.value = ''; for (const f of fs) {
+          let du; try { du = await sShrink(f) } catch (er) { toast(er.message, 1); continue }
+          const p = { id: '', name: f.name.replace(/\.[^.]+$/, '') + '.jpg', local: du }; photos.push(p); ph(); st.up++;
+          runT({ s: 'Sites', a: 'Photo' }, 'api_sitePhotoAdd', { name: p.name, mime: 'image/jpeg', data: du.split(',')[1] }).then(r => { Object.assign(p, { id: r.id, name: r.name, dt: r.dt, by: r.by }); SPH[r.id] = du }).catch(er => { toast('Photo not uploaded', 1, { desc: er.message }); const i = photos.indexOf(p); if (i >= 0) photos.splice(i, 1); ph() }).finally(() => { st.up-- })
+        }
+      }
+    };
+    $('#mf').onclick = e => {
+      const b = e.target.closest('[data-ssn]'); if (b) { const i = b.dataset.ssn; st.snags.has(i) ? st.snags.delete(i) : st.snags.add(i); b.classList.toggle('on'); return }
+      if (e.target.id === 'spha') { $('#sphf').click(); return } const x = e.target.closest('[data-sphx]'); if (x) { e.stopPropagation(); photos.splice(+x.dataset.sphx, 1); ph() }
+    };
+    ms.onclick = async () => {
+      if (st.up) { $('#me').textContent = 'Wait - a photo is still uploading.'; return } const o = {}; document.querySelectorAll('#mf [data-sk]').forEach(el => o[el.dataset.sk] = el.value);
+      if (key === 'svisits') o['Snag IDs'] = [...st.snags]; if (SPHOTO[key]) o.photos = photos.filter(p => p.id).map(p => ({ id: p.id, name: p.name, dt: p.dt || '', by: p.by || '' }));
+      const miss = F.filter(f => f[2] && f[1] !== 'snags' && !String(o[f[0]] || '').trim()).map(f => f[0]); if (miss.length) { $('#me').textContent = miss.join(', ') + (miss.length > 1 ? ' are' : ' is') + ' required.'; return }
+      if (key === 'snags' && o.Status === 'Closed' && !String(o['Verified by'] || '').trim()) { $('#me').textContent = 'Who checked the fix? Fill Verified by to close the snag.'; return }
+      ms.classList.add('spin'); ms.disabled = true; $('#me').textContent = '';
+      try {
+        const r = await runT({ s: SH_T(key), a: row ? 'Edit' : 'New' }, 'api_siteSave', key, row || null, o); close(true); sDropAll();
+        toast((row ? 'Saved ' : 'Created ') + r.id, 0, key === 'snags' && !row ? { desc: 'Snag ID ' + r.id + ' - ' + o.Department + ' / ' + o['Responsible person'] } : undefined);
+        if (SKEYS.indexOf(CUR) >= 0) quietRefresh(CUR); if (back) site360(back, 1)
+      }
+      catch (e) { $('#me').textContent = e.message } finally { ms.classList.remove('spin'); ms.disabled = false }
+    }
+  }
+  function SH_T(k) { return (CFG[k] && CFG[k].t) || STIT[k] }
+
+  /* ---------- Site 360 ---------- */
+  let S3 = null;
+  async function site360(id, keep) {
+    if (!id) return; const tab = keep && S3 ? S3.tab : 'snags'; S3 = { site: id, tab: tab, d: null, xp: {} };
+    $('#mt').textContent = 'Site ' + id; $('#me').textContent = ''; if (!keep) $('#mf').innerHTML = '<div class="s3"><div class="shint">Loading site...</div></div>';
+    $('#modal').querySelector('.box').classList.add('wide', 'xwide'); $('#modal').style.display = 'flex';
+    const ms = $('#ms'), mc = $('#mc'); ms.style.display = 'none'; mc.textContent = 'Close';
+    mc.onclick = () => { $('#modal').style.display = 'none'; ms.style.display = ''; mc.textContent = 'Cancel'; $('#modal').querySelector('.box').classList.remove('xwide'); $('#mf').onclick = null; S3 = null };
+    try { S3.d = await run('api_site360', id) } catch (e) { $('#mf').innerHTML = '<div class="s3"><div class="shint">' + esc(e.message) + '</div></div>'; return }
+    s3Draw(); $('#mf').onclick = s3Click
+  }
+  function s3Draw() {
+    const D3 = S3.d, s = D3.site, k = D3.k, si = D3.stages.indexOf(s.stage);
+    const used = k.budget ? Math.round(k.cost / k.budget * 100) : 0, maxd = Math.max(1, ...D3.dept.map(x => x.n));
+    const kp = (t, v, sub, c) => '<div class="' + (c || '') + '"><em>' + t + '</em><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+    $('#mt').textContent = s.id + ' - ' + s.name;
+    let h = '<div class="s3"><div class="hd"><div><h3>' + esc(s.name) + '</h3><div class="sub">' + esc([s.client, s.wo && 'WO ' + s.wo, s.project && 'Project ' + s.project, s.inch && 'Incharge: ' + s.inch, s.addr].filter(Boolean).join(' - ')) + '</div></div>' +
+      '<div class="acts"><button class="btn" data-s3="snag">+ Snag</button><button class="btn" data-s3="visit">+ Visit</button><button class="btn" data-s3="exp">+ Expense</button><button class="btn" data-s3="edit">Edit site</button><button class="btn" data-s3="xls">Excel</button><button class="btn pri" data-s3="pdf">PDF</button></div></div>' +
+      '<div class="stp">' + D3.stages.map((x, i) => '<span class="' + (i < si ? 'done' : i === si ? 'cur' : '') + '">' + esc(x) + '</span>').join('') + '</div>' +
+      '<div class="kp">' + kp('Start date', esc(s.start || '-')) + kp('Planned completion', esc(s.plan || '-')) + kp('Actual completion', esc(s.done || 'Not yet'), s.done ? 'Handed over' : '', s.done ? 'ok' : '') +
+      kp('Duration', (k.dur === '' ? '-' : k.dur + ' days'), s.done ? 'start to handover' : 'so far') + kp('Delay', (k.delay === '' ? '-' : k.delay + ' days'), s.plan ? 'vs planned' : 'no plan date', k.delay > 0 ? 'bad' : 'ok') +
+      kp('Snags', k.snags, k.open + ' open', k.open ? 'bad' : 'ok') + kp('Jaroi team visits', k.jaroi) + kp('Contractor visits', k.contr) + kp('Repeat visits on snags', k.repeat, 'same snag visited again', k.repeat ? 'bad' : '') +
+      kp('Total expense', inr(k.cost)) + kp('Rework / damage', inr(k.rework), k.cost ? Math.round(k.rework / k.cost * 100) + '% of expense' : '', k.rework ? 'bad' : '') +
+      '<div><em>Budget vs actual</em><b>' + (k.budget ? inr(k.cost) + ' / ' + inr(k.budget) : 'No budget set') + '</b>' + (k.budget ? '<div class="bud"><i class="' + (used > 100 ? 'over' : '') + '" style="width:' + Math.min(100, used) + '%"></i></div><small>' + used + '% used' + (used > 100 ? ' - over by ' + inr(k.cost - k.budget) : ' - ' + inr(k.budget - k.cost) + ' left') + '</small>' : '') + '</div></div>' +
+      '<div class="two"><div class="box"><h4>Snags by department - who caused them</h4>' + D3.dept.map(x => '<div class="bar"><span>' + esc(x.d) + '</span><span class="tr"><i style="width:' + ((x.n - x.open) / maxd * 100) + '%" class="c"></i><i style="width:' + (x.open / maxd * 100) + '%"></i></span><span class="v"><b>' + x.n + '</b>' + (x.open ? ' (' + x.open + ' open)' : '') + (x.cost ? ' - ' + inr(x.cost) : '') + '</span></div>').join('') + '<div class="shint">Dark = still open, light = closed. Amount = money spent on that department\'s snags.</div></div>' +
+      '<div class="box"><h4>Expense breakup</h4>' + (D3.heads.length ? D3.heads.map(x => '<div class="bar"><span>' + esc(x.h) + '</span><span class="tr"><i style="width:' + (x.a / Math.max(1, ...D3.heads.map(y => y.a)) * 100) + '%;background:' + (/rework|damage/i.test(x.h) ? '#e5484d' : '#8e7cc3') + '"></i></span><span class="v"><b>' + inr(x.a) + '</b></span></div>').join('') : '<div class="shint">No expenses yet.</div>') + '</div></div>' +
+      '<div class="tabs">' + [['snags', 'Snags (' + D3.snags.length + ')'], ['visits', 'Visits (' + D3.visits.length + ')'], ['exps', 'Expenses (' + D3.exps.length + ')'], ['hist', 'History & photos (' + D3.hist.length + ')']].map(t => '<button data-s3t="' + t[0] + '" class="' + (S3.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>' + s3Tab() + '</div>';
+    $('#mf').innerHTML = h; sLoadThumbs($('#mf'))
+  }
+  function s3Tab() {
+    const D3 = S3.d, t = S3.tab;
+    if (t === 'snags') {
+      if (!D3.snags.length) return '<div class="shint">No snags on this site.</div>';
+      return '<div class="tw"><table><thead><tr><th>Snag ID</th><th>Reported</th><th>Snag</th><th>Department</th><th>Responsible</th><th>Assigned to</th><th>Status</th><th class="n">Days pending</th><th class="n">Team visits</th><th class="n">Cost</th><th class="n">Reopened</th><th></th></tr></thead><tbody>' +
+        D3.snags.map(n => '<tr class="s3r" data-s3x="' + esc(n.id) + '"><td><b>' + esc(n.id) + '</b></td><td>' + esc(n.rep) + '</td><td>' + esc(n.desc) + '<small>' + esc([n.area, n.cat, n.sev].filter(Boolean).join(' - ')) + '</small></td><td>' + esc(n.dept) + '</td><td>' + esc(n.person) + '</td><td>' + esc(n.to || '-') + '</td><td>' + sBadge('Status', n.status) + (n.late > 0 ? '<small style="color:#d13438">' + n.late + ' days late</small>' : '') + '</td>' +
+          '<td class="n"><b>' + esc(n.days) + '</b></td><td class="n">' + n.visits + (n.visits > 1 ? ' <span class="sb a">' + (n.visits - 1) + ' repeat</span>' : '') + '</td><td class="n">' + (n.cost ? inr(n.cost) : '-') + '</td><td class="n">' + (n.reopen || '-') + '</td><td><button class="btn" data-s3e="snags|' + n.row + '">Edit</button></td></tr>' +
+          (S3.xp[n.id] ? '<tr class="xp"><td></td><td colspan="11">' + s3SnagLinks(n) + '</td></tr>' : '')).join('') + '</tbody></table></div><div class="shint">Click a snag to see its visits, expenses, status history and photos.</div>'
+    }
+    if (t === 'visits') {
+      if (!D3.visits.length) return '<div class="shint">No visits yet.</div>';
+      return '<div class="tw"><table><thead><tr><th>Visit ID</th><th>Date</th><th>Team</th><th>Name</th><th>Purpose</th><th>Snags worked on</th><th class="n">Hours</th><th class="n">Cost</th><th>Work done</th><th></th></tr></thead><tbody>' +
+        D3.visits.map(v => '<tr><td><b>' + esc(v.id) + '</b></td><td>' + esc(v.dt) + '</td><td>' + sBadge('Team', v.team) + '</td><td>' + esc(v.who) + '<small>' + esc(v.members || '') + '</small></td><td>' + esc(v.purpose) + '</td><td>' + (v.snags.join(', ') || '-') + '</td><td class="n">' + (v.hours || '-') + '</td><td class="n">' + (v.cost ? inr(v.cost) : '-') + '</td><td>' + esc(v.work || '') + (v.photos.length ? '<div class="sph">' + sThumbs(v.photos) + '</div>' : '') + '</td><td><button class="btn" data-s3e="svisits|' + v.row + '">Edit</button></td></tr>').join('') + '</tbody></table></div>'
+    }
+    if (t === 'exps') {
+      if (!D3.exps.length) return '<div class="shint">No expenses yet.</div>'; const tot = D3.exps.reduce((a, e) => a + e.amt, 0);
+      return '<div class="tw"><table><thead><tr><th>Expense ID</th><th>Date</th><th>Head</th><th class="n">Amount</th><th>Snag</th><th>Visit</th><th>Paid to</th><th>Bill / ref</th><th>Remarks</th><th></th></tr></thead><tbody>' +
+        D3.exps.map(e => '<tr><td><b>' + esc(e.id) + '</b></td><td>' + esc(e.dt) + '</td><td>' + esc(e.head) + (e.rework ? ' <span class="sb r">rework</span>' : '') + '</td><td class="n"><b>' + inr(e.amt) + '</b></td><td>' + esc(e.snag || '-') + '</td><td>' + esc(e.visit || '-') + '</td><td>' + esc(e.to || '') + '</td><td>' + esc(e.bill || '') + '</td><td>' + esc(e.remarks || '') + '</td><td><button class="btn" data-s3e="sexp|' + e.row + '">Edit</button></td></tr>').join('') +
+        '<tr><td colspan="3"><b>Total</b></td><td class="n"><b>' + inr(tot) + '</b></td><td colspan="6"></td></tr></tbody></table></div>'
+    }
+    return '<div class="hist">' + D3.hist.map(e => '<div class="ev ' + e.type + '"><span class="d">' + esc(e.d || '') + '</span><span class="dot"></span><div><b>' + esc(e.title) + '</b>' + (e.sub ? '<small>' + esc(e.sub) + '</small>' : '') + (e.note ? '<small>Remark: ' + esc(e.note) + '</small>' : '') + (e.by ? '<small>by ' + esc(e.by) + '</small>' : '') + (e.photos && e.photos.length ? '<div class="sph">' + sThumbs(e.photos) + '</div>' : '') + '</div></div>').join('') + '</div>'
+  }
+  function s3SnagLinks(n) {
+    const D3 = S3.d, vs = D3.visits.filter(v => v.snags.indexOf(n.id) >= 0), es = D3.exps.filter(e => e.snag === n.id);
+    return '<b>Root cause:</b> ' + esc(n.cause || '-') + (n.due ? ' &nbsp; <b>Due:</b> ' + esc(n.due) : '') + (n.clOn ? ' &nbsp; <b>Closed:</b> ' + esc(n.clOn) + ' (' + esc(n.ver || '') + ')' : '') +
+      '<br><b>Visits (' + vs.length + '):</b> ' + (vs.map(v => esc(v.id + ' ' + v.dt + ' ' + v.who + ' (' + v.team + ')')).join(' &middot; ') || 'none') +
+      '<br><b>Money spent (' + inr(n.cost) + '):</b> ' + (es.map(e => esc(e.id + ' ' + e.head + ' ') + inr(e.amt)).join(' &middot; ') || 'none') +
+      '<br><b>Status history:</b> ' + (n.log.map(l => esc(l.s + ' ' + l.d + ' (' + l.by + ')')).join(' &rarr; ') || '-') + (n.remarks ? '<br><b>Remarks:</b> ' + esc(n.remarks) : '') +
+      (n.photos.length ? '<div class="sph">' + sThumbs(n.photos) + '</div>' : '')
+  }
+  function s3Click(e) {
+    const t = e.target.closest('[data-s3],[data-s3t],[data-s3x],[data-s3e]'); if (!t || e.target.closest('[data-sphv]')) return; const s = S3.d.site;
+    if (t.dataset.s3t) { S3.tab = t.dataset.s3t; s3Draw(); return }
+    if (t.dataset.s3e) { e.stopPropagation(); const [k, r] = t.dataset.s3e.split('|'); sForm(k, +r); return }
+    if (t.dataset.s3x) { S3.xp[t.dataset.s3x] = !S3.xp[t.dataset.s3x]; s3Draw(); return }
+    const a = t.dataset.s3; if (a === 'snag') sForm('snags', null, { 'Site ID': s.id }); else if (a === 'visit') sForm('svisits', null, { 'Site ID': s.id }); else if (a === 'exp') sForm('sexp', null, { 'Site ID': s.id });
+    else if (a === 'edit') sForm('sites', s.row); else if (a === 'xls') s3Xls(); else if (a === 'pdf') s3Pdf()
+  }
+
+  /* ---------- Excel / PDF ---------- */
+  let SXP = null;
+  function sXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX); if (SXP) return SXP; SXP = new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = 'https:/' + '/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+      s.onload = () => window.XLSX ? ok(window.XLSX) : no(new Error('Excel library did not load')); s.onerror = () => { SXP = null; no(new Error('Could not load the Excel library - check the internet')) }; document.head.appendChild(s)
+    }); return SXP
+  }
+  async function sXlsSave(name, sheets) {
+    let X; try { X = await sXlsx() } catch (e) { toast(e.message, 1); return } const wb = X.utils.book_new();
+    sheets.forEach(([n, rows]) => { const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = (rows[0] || []).map((_, i) => ({ wch: Math.min(48, Math.max(8, ...rows.slice(0, 200).map(r => String(r[i] == null ? '' : r[i]).length + 2))) })); X.utils.book_append_sheet(wb, ws, n.replace(/[:\\?*\[\]]/g, '-').split(String.fromCharCode(47)).join('-').slice(0, 31)) });
+    X.writeFile(wb, name.replace(/[\\/:*?"<>|]/g, '_') + '.xlsx')
+  }
+  function s3Rows() {
+    const D3 = S3.d, s = D3.site, k = D3.k;
+    return {
+      sum: [['Site', s.id + ' - ' + s.name], ['Client', s.client], ['WO No', s.wo], ['Project No', s.project], ['Stage', s.stage], ['Start date', s.start], ['Planned completion', s.plan], ['Actual completion', s.done || 'Not yet'], ['Duration (days)', k.dur], ['Delay (days)', k.delay], ['Snags', k.snags], ['Open snags', k.open], ['Jaroi team visits', k.jaroi], ['Contractor visits', k.contr], ['Repeat visits', k.repeat], ['Planned budget', k.budget || ''], ['Total expense', k.cost], ['Rework / damage expense', k.rework], ['Budget used %', k.budget ? Math.round(k.cost / k.budget * 100) : ''], [], ['Department', 'Snags', 'Open', 'Snag cost']].concat(D3.dept.map(x => [x.d, x.n, x.open, x.cost])).concat([[], ['Expense head', 'Amount']]).concat(D3.heads.map(x => [x.h, x.a])),
+      sn: [['Snag ID', 'Reported on', 'Area', 'Description', 'Category', 'Severity', 'Department', 'Responsible person', 'Assigned to', 'Status', 'Due date', 'Closed on', 'Verified by', 'Days pending', 'Late days', 'Team visits', 'Repeat visits', 'Cost', 'Reopened', 'Visit IDs', 'Root cause', 'Remarks']].concat(D3.snags.map(n => [n.id, n.rep, n.area, n.desc, n.cat, n.sev, n.dept, n.person, n.to, n.status, n.due, n.clOn, n.ver, n.days, n.late, n.visits, Math.max(0, n.visits - 1), n.cost, n.reopen, n.vids.join(', '), n.cause, n.remarks])),
+      vi: [['Visit ID', 'Date', 'Team', 'Name', 'Members', 'Purpose', 'Snag IDs', 'Hours', 'Cost', 'Work done', 'Remarks']].concat(D3.visits.map(v => [v.id, v.dt, v.team, v.who, v.members, v.purpose, v.snags.join(', '), v.hours || '', v.cost, v.work, v.remarks])),
+      ex: [['Expense ID', 'Date', 'Head', 'Amount', 'Rework / damage', 'Snag ID', 'Visit ID', 'Paid to', 'Bill / ref no', 'Remarks']].concat(D3.exps.map(e => [e.id, e.dt, e.head, e.amt, e.rework ? 'Yes' : '', e.snag, e.visit, e.to, e.bill, e.remarks])),
+      hi: [['Date', 'Event', 'Details', 'Remark', 'By', 'Photos']].concat(D3.hist.map(e => [e.d, e.title, e.sub || '', e.note || '', e.by || '', (e.photos || []).length || '']))
+    }
+  }
+  function s3Xls() { const R = s3Rows(), s = S3.d.site; sXlsSave('Site ' + s.id + ' ' + s.name, [['Summary', R.sum], ['Snags', R.sn], ['Visits', R.vi], ['Expenses', R.ex], ['History', R.hi]]) }
+  /* simple PDF table: cols [[title,width,align]] */
+  function sPdfTable(doc, y, title, cols, rows) {
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 10;
+    const head = () => { doc.setFillColor(122, 58, 18); doc.rect(M, y, W - 2 * M, 7, 'F'); doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); let x = M; cols.forEach(c => { doc.text(String(c[0]), c[2] === 'r' ? x + c[1] - 1.5 : x + 1.5, y + 4.8, { align: c[2] === 'r' ? 'right' : 'left' }); x += c[1] }); y += 7; doc.setTextColor(30); doc.setFont('helvetica', 'normal') };
+    if (y > H - 30) { doc.addPage(); y = 14 } doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(30); doc.text(title, M, y + 4); y += 7; head();
+    rows.forEach((r, ri) => {
+      const lines = cols.map((c, i) => doc.splitTextToSize(String(r[i] == null ? '' : r[i]), c[1] - 3)); const h = Math.max(6, Math.max(...lines.map(l => l.length)) * 3.4 + 2.4);
+      if (y + h > H - 12) { doc.addPage(); y = 14; head() } if (ri % 2) { doc.setFillColor(248, 244, 240); doc.rect(M, y, W - 2 * M, h, 'F') } doc.setFontSize(7.2); let x = M;
+      lines.forEach((l, i) => { const c = cols[i]; doc.text(l, c[2] === 'r' ? x + c[1] - 1.5 : x + 1.5, y + 4, { align: c[2] === 'r' ? 'right' : 'left' }); x += c[1] }); doc.setDrawColor(235, 227, 218); doc.line(M, y + h, W - M, y + h); y += h
+    });
+    return y + 5
+  }
+  function sPdfStart(title, sub) {
+    const J = window.jspdf && window.jspdf.jsPDF; if (!J) { toast('PDF library is still loading - try again in a moment', 1); return null }
+    const doc = new J({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth();
+    try { if (typeof JAROI_LOGO !== 'undefined') { const h = 10, w = JAROI_LOGO.w / JAROI_LOGO.h * h; doc.addImage(JAROI_LOGO.data, 'PNG', 10, 8, w, h) } } catch (e) { }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(30); doc.text(title, W - 10, 13, { align: 'right' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(110); doc.text(sub, W - 10, 18, { align: 'right' });
+    doc.setDrawColor(200, 134, 58); doc.line(10, 22, W - 10, 22); return doc
+  }
+  const sMoney = v => v === '' || v == null ? '' : 'Rs ' + Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  function s3Pdf() {
+    const D3 = S3.d, s = D3.site, k = D3.k, doc = sPdfStart('Site report - ' + s.id, s.name + (s.client ? ' - ' + s.client : '') + ' - printed ' + today()); if (!doc) return;
+    const W = doc.internal.pageSize.getWidth(); let y = 28; const kv = [['Stage', s.stage], ['Start', s.start], ['Planned', s.plan || '-'], ['Handover', s.done || 'Not yet'], ['Duration', k.dur === '' ? '-' : k.dur + ' days'], ['Delay', k.delay === '' ? '-' : k.delay + ' days'], ['Snags', k.snags + ' (' + k.open + ' open)'], ['Jaroi visits', k.jaroi], ['Contractor visits', k.contr], ['Repeat visits', k.repeat], ['Total expense', sMoney(k.cost)], ['Rework / damage', sMoney(k.rework)], ['Budget', k.budget ? sMoney(k.budget) : '-'], ['Budget used', k.budget ? Math.round(k.cost / k.budget * 100) + '%' : '-']];
+    const cw = (W - 20) / 7; kv.forEach((p, i) => { const x = 10 + (i % 7) * cw, yy = y + Math.floor(i / 7) * 13; doc.setDrawColor(235, 227, 218); doc.roundedRect(x + .5, yy, cw - 1, 11.5, 1.5, 1.5); doc.setFontSize(6.8); doc.setTextColor(120); doc.text(String(p[0]), x + 2.5, yy + 4); doc.setFontSize(9.5); doc.setTextColor(30); doc.setFont('helvetica', 'bold'); doc.text(String(p[1]), x + 2.5, yy + 9); doc.setFont('helvetica', 'normal') }); y += 30;
+    y = sPdfTable(doc, y, 'Snags by department', [['Department', 60], ['Snags', 25, 'r'], ['Open', 25, 'r'], ['Cost on these snags', 45, 'r']], D3.dept.filter(x => x.n).map(x => [x.d, x.n, x.open, sMoney(x.cost)]));
+    y = sPdfTable(doc, y, 'Snags - department, person, days, visits and cost', [['Snag ID', 20], ['Reported', 19], ['Snag', 62], ['Department', 22], ['Responsible', 26], ['Assigned to', 26], ['Status', 20], ['Days', 12, 'r'], ['Visits', 13, 'r'], ['Cost', 24, 'r'], ['Reopen', 13, 'r']], D3.snags.map(n => [n.id, n.rep, n.desc + (n.area ? ' (' + n.area + ')' : ''), n.dept, n.person, n.to, n.status + (n.late > 0 ? ' - ' + n.late + 'd late' : ''), n.days, n.visits, n.cost ? sMoney(n.cost) : '-', n.reopen || '']));
+    y = sPdfTable(doc, y, 'Site visits', [['Visit ID', 20], ['Date', 20], ['Team', 30], ['Name', 36], ['Purpose', 24], ['Snags', 50], ['Cost', 24, 'r'], ['Work done', 73]], D3.visits.map(v => [v.id, v.dt, v.team, v.who, v.purpose, v.snags.join(', '), v.cost ? sMoney(v.cost) : '-', v.work]));
+    y = sPdfTable(doc, y, 'Expenses', [['Expense ID', 22], ['Date', 20], ['Head', 34], ['Amount', 26, 'r'], ['Snag', 22], ['Visit', 22], ['Paid to', 40], ['Remarks', 91]], D3.exps.map(e => [e.id, e.dt, e.head + (e.rework ? ' (rework)' : ''), sMoney(e.amt), e.snag, e.visit, e.to, e.remarks]).concat([['', 'Total', '', sMoney(k.cost), '', '', '', '']]));
+    y = sPdfTable(doc, y, 'Site history', [['Date', 26], ['Event', 110], ['Details / remark', 105], ['By', 36]], D3.hist.map(e => [e.d, e.title, [e.sub, e.note].filter(Boolean).join(' - '), e.by || '']));
+    doc.save('Site ' + s.id + ' ' + String(s.name).replace(/[\\/:*?"<>|]/g, '_') + '.pdf')
+  }
+
+  /* ---------- performance reports ---------- */
+  let SRP = null;
+  async function siteReports() {
+    SRP = { tab: 'site', from: '', to: '', d: null }; $('#mt').textContent = 'Site performance reports'; $('#me').textContent = '';
+    $('#mf').innerHTML = '<div class="s3 srep"><div class="shint">Working out the reports...</div></div>'; $('#modal').querySelector('.box').classList.add('wide', 'xwide'); $('#modal').style.display = 'flex';
+    const ms = $('#ms'), mc = $('#mc'); ms.style.display = 'none'; mc.textContent = 'Close';
+    mc.onclick = () => { $('#modal').style.display = 'none'; ms.style.display = ''; mc.textContent = 'Cancel'; $('#modal').querySelector('.box').classList.remove('xwide'); $('#mf').onclick = null; $('#mf').onchange = null };
+    await srLoad(); $('#mf').onclick = e => { const t = e.target.closest('[data-srt],[data-sr],[data-site360]'); if (!t) return; if (t.dataset.site360) { site360(t.dataset.site360); return } if (t.dataset.srt) { SRP.tab = t.dataset.srt; srDraw() } else if (t.dataset.sr === 'xls') srXls(); else if (t.dataset.sr === 'pdf') srPdf(); else if (t.dataset.sr === 'go') { SRP.from = $('#srf').value; SRP.to = $('#srt').value; srLoad() } };
+  }
+  async function srLoad() { try { SRP.d = await run('api_siteReport', SRP.from, SRP.to); srDraw() } catch (e) { $('#mf').innerHTML = '<div class="s3"><div class="shint">' + esc(e.message) + '</div></div>' } }
+  function srCols() {
+    const d = SRP.d; return {
+      site: [['Site', 'id'], ['Name', 'name'], ['Client', 'client'], ['Stage', 'stage'], ['Start', 'start'], ['Handover', 'done'], ['Days', 'dur', 'r'], ['Delay', 'delay', 'r'], ['Snags', 'snags', 'r'], ['Open', 'open', 'r']].concat(d.deptNames.map((n, i) => [n, r => r.dept[i], 'r'])).concat([['Jaroi visits', 'jaroi', 'r'], ['Contractor visits', 'contr', 'r'], ['Repeat visits', 'repeat', 'r'], ['Budget', 'budget', 'm'], ['Expense', 'cost', 'm'], ['Rework / damage', 'rework', 'm'], ['Budget used %', 'used', 'r']]),
+      dept: [['Department', 'k'], ['Snags', 'n', 'r'], ['Open', 'open', 'r'], ['Closed', 'closed', 'r'], ['Critical', 'crit', 'r'], ['Avg days to close', 'avgClose', 'r'], ['Avg days open (pending)', 'avgOpen', 'r'], ['Late snags', 'late', 'r'], ['Team visits', 'visits', 'r'], ['Repeat visits', 'repeat', 'r'], ['Reopened', 'reopen', 'r'], ['Snag cost', 'cost', 'm'], ['Sites', 'sites', 'r']],
+      person: [['Responsible person', 'k'], ['Snags', 'n', 'r'], ['Open', 'open', 'r'], ['Closed', 'closed', 'r'], ['Critical', 'crit', 'r'], ['Avg days to close', 'avgClose', 'r'], ['Avg days open (pending)', 'avgOpen', 'r'], ['Late snags', 'late', 'r'], ['Team visits', 'visits', 'r'], ['Repeat visits', 'repeat', 'r'], ['Reopened', 'reopen', 'r'], ['Snag cost', 'cost', 'm'], ['Sites', 'sites', 'r']],
+      team: [['Team / contractor', 'k'], ['Type', 'team'], ['Visits', 'visits', 'r'], ['Snag visits', 'snagVisits', 'r'], ['Snags worked on', 'snagsWorked', 'r'], ['Snags fixed (closed)', 'fixed', 'r'], ['Snags assigned', 'assigned', 'r'], ['Avg days to close', 'avgClose', 'r'], ['Repeat visits', 'repeat', 'r'], ['Reopened', 'reopen', 'r'], ['Hours', 'hours', 'r'], ['Visit cost', 'cost', 'm'], ['Sites', 'sites', 'r']]
+    }
+  }
+  const SRT = { site: ['Site-wise', 'sites'], dept: ['Department-wise', 'depts'], person: ['Person-wise', 'people'], team: ['Contractor / team-wise', 'teams'] };
+  const srVal = (r, c) => { const v = typeof c[1] === 'function' ? c[1](r) : r[c[1]]; return v == null ? '' : v };
+  function srDraw() {
+    const d = SRP.d, T = d.tot, C = srCols()[SRP.tab], rows = d[SRT[SRP.tab][1]];
+    $('#mf').innerHTML = '<div class="s3 srep"><div class="fl"><span class="shint">From</span><input type="date" id="srf" value="' + esc(SRP.from) + '"><span class="shint">to</span><input type="date" id="srt" value="' + esc(SRP.to) + '"><button class="btn" data-sr="go">Apply</button><span style="flex:1"></span><button class="btn" data-sr="xls">Excel (all 4 reports)</button><button class="btn pri" data-sr="pdf">PDF</button></div>' +
+      '<div class="kp"><div><em>Sites</em><b>' + T.sites + '</b><small>' + T.delayed + ' delayed</small></div><div class="' + (T.open ? 'bad' : 'ok') + '"><em>Snags</em><b>' + T.snags + '</b><small>' + T.open + ' open</small></div><div><em>Avg days to close a snag</em><b>' + (T.avgClose === '' ? '-' : T.avgClose) + '</b></div><div><em>Visits</em><b>' + T.visits + '</b><small>' + T.contr + ' by contractors</small></div><div><em>Total expense</em><b>' + inr(T.cost) + '</b></div><div class="' + (T.rework ? 'bad' : '') + '"><em>Rework / damage</em><b>' + inr(T.rework) + '</b><small>' + (T.cost ? Math.round(T.rework / T.cost * 100) + '% of expense' : '') + '</small></div></div>' +
+      '<div class="tabs">' + Object.keys(SRT).map(k => '<button data-srt="' + k + '" class="' + (SRP.tab === k ? 'on' : '') + '">' + SRT[k][0] + ' (' + d[SRT[k][1]].length + ')</button>').join('') + '</div>' +
+      (rows.length ? '<div class="tw"><table><thead><tr>' + C.map(c => '<th class="' + (c[2] ? 'n' : '') + '">' + esc(c[0]) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + C.map((c, i) => { const v = srVal(r, c); return '<td class="' + (c[2] ? 'n' : '') + '">' + (SRP.tab === 'site' && i === 0 ? '<span class="slink" data-site360="' + esc(v) + '">' + esc(v) + '</span>' : c[2] === 'm' ? (v === '' ? '-' : inr(v)) : esc(v)) + '</td>' }).join('') + '</tr>').join('') + '</tbody></table></div>' : '<div class="shint">Nothing in this period.</div>') +
+      '<div class="shint">Avg days to close = from Reported on to Closed on. Repeat visits = a team had to go again for the same snag. Snag cost = expenses entered against the snag.</div></div>'; sLoadThumbs()
+  }
+  function srXls() { const d = SRP.d, A = srCols(); sXlsSave('Site performance ' + (SRP.from || 'all') + ' to ' + (SRP.to || today()), Object.keys(SRT).map(k => [SRT[k][0], [A[k].map(c => c[0])].concat(d[SRT[k][1]].map(r => A[k].map(c => srVal(r, c))))])) }
+  function srPdf() {
+    const d = SRP.d, A = srCols(), doc = sPdfStart('Site performance report', (SRP.from || 'Start') + ' to ' + (SRP.to || today()) + ' - printed ' + today()); if (!doc) return; let y = 28;
+    const W = doc.internal.pageSize.getWidth() - 20;
+    Object.keys(SRT).forEach(k => { const C = A[k], w = W / C.length; y = sPdfTable(doc, y, SRT[k][0], C.map(c => [c[0], w, c[2] ? 'r' : '']), d[SRT[k][1]].map(r => C.map(c => { const v = srVal(r, c); return c[2] === 'm' ? sMoney(v) : v }))) });
+    doc.save('Site performance report.pdf')
+  }
+
+  /* ---------- screen hooks ---------- */
+  function sTools(k) {
+    if ($('#act [data-stool]')) return; const mk = (t, cls, fn, tip) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.dataset.stool = '1'; b.textContent = t; if (tip) b.title = tip; b.onclick = fn; return b };
+    const a = $('#act'); a.prepend(mk('Reports', '', siteReports, 'Site-wise, department-wise, person-wise and contractor-wise performance (Excel / PDF)')); a.prepend(mk('+ New ' + STIT[k].toLowerCase(), 'pri', () => sForm(k)))
+  }
+  function sCell(h, v) {
+    if (h === 'Site ID' && v) return '<span class="slink" data-site360="' + esc(v) + '" title="Open the full site view">' + esc(v) + '</span>';
+    if (h === 'Snag ID' && v) return '<b>' + esc(v) + '</b>'; const b = sBadge(h, v); if (b !== null) return b;
+    if (h === 'Rework / damage' && v === 'Yes') return '<span class="sb r">Yes</span>';
+    if (/^(Total expense|Rework \/ damage|Planned budget|Snag cost|Visit cost|Amount)$/.test(h)) return v === '' ? '' : v == 0 ? '-' : inr(sNum(v));
+    if (h === 'Delay (days)' || h === 'Late (days)') return +v > 0 ? '<span class="sb r">' + esc(v) + '</span>' : esc(v);
+    if (h === 'Repeat visits' || h === 'Reopened' || h === 'Open snags') return +v > 0 ? '<span class="sb a">' + esc(v) + '</span>' : esc(v);
+    if (h === 'Days pending') return '<b>' + esc(v) + '</b>';
+    if (h === 'Budget used %') return v === '' ? '' : '<span class="sb ' + (+v > 100 ? 'r' : +v > 85 ? 'a' : 'g') + '">' + esc(v) + '%</span>';
+    if (/ snags$/.test(h)) return +v > 0 ? '<b>' + esc(v) + '</b>' : '<span style="color:var(--mut)">0</span>';
+    if (h === 'Rework / damage' && v === 'Yes') return '<span class="sb r">Yes</span>';
+    return null
+  }
+  SKEYS.forEach(k => { MODHOOK[k] = { tools() { sTools(k) }, cell(h, v) { return sCell(h, v) }, edit(r) { if (r) sForm(k, r[0]) } } });
+  MODLIVE.push(ch => { if (ch.some(x => SKEYS.indexOf(x) >= 0)) SL = null });
+</script>

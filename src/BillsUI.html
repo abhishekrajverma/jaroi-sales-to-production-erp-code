@@ -1,0 +1,1955 @@
+<style>
+  .bpay {
+    padding: 16px
+  }
+
+  .bpg {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 12px;
+    margin-bottom: 12px
+  }
+
+  .bpg .w2 {
+    grid-column: span 2
+  }
+
+  .bpg label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mut);
+    margin-bottom: 4px
+  }
+
+  .bpg input,
+  .bpg select {
+    width: 100%;
+    box-sizing: border-box
+  }
+
+  .bpe {
+    color: var(--mut);
+    padding: 18px;
+    text-align: center;
+    border: 1px dashed var(--line);
+    border-radius: 10px
+  }
+
+  .bpt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+  }
+
+  .bpt th {
+    font-size: 12px;
+    color: var(--mut);
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .bpt td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .bpt .n {
+    text-align: right
+  }
+
+  .bpt tr.on td {
+    background: color-mix(in srgb, var(--brand) 6%, transparent)
+  }
+
+  .bpt input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand)
+  }
+
+  .bpt .bpa {
+    width: 120px;
+    text-align: right
+  }
+
+  .bps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    align-items: center;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--brand) 6%, var(--card));
+    border: 1px solid var(--line);
+    font-size: 13px
+  }
+
+  .bps:empty {
+    display: none
+  }
+
+  .bps .bpw {
+    color: #b45309;
+    font-weight: 600
+  }
+
+  .blab2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px
+  }
+
+  .blseg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 3px;
+    background: var(--panel2, var(--bg));
+    gap: 2px
+  }
+
+  .blseg button {
+    border: 0;
+    background: transparent;
+    color: var(--mut);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 12.5px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    cursor: pointer
+  }
+
+  .blseg button.on {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08)
+  }
+
+  .blag {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px
+  }
+
+  .blag>div {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 150px
+  }
+
+  .blag em {
+    display: block;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .blag em i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 6px
+  }
+
+  .blag b {
+    display: block;
+    font-size: 18px;
+    margin: 3px 0;
+    font-variant-numeric: tabular-nums
+  }
+
+  .blag small {
+    color: var(--mut);
+    font-size: 12px
+  }
+
+  .blagt {
+    background: var(--brand) !important;
+    border-color: var(--brand) !important
+  }
+
+  .blagt em,
+  .blagt small {
+    color: #f2e4d6 !important
+  }
+
+  .blagt b {
+    color: #fff
+  }
+
+  .blstk {
+    display: flex;
+    height: 10px;
+    border-radius: 9px;
+    overflow: hidden;
+    margin: 0 0 14px;
+    background: var(--line)
+  }
+
+  .blstk i {
+    display: block;
+    height: 100%
+  }
+
+  .blagtab td {
+    white-space: nowrap
+  }
+
+  .blagtab tr.blsub td {
+    background: color-mix(in srgb, var(--brand) 3%, transparent);
+    font-size: 12.5px;
+    color: var(--mut);
+    cursor: default
+  }
+
+  .blagtab tr.bltot td {
+    font-weight: 700;
+    border-top: 2px solid var(--line);
+    cursor: default
+  }
+
+  @media (max-width:760px) {
+    .bpg {
+      grid-template-columns: 1fr 1fr
+    }
+
+    .bpg .w2 {
+      grid-column: 1/-1
+    }
+  }
+
+  .blq {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--mut);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 4px 3px 12px;
+    background: var(--card)
+  }
+
+  .blq b {
+    color: var(--ink)
+  }
+
+  .blq button {
+    border: 0;
+    background: var(--line);
+    color: var(--ink);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    line-height: 1
+  }
+
+  .bl-top .blvc {
+    flex: 1 1 100% !important;
+    border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+    background: color-mix(in srgb, var(--brand) 4%, var(--card))
+  }
+
+  .blvh {
+    display: flex;
+    align-items: center;
+    gap: 12px
+  }
+
+  .blvh b {
+    font-size: 17px !important;
+    margin: 0 !important
+  }
+
+  .blvh small {
+    display: block
+  }
+
+  .blva {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--brand);
+    color: var(--accentFg);
+    font-weight: 700;
+    flex: none
+  }
+
+  .blvs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-top: 12px
+  }
+
+  .blvs span em {
+    font-size: 11.5px
+  }
+
+  .blvs span b {
+    font-size: 16px !important;
+    margin: 2px 0 0 !important
+  }
+
+  .bldc {
+    overflow-x: auto
+  }
+
+  .bldg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px
+  }
+
+  .bldc {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    min-width: 0
+  }
+
+  .bldc h4 {
+    margin: 0 0 12px;
+    font-size: 14px
+  }
+
+  .bldc h4 small {
+    color: var(--mut);
+    font-weight: 500;
+    margin-left: 6px
+  }
+
+  .blch {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 170px
+  }
+
+  .blcc {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    cursor: default
+  }
+
+  .blcc small {
+    font-size: 11px;
+    color: var(--mut)
+  }
+
+  .blcb {
+    flex: 1;
+    width: 100%;
+    max-width: 30px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    border-radius: 4px 4px 0 0;
+    overflow: hidden
+  }
+
+  .blcb i {
+    display: block;
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    transform-origin: bottom;
+    animation: blgrow .6s cubic-bezier(.2, .8, .2, 1)
+  }
+
+  .blcb i.K,
+  .blleg i.K {
+    background: #7c3aed
+  }
+
+  .blcb i.P,
+  .blleg i.P {
+    background: #0284c7
+  }
+
+  .blcc:hover .blcb i {
+    filter: brightness(1.12)
+  }
+
+  @keyframes blgrow {
+    from {
+      transform: scaleY(0)
+    }
+
+    to {
+      transform: scaleY(1)
+    }
+  }
+
+  .blleg {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--mut);
+    margin-top: 10px;
+    align-items: center
+  }
+
+  .blleg i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: -1px
+  }
+
+  .bla {
+    display: grid;
+    grid-template-columns: 130px 1fr 130px;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 10px
+  }
+
+  .bla b {
+    text-align: right;
+    font-variant-numeric: tabular-nums
+  }
+
+  .blab {
+    height: 9px;
+    border-radius: 9px;
+    background: var(--line);
+    overflow: hidden
+  }
+
+  .blab i {
+    display: block;
+    height: 100%;
+    border-radius: 9px
+  }
+
+  .blab i.g {
+    background: #16a34a
+  }
+
+  .blab i.r {
+    background: #d13438
+  }
+
+  .blvt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+  }
+
+  .blvt th {
+    font-size: 12px;
+    color: var(--mut);
+    font-weight: 600;
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .blvt td {
+    padding: 8px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .blvt .n {
+    text-align: right;
+    font-variant-numeric: tabular-nums
+  }
+
+  .blvt tbody tr {
+    cursor: pointer
+  }
+
+  .blvt tbody tr:hover td {
+    background: color-mix(in srgb, var(--brand) 5%, transparent)
+  }
+
+  .blvb {
+    height: 7px;
+    border-radius: 9px;
+    background: var(--line);
+    overflow: hidden;
+    margin-bottom: 3px
+  }
+
+  .blvb i {
+    display: block;
+    height: 100%;
+    background: var(--brand);
+    border-radius: 9px
+  }
+
+  .bldl>div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    font-size: 13px
+  }
+
+  .bldl>div:hover {
+    background: color-mix(in srgb, var(--brand) 5%, transparent)
+  }
+
+  .bldl .d {
+    width: 92px;
+    font-weight: 600;
+    flex: none
+  }
+
+  .bldl .v {
+    flex: 1;
+    min-width: 0
+  }
+
+  .bldl .v small {
+    display: block;
+    color: var(--mut)
+  }
+
+  .bldl .e {
+    color: var(--mut);
+    cursor: default
+  }
+
+  @media (max-width:900px) {
+    .bldg {
+      grid-template-columns: 1fr
+    }
+
+    .bla {
+      grid-template-columns: 100px 1fr 100px
+    }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    .blcb i {
+      animation: none
+    }
+  }
+
+  .bl-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 12px
+  }
+
+  .bl-top .bc {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-width: 180px;
+    flex: 1
+  }
+
+  .bl-top .bc em {
+    display: block;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--mut)
+  }
+
+  .bl-top .bc b {
+    display: block;
+    font-size: 20px;
+    margin: 2px 0;
+    font-variant-numeric: tabular-nums
+  }
+
+  .bl-top .bc small {
+    color: var(--mut);
+    font-size: 12px
+  }
+
+  .bl-top .bc.r b {
+    color: #d13438
+  }
+
+  .bl-top .warn {
+    flex-basis: 100%;
+    font-size: 12.5px;
+    color: #8a4f14;
+    background: color-mix(in srgb, #c07a2c 10%, transparent);
+    border: 1px solid color-mix(in srgb, #c07a2c 40%, transparent);
+    border-radius: 10px;
+    padding: 8px 12px
+  }
+
+  .bls {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap
+  }
+
+  .bls.g {
+    background: color-mix(in srgb, #30a46c 16%, transparent);
+    color: #1f8a55
+  }
+
+  .bls.r {
+    background: color-mix(in srgb, #e5484d 14%, transparent);
+    color: #d13438
+  }
+
+  .bls.a {
+    background: color-mix(in srgb, #f5a524 18%, transparent);
+    color: #b26a00
+  }
+
+  .bls.n {
+    background: color-mix(in srgb, var(--mut) 14%, transparent);
+    color: var(--mut)
+  }
+
+  .blid {
+    font-weight: 700;
+    color: var(--brand);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--brand) 35%, transparent);
+    text-underline-offset: 2px
+  }
+
+  #modal .box.blx {
+    width: min(1320px, 98vw)
+  }
+
+  #modal .box.blm {
+    width: min(880px, 96vw)
+  }
+
+  .bf {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    align-items: stretch;
+    text-align: left
+  }
+
+  .bf .hd {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px 12px
+  }
+
+  @media(max-width:900px) {
+    .bf .hd {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+  }
+
+  .bf .hd label {
+    display: block;
+    font-size: 12px;
+    color: var(--mut);
+    margin-bottom: 3px
+  }
+
+  .bf .hd input,
+  .bf .hd select {
+    width: 100%;
+    box-sizing: border-box
+  }
+
+  .bf .hd .w3 {
+    grid-column: span 3
+  }
+
+  @media(max-width:900px) {
+    .bf .hd .w3 {
+      grid-column: span 2
+    }
+  }
+
+  .bsim {
+    display: grid;
+    grid-template-columns: 260px 260px 1fr;
+    gap: 12px;
+    align-items: end;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px
+  }
+
+  @media(max-width:820px) {
+    .bsim {
+      grid-template-columns: 1fr
+    }
+  }
+
+  .bsim label {
+    display: block;
+    font-size: 12px;
+    color: var(--mut);
+    margin-bottom: 3px
+  }
+
+  .bsim input,
+  .bsim select {
+    width: 100%;
+    box-sizing: border-box
+  }
+
+  .bsim input[data-bfs=amt] {
+    font-size: 18px;
+    font-weight: 700;
+    text-align: right
+  }
+
+  .bsr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 13px;
+    color: var(--mut);
+    align-items: baseline;
+    padding-bottom: 8px
+  }
+
+  .bsr b {
+    color: var(--ink, inherit);
+    font-variant-numeric: tabular-nums
+  }
+
+  .bsr .t {
+    margin-left: auto;
+    font-size: 15px
+  }
+
+  .bsr .t b {
+    font-size: 19px
+  }
+
+  .bopt {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px
+  }
+
+  .bopt label {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer
+  }
+
+  .bopt label:has(input:checked) {
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--brand) 5%, transparent)
+  }
+
+  .bopt small {
+    display: block;
+    color: var(--mut);
+    font-size: 12px;
+    margin-top: 2px
+  }
+
+  .bopt1 {
+    display: flex !important;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--ink, inherit)
+  }
+
+  .bopt input,
+  .bopt1 input {
+    width: 16px !important;
+    height: 16px;
+    flex: none;
+    margin: 2px 0 0;
+    padding: 0;
+    accent-color: var(--brand)
+  }
+
+  .bopt b,
+  .bopt1 b {
+    color: inherit !important
+  }
+
+  .bopt label span {
+    flex: 1;
+    text-align: left;
+    color: var(--ink, inherit)
+  }
+
+  .bopt label {
+    margin: 0
+  }
+
+  .bkp {
+    display: inline-block;
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 11.5px;
+    border-radius: 6px;
+    padding: 1px 7px
+  }
+
+  .bkp.K {
+    background: color-mix(in srgb, #8e4ec6 15%, transparent);
+    color: #7a3fb0
+  }
+
+  .bkp.P {
+    background: color-mix(in srgb, #0090ff 14%, transparent);
+    color: #0069c2
+  }
+
+  .bf .seg2 {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden
+  }
+
+  .bf .seg2 button {
+    flex: 1;
+    border: 0;
+    background: var(--card);
+    padding: 8px 0;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--mut)
+  }
+
+  .bf .seg2 button.on.K {
+    background: #7a3fb0;
+    color: #fff
+  }
+
+  .bf .seg2 button.on.P {
+    background: #0069c2;
+    color: #fff
+  }
+
+  .bf .hd small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--mut);
+    margin-top: 3px;
+    min-height: 14px
+  }
+
+  .bf .hd small.bad {
+    color: #d13438
+  }
+
+  .bf .hd small.ok {
+    color: #1f8a55
+  }
+
+  .bf .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center
+  }
+
+  .bf .bar .hint {
+    color: var(--mut);
+    font-size: 12px;
+    margin-left: auto
+  }
+
+  .bf .lw {
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px
+  }
+
+  .bf table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 1040px
+  }
+
+  .bf th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    z-index: 1;
+    text-align: left;
+    font-size: 11.5px;
+    color: var(--mut);
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    font-weight: 600
+  }
+
+  .bf td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top
+  }
+
+  .bf td.n,
+  .bf th.n {
+    text-align: right;
+    white-space: nowrap
+  }
+
+  .bf td.n {
+    padding-top: 10px;
+    font-variant-numeric: tabular-nums
+  }
+
+  .bf td input,
+  .bf td select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 7px;
+    font-size: 13px
+  }
+
+  .bf td input.r {
+    text-align: right
+  }
+
+  .bf td .sub {
+    font-size: 11px;
+    color: var(--mut);
+    margin-top: 2px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap
+  }
+
+  .bf td .sub code {
+    font-size: 10.5px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0 4px
+  }
+
+  .bf td.no {
+    color: var(--mut);
+    padding-top: 11px;
+    width: 22px
+  }
+
+  .bf .itc {
+    position: relative;
+    min-width: 240px
+  }
+
+  .bf .x {
+    border: 0;
+    background: none;
+    color: var(--mut);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 6px
+  }
+
+  .bf .x:hover {
+    color: #d13438
+  }
+
+  .blpop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 60;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+    max-height: 280px;
+    overflow: auto;
+    margin-top: 2px
+  }
+
+  .blpop div {
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .blpop div:last-child {
+    border-bottom: 0
+  }
+
+  .blpop div.on,
+  .blpop div:hover {
+    background: color-mix(in srgb, var(--brand) 8%, transparent)
+  }
+
+  .blpop div b {
+    font-family: ui-monospace, monospace;
+    font-size: 11.5px;
+    margin-right: 6px
+  }
+
+  .blpop div small {
+    display: block;
+    color: var(--mut)
+  }
+
+  .bf .ft {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 14px;
+    align-items: start
+  }
+
+  @media(max-width:900px) {
+    .bf .ft {
+      grid-template-columns: 1fr
+    }
+  }
+
+  .bf .tot {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-variant-numeric: tabular-nums
+  }
+
+  .bf .tot div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px
+  }
+
+  .bf .tot div span {
+    color: var(--mut)
+  }
+
+  .bf .tot .gt {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    font-size: 16px
+  }
+
+  .bf .tot .gt b {
+    font-size: 19px
+  }
+
+  .bf .tot input {
+    width: 110px;
+    text-align: right;
+    padding: 4px 6px
+  }
+
+  .bf .tot .chk {
+    font-size: 12px
+  }
+
+  .bf .tot .chk.ok {
+    color: #1f8a55
+  }
+
+  .bf .tot .chk.bad {
+    color: #d13438
+  }
+
+  .bf .rt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 0
+  }
+
+  .bf .rt th,
+  .bf .rt td {
+    padding: 5px 8px
+  }
+
+  .bf textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 13px;
+    min-height: 54px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: inherit;
+    resize: vertical
+  }
+
+  .bf .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center
+  }
+
+  .bf .files .fc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px
+  }
+
+  .bf .files .fc a {
+    cursor: pointer;
+    color: var(--brand)
+  }
+
+  .bf .files .fc button {
+    border: 0;
+    background: none;
+    color: var(--mut);
+    cursor: pointer;
+    padding: 0 2px
+  }
+
+  .bf .rc {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    background: color-mix(in srgb, var(--line) 15%, transparent);
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+  }
+
+  .bf .rc .rw {
+    max-height: 260px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card)
+  }
+
+  .bf .rc table {
+    min-width: 0
+  }
+
+  .bf .rc td {
+    padding: 6px
+  }
+
+  .blv {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    align-items: stretch;
+    text-align: left
+  }
+
+  .blv .vh {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px
+  }
+
+  .blv .vh div {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px
+  }
+
+  .blv .vh em {
+    display: block;
+    font-style: normal;
+    font-size: 11.5px;
+    color: var(--mut)
+  }
+
+  .blv .vh b {
+    font-size: 14px
+  }
+
+  .blv table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px
+  }
+
+  .blv th {
+    text-align: left;
+    font-size: 11.5px;
+    color: var(--mut);
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap
+  }
+
+  .blv td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .blv td.n,
+  .blv th.n {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums
+  }
+
+  .blv .tw {
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px
+  }
+
+  .blv tr.t td {
+    font-weight: 700
+  }
+
+  .blv .pf {
+    display: grid;
+    grid-template-columns: 150px 150px 160px 1fr auto;
+    gap: 8px;
+    align-items: end
+  }
+
+  @media(max-width:820px) {
+    .blv .pf {
+      grid-template-columns: 1fr 1fr
+    }
+  }
+
+  .blv .pf label {
+    display: block;
+    font-size: 12px;
+    color: var(--mut);
+    margin-bottom: 3px
+  }
+
+  .blv .pf input,
+  .blv .pf select {
+    width: 100%;
+    box-sizing: border-box
+  }
+
+  .blr {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    align-items: stretch;
+    text-align: left
+  }
+
+  .blr .fl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center
+  }
+
+  .blr .fl input {
+    width: 150px
+  }
+
+  .blr .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .blr .tabs button {
+    border: 0;
+    background: none;
+    padding: 8px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--mut);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px
+  }
+
+  .blr .tabs button.on {
+    color: var(--ink, inherit);
+    border-bottom-color: var(--brand);
+    font-weight: 600
+  }
+
+  .blr .tw {
+    overflow: auto;
+    max-height: 58vh;
+    border: 1px solid var(--line);
+    border-radius: 10px
+  }
+
+  .blr table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px
+  }
+
+  .blr th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    text-align: left;
+    font-size: 11.5px;
+    color: var(--mut);
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    z-index: 1
+  }
+
+  .blr td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .blr td.n,
+  .blr th.n {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums
+  }
+
+  .blr tr.t td {
+    font-weight: 700;
+    background: var(--bg)
+  }
+
+  .blr td small {
+    display: block;
+    color: var(--mut)
+  }
+
+  .blr .sum {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px
+  }
+
+  .blr .sum div {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px
+  }
+
+  .blr .sum em {
+    display: block;
+    font-style: normal;
+    font-size: 11.5px;
+    color: var(--mut)
+  }
+
+  .blr .sum b {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums
+  }
+</style>
+<script>
+  /* ---------- Purchase Bills (Accounts): vendor bills like a Tally purchase voucher, line-wise GST ---------- */
+  let BL = null, BLP = null, BF = null, BLR = { from: '', to: '', tab: 'kp', d: null };
+  const BLFILE = {};
+  /* the server half (Bills.gs) missing in the Apps Script project shows as "...[f] is not a function" - say that in plain words */
+  function blErr(e) { const m = String(e && e.message || e); return /is not a function/.test(m) ? new Error('Bills.gs is missing on the server. In Apps Script add a script file named Bills (it becomes Bills.gs), paste Bills.gs into it, Save, then Deploy > Manage deployments > Edit > New version > Deploy.') : e }
+  function blLists(force) { if (!force && BL) return Promise.resolve(BL); if (BLP) return BLP; BLP = run('api_billLists').then(v => { BL = v; BLP = null; return v }).catch(e => { BLP = null; throw blErr(e) }); return BLP }
+  const bM = n => { const v = Math.round(Number(n || 0) * 100) / 100; return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) };
+  const bN = v => { const x = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(x) ? x : 0 };
+  const bIso = d => { const s = String(d || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})/); if (!m) return ''; const mo = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[2].toLowerCase()) + 1; return mo ? m[3] + '-' + String(mo).padStart(2, '0') + '-' + m[1].padStart(2, '0') : '' };
+  const bAdd = (iso, days) => { if (!iso || days == null) return ''; const p = iso.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + days)); return d.toISOString().slice(0, 10) };
+  function bState(g) { const c = String(g || '').slice(0, 2); return BL && BL.states && BL.states[c] ? BL.states[c] : '' }
+  const BGST_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+  /* The money of one bill - SAME code as billCore_ in Bills.gs (keep the two identical). */
+  function billCore_(lines, type, ro) {
+    const N = v => { const x = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(x) ? x : 0; }, R = v => Math.round(v * 100) / 100, inter = /^inter/i.test(String(type || ''));
+    const L = (lines || []).map(l => {
+      const q = N(l.qty), rt = N(l.rate), dc = Math.min(100, Math.max(0, N(l.disc))), g = N(l.gst), tx = R(q * rt * (1 - dc / 100)), tax = R(tx * g / 100), c = inter ? 0 : R(tax / 2);
+      return { q: q, rt: rt, dc: dc, g: g, taxable: tx, cgst: c, sgst: inter ? 0 : R(tax - c), igst: inter ? tax : 0, tax: tax, total: R(tx + tax) };
+    });
+    const S = k => R(L.reduce((a, x) => a + x[k], 0)), taxable = S('taxable'), cgst = S('cgst'), sgst = S('sgst'), igst = S('igst'), tax = R(cgst + sgst + igst), gross = R(taxable + tax);
+    const auto = R(Math.round(gross) - gross), rof = ro == null || String(ro).trim() === '' ? auto : R(N(ro)), rates = {};
+    L.forEach(x => { const o = rates[x.g] = rates[x.g] || { g: x.g, taxable: 0, cgst: 0, sgst: 0, igst: 0 }; o.taxable = R(o.taxable + x.taxable); o.cgst = R(o.cgst + x.cgst); o.sgst = R(o.sgst + x.sgst); o.igst = R(o.igst + x.igst); });
+    return {
+      lines: L, taxable: taxable, cgst: cgst, sgst: sgst, igst: igst, tax: tax, gross: gross, auto: auto, ro: rof, total: R(gross + rof), inter: inter,
+      rates: Object.keys(rates).map(k => rates[k]).sort((a, b) => a.g - b.g)
+    };
+  }
+
+  /* ---------- the screen ---------- */
+  /* ---------- two tabs: Dashboard (the whole picture) | Bills (the list). Both follow the search box:
+     type a vendor and every card shows only that vendor's bills, with a vendor card on top. ---------- */
+  let BLV = 'list'; try { BLV = localStorage.getItem('bl_view') || 'dash' } catch (e) { }
+  function blTabs() {
+    return '<div class="crmbar" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="dtabs bltabs" role="tablist">' + [['dash', 'Dashboard'], ['list', 'Bills'], ['age', 'Ageing']].map(x => '<button type="button" role="tab" data-blview="' + x[0] + '" class="' + (BLV === x[0] ? 'on' : '') + '" aria-selected="' + (BLV === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      (Q ? '<span class="blq">Showing bills matching <b>"' + esc(Q) + '"</b><button type="button" data-blclr="1" title="Clear the search">&times;</button></span>' : '') + '</div>'
+  }
+  document.addEventListener('click', e => {
+    if (CUR !== 'bills' || !e.target.closest) return; const v = e.target.closest('[data-blview]'); if (v) { BLV = v.dataset.blview; try { localStorage.setItem('bl_view', BLV) } catch (x) { } page = 1; draw(); return }
+    if (e.target.closest('[data-blclr]')) { const q = $('#q'); if (q) q.value = ''; Q = ''; page = 1; draw(); return }
+    const pv = e.target.closest('[data-blpayv]'); if (pv) { blPayForm(pv.dataset.blpayv); return } const ag = e.target.closest('[data-blage]'); if (ag) { const k = ag.dataset.blage; if (k.indexOf('b:') === 0) BLA.basis = k.slice(2); else if (k.indexOf('p:') === 0) BLA.part = k.slice(2); else if (k.indexOf('o:') === 0) { const v = k.slice(2); BLA.open[v] = !BLA.open[v] } draw(); return }
+    if (e.target.closest('[data-blagepdf]')) { blAgePdf(); return } if (e.target.closest('[data-blagexl]')) { blAgeXlsx(); return }
+    const vn = e.target.closest('[data-blvend]'); if (vn) { const q = $('#q'); Q = vn.dataset.blvend; if (q) q.value = Q; BLV = 'list'; try { localStorage.setItem('bl_view', BLV) } catch (x) { } page = 1; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+  });
+  /* the numbers of a set of rows (all bills, or the ones the search / filters left) */
+  function blStats(R) {
+    const c = n => H.indexOf(n) + 1, bal = c('Balance'), st = c('Status'), dt = c('Bill Dt'), amt = c('Bill amount'), cg = c('CGST'), sg = c('SGST'), ig = c('IGST'), pt = c('Part'), pd = c('Paid'), du = c('Due date'), od = c('Overdue days'), vd = c('Vendor');
+    const t = today(), td = t.slice(0, 7), y = +t.slice(0, 4), m = +t.slice(5, 7), fy = (m >= 4 ? y : y - 1) + '-04-01', wk = (() => { const d = new Date(t + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10) })();
+    const S = { n: R.length, billed: 0, paid: 0, pay: 0, np: 0, over: 0, no: 0, mT: 0, mX: 0, mN: 0, mK: 0, mP: 0, yK: 0, yP: 0, yN: 0, due7: 0, nd7: 0, vend: {}, mon: {}, age: [0, 0, 0, 0, 0], dueList: [] };
+    R.forEach(r => {
+      const b = bN(r[bal]), a = bN(r[amt]), iso = bIso(r[dt]), K = pt && r[pt] === 'K', dd = bIso(r[du]), v = vd ? String(r[vd] || '') : ''; S.billed += a; S.paid += pd ? bN(r[pd]) : 0;
+      if (b > 0.5) { S.pay += b; S.np++; const o = od ? +r[od] || 0 : 0; S.age[o <= 0 ? 0 : o <= 30 ? 1 : o <= 60 ? 2 : o <= 90 ? 3 : 4] += b; if (dd && dd >= t && dd <= wk) { S.due7 += b; S.nd7++; S.dueList.push({ r, dd, b, v }) } }
+      if (r[st] === 'Overdue') { S.over += b; S.no++ }
+      if (iso.slice(0, 7) === td) { S.mN++; S.mT += a; S.mX += bN(r[cg]) + bN(r[sg]) + bN(r[ig]); if (K) S.mK += a; else S.mP += a }
+      if (iso >= fy) { S.yN++; if (K) S.yK += a; else S.yP += a }
+      if (iso) { const mk = iso.slice(0, 7), x = S.mon[mk] = S.mon[mk] || { K: 0, P: 0 }; x[K ? 'K' : 'P'] += a }
+      if (v) { const x = S.vend[v] = S.vend[v] || { v: v, n: 0, a: 0, b: 0, o: 0, y: 0, K: 0, P: 0, last: '', gst: '' }; x.n++; x.a += a; x.b += b > 0.5 ? b : 0; if (r[st] === 'Overdue') x.o += b; if (iso >= fy) x.y += a; x[K ? 'K' : 'P'] += a; if (iso > x.last) x.last = iso; const g = c('Vendor GSTIN'); if (g && r[g]) x.gst = r[g] }
+    });
+    S.dueList.sort((a, b) => a.dd < b.dd ? -1 : 1); return S
+  }
+  const blPc = (a, b) => a + b > 0 ? Math.round(a / (a + b) * 100) : 0;
+  function blCards(S, one) {
+    const n = x => x + ' bill' + (x === 1 ? '' : 's');
+    return '<div class="bl-top">' + (one ? blVendorCard(S, one) : '') + '<div class="bc"><em>To pay' + (one ? '' : ' vendors') + '</em><b>' + bM(S.pay) + '</b><small>' + n(S.np) + ' not fully paid</small></div>' +
+      '<div class="bc' + (S.over > 0.5 ? ' r' : '') + '"><em>Overdue</em><b>' + bM(S.over) + '</b><small>' + n(S.no) + ' past the due date</small></div>' +
+      '<div class="bc"><em>Due in the next 7 days</em><b>' + bM(S.due7) + '</b><small>' + n(S.nd7) + '</small></div>' +
+      '<div class="bc"><em>Bills this month</em><b>' + bM(S.mT) + '</b><small>' + n(S.mN) + '</small></div>' +
+      '<div class="bc"><em>Bought this month - K / P</em><b><span class="bkp K">K</span> ' + bM(S.mK) + '</b><small><span class="bkp P">P</span> ' + bM(S.mP) + '</small></div>' +
+      '<div class="bc"><em>Bought this year (from 1-Apr) - K / P</em><b style="font-size:16px"><span class="bkp K">K</span> ' + bM(S.yK) + ' <span style="color:var(--mut);font-size:12px">' + blPc(S.yK, S.yP) + '%</span></b><small><span class="bkp P">P</span> ' + bM(S.yP) + ' - ' + blPc(S.yP, S.yK) + '%</small></div>' +
+      '<div class="bc"><em>Input GST this month</em><b>' + bM(S.mX) + '</b><small>CGST + SGST + IGST on bills</small></div>' +
+      (BL && !BL.our ? '<div class="warn">Our GSTIN is not set - CGST + SGST or IGST is picked by hand on each bill. ' + (BL.admin ? 'Set it with the <b>Bill settings</b> button.' : 'Ask the Admin to set it.') + '</div>' : '') + '</div>'
+  }
+  /* the vendor the search found: everything about them in one card */
+  function blVendorCard(S, v) {
+    const x = S.vend[v], t = BL && BL.vendors ? BL.vendors.find(z => String(z.n || z.name || z).toLowerCase() === v.toLowerCase()) : null, terms = t && t.days != null && t.days !== '' ? t.days + ' days' : '';
+    return '<div class="bc blvc"><div class="blvh"><span class="blva">' + esc(v.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()) + '</span><div><b>' + esc(v) + '</b><small>' + (x.gst ? 'GSTIN ' + esc(x.gst) : 'No GSTIN on the bills') + (terms ? ' - terms ' + esc(terms) : '') + ' - last bill ' + esc(blFmtD(x.last)) + '</small></div>' + (x.b > 0.5 ? '<button type="button" class="btn pri" style="margin-left:auto" data-blpayv="' + esc(v) + '">Pay ' + esc(v.split(' ')[0]) + '</button>' : '') + '</div>' +
+      '<div class="blvs"><span><em>Bills</em><b>' + x.n + '</b></span><span><em>Total billed</em><b>' + bM(x.a) + '</b></span><span><em>Paid</em><b>' + bM(S.paid) + '</b></span><span><em>Balance</em><b>' + bM(x.b) + '</b></span><span><em>Overdue</em><b' + (x.o > 0.5 ? ' style="color:#d13438"' : '') + '>' + bM(x.o) + '</b></span><span><em>K / P</em><b><span class="bkp K">K</span> ' + blPc(x.K, x.P) + '% <span class="bkp P">P</span> ' + blPc(x.P, x.K) + '%</b></span></div></div>'
+  }
+  const blFmtD = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? +p[2] + '-' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + '-' + p[0] : '-' };
+  function blOneVendor(R) { const vd = H.indexOf('Vendor') + 1; if (!vd || !R.length || !Q) return ''; const s = new Set(R.map(r => String(r[vd] || ''))); return s.size === 1 ? [...s][0] : '' }
+  function blTop(rows) {
+    if (H.indexOf('Balance') < 0) return ''; setTimeout(() => { if (!BL) blLists().then(() => { if (CUR === 'bills') draw() }).catch(() => { }) }, 0);
+    const R = rows || D; return blTabs() + blCards(blStats(R), blOneVendor(R))
+  }
+
+  /* ---------- Make payment: one payment, one or many bills of the same vendor ---------- */
+  function blOpenBills() {
+    const c = n => H.indexOf(n) + 1, I = { row: 0, id: c('Voucher No'), dt: c('Bill Dt'), no: c('Bill No'), v: c('Vendor'), amt: c('Bill amount'), bal: c('Balance'), due: c('Due date'), od: c('Overdue days'), pt: c('Part') };
+    return D.filter(r => bN(r[I.bal]) > 0.5).map(r => ({ row: r[0], id: r[I.id], dt: r[I.dt], iso: bIso(r[I.dt]), no: r[I.no], v: String(r[I.v] || ''), amt: bN(r[I.amt]), bal: bN(r[I.bal]), due: r[I.due], od: +r[I.od] || 0, pt: r[I.pt] || '' }))
+  }
+  async function blPayForm(vendor) {
+    let L; try { L = await blLists() } catch (e) { toast(blErr(e).message, 1); return }
+    if (!L.canPay) { toast('You cannot record bill payments', 1, { desc: 'Ask the Admin to tick Purchase Bills > pay in Users.' }); return }
+    const all = blOpenBills(); if (!all.length) { toast('Nothing to pay - every bill is fully paid'); return }
+    const vs = {}; all.forEach(b => { const x = vs[b.v] = vs[b.v] || { n: 0, b: 0, o: 0 }; x.n++; x.b += b.bal; if (b.od > 0) x.o += b.bal });
+    /* bills ticked on the Bills list (same vendor) come pre-ticked */
+    const selRows = typeof SEL !== 'undefined' ? [...SEL].map(String) : [], pre = all.filter(b => selRows.indexOf(String(b.row)) >= 0), preV = pre.length && pre.every(b => b.v === pre[0].v) ? pre[0].v : '';
+    const P = { v: vendor || preV || '', x: {} }; if (preV && !vendor) pre.forEach(b => P.x[b.row] = b.bal);
+    const close = blModal('Make payment'); const ms = $('#ms'); ms.textContent = 'Save payment';
+    const vopts = '<option value="">Choose the vendor...</option>' + Object.keys(vs).sort((a, b) => vs[b].b - vs[a].b).map(v => '<option value="' + esc(v) + '"' + (v === P.v ? ' selected' : '') + '>' + esc(v) + ' - ' + bM(vs[v].b) + ' (' + vs[v].n + ' bill' + (vs[v].n > 1 ? 's' : '') + ')' + (vs[v].o > 0.5 ? ' - overdue ' + bM(vs[v].o) : '') + '</option>').join('');
+    $('#mf').innerHTML = '<div class="bf bpay"><div class="bpg"><div class="w2"><label>Vendor</label><select id="bpv" class="ssel" data-ph="Search vendor...">' + vopts + '</select></div>' +
+      '<div><label>Paid on</label><input type="date" id="bpd" max="' + today() + '" value="' + today() + '"></div><div><label>Mode</label><select id="bpm">' + (L.modes || ['Bank transfer', 'Cheque', 'UPI', 'Cash', 'Other']).map(m => '<option>' + esc(m) + '</option>').join('') + '</select></div>' +
+      '<div><label>UTR / cheque no.</label><input id="bpr" maxlength="80" placeholder="Reference"></div><div><label>Amount paid</label><div style="display:flex;gap:6px"><input id="bpt" inputmode="decimal" placeholder="Total of this payment"><button type="button" class="btn" id="bpfill" style="white-space:nowrap" title="Spread this amount over the oldest bills first">Fill oldest first</button></div></div>' +
+      '<div class="w2"><label>Note (optional)</label><input id="bpn" maxlength="200" placeholder="e.g. Part payment against November bills"></div></div><div id="bpl"></div><div id="bps" class="bps"></div></div>';
+    const list = () => all.filter(b => b.v === P.v).sort((a, b) => a.iso < b.iso ? -1 : 1);
+    const sum = () => {
+      const L2 = list(), t = L2.reduce((a, b) => a + (+P.x[b.row] || 0), 0), n = L2.filter(b => +P.x[b.row] > 0).length, bal = L2.reduce((a, b) => a + b.bal, 0), tg = bN($('#bpt').value);
+      $('#bps').innerHTML = P.v ? '<span>' + n + ' bill' + (n === 1 ? '' : 's') + ' ticked</span><span>Paying <b>' + bM(t) + '</b></span><span>Left to pay ' + esc(P.v) + ' after this: <b>' + bM(bal - t) + '</b></span>' + (tg > 0 && Math.abs(tg - t) > 0.5 ? '<span class="bpw">Ticked bills come to ' + bM(t) + ' - not the ' + bM(tg) + ' you entered above</span>' : '') : ''; ms.disabled = !(t > 0)
+    };
+    const table = () => {
+      const L2 = list(); if (!P.v) { $('#bpl').innerHTML = '<div class="bpe">Choose the vendor - their unpaid bills show here, oldest first.</div>'; sum(); return }
+      $('#bpl').innerHTML = '<div class="tw"><table class="bpt"><thead><tr><th><input type="checkbox" id="bpall" title="Tick all"' + (L2.every(b => +P.x[b.row] > 0) ? ' checked' : '') + '></th><th>Voucher</th><th>Bill no</th><th>Bill date</th><th>Due</th><th>Part</th><th class="n">Bill amount</th><th class="n">Balance</th><th class="n">Pay now</th></tr></thead><tbody>' +
+        L2.map(b => '<tr class="' + (+P.x[b.row] > 0 ? 'on' : '') + '"><td><input type="checkbox" data-bpck="' + b.row + '"' + (+P.x[b.row] > 0 ? ' checked' : '') + '></td><td>' + esc(b.id) + '</td><td>' + esc(b.no) + '</td><td>' + esc(b.dt) + '</td><td>' + esc(b.due || '-') + (b.od > 0 ? ' <span class="bls r">' + b.od + ' d</span>' : '') + '</td><td>' + (b.pt ? '<span class="bkp ' + esc(b.pt) + '">' + esc(b.pt) + '</span>' : '') + '</td><td class="n">' + bM(b.amt) + '</td><td class="n"><b>' + bM(b.bal) + '</b></td>' +
+          '<td class="n"><input class="bpa" data-bpa="' + b.row + '" inputmode="decimal" value="' + (+P.x[b.row] > 0 ? P.x[b.row] : '') + '" placeholder="0"></td></tr>').join('') + '</tbody></table></div>'; sum()
+    };
+    table();
+    $('#mf').onchange = e => {
+      const t = e.target; if (t.id === 'bpv') { P.v = t.value; P.x = {}; table(); return }
+      if (t.id === 'bpall') { list().forEach(b => { if (t.checked) P.x[b.row] = b.bal; else delete P.x[b.row] }); table(); return }
+      if (t.dataset.bpck) { const b = list().find(x => String(x.row) === t.dataset.bpck); if (t.checked) P.x[b.row] = b.bal; else delete P.x[b.row]; table(); return }
+    };
+    $('#mf').oninput = e => { const t = e.target; if (t.dataset.bpa) { const b = list().find(x => String(x.row) === t.dataset.bpa), v = bN(t.value); if (v > b.bal + 0.5) { t.value = Math.round(b.bal * 100) / 100 } P.x[b.row] = bN(t.value); const ck = t.closest('tr').querySelector('[data-bpck]'); ck.checked = P.x[b.row] > 0; t.closest('tr').classList.toggle('on', P.x[b.row] > 0); sum(); return } if (t.id === 'bpt') sum() };
+    $('#mf').onclick = e => { if (e.target.id === 'bpfill') { let left = bN($('#bpt').value); if (!(left > 0)) { toast('Type the amount paid first', 1); return } P.x = {}; list().forEach(b => { if (left <= 0.005) return; const a = Math.min(left, b.bal); P.x[b.row] = Math.round(a * 100) / 100; left -= a }); table(); if (left > 0.5) toast('More than all their bills', 1, { desc: bM(left) + ' is left over - the vendor is owed less than you entered.' }) } };
+    ms.onclick = async () => {
+      const L2 = list().filter(b => +P.x[b.row] > 0); if (!L2.length) return; const tot = L2.reduce((a, b) => a + (+P.x[b.row]), 0), tg = bN($('#bpt').value);
+      if (tg > 0 && Math.abs(tg - tot) > 0.5 && !confirm('The ticked bills come to ' + bM(tot) + ', not ' + bM(tg) + '. Save ' + bM(tot) + '?')) return;
+      ms.disabled = true; try {
+        const r = await run('api_billPayMany', { vendor: P.v, dt: $('#bpd').value, mode: $('#bpm').value, ref: $('#bpr').value, note: $('#bpn').value, lines: L2.map(b => ({ row: b.row, amt: P.x[b.row] })) });
+        close(); toast('Payment saved - ' + bM(r.total), 0, { desc: P.v + ' - ' + r.bills.length + ' bill' + (r.bills.length > 1 ? 's' : '') + ': ' + r.bills.map(x => x.id + (x.bal <= 0.5 ? ' (paid)' : '')).join(', ') }); if (typeof SEL !== 'undefined') SEL.clear(); blAfter(r)
+      } catch (er) { ms.disabled = false; $('#me').textContent = blErr(er).message }
+    }
+  }
+
+  /* ---------- Ageing (management): what we owe each vendor, by how old ---------- */
+  const BLA = { basis: 'due', part: '', open: {} };
+  const BLAB = {
+    due: [['Not due yet', -1e9, 0], ['1 - 30 days', 1, 30], ['31 - 60 days', 31, 60], ['61 - 90 days', 61, 90], ['91 - 180 days', 91, 180], ['Over 180 days', 181, 1e9]],
+    bill: [['0 - 30 days', -1e9, 30], ['31 - 60 days', 31, 60], ['61 - 90 days', 61, 90], ['91 - 180 days', 91, 180], ['Over 180 days', 181, 1e9]]
+  };
+  function blAgeData() {
+    const q = (Q || '').toLowerCase(), t = today(), B = BLAB[BLA.basis], days = b => BLA.basis === 'due' ? b.od : Math.round((Date.parse(t) - Date.parse(b.iso)) / 864e5);
+    const rows = blOpenBills().filter(b => (!BLA.part || b.pt === BLA.part) && (!q || (b.v + ' ' + b.id + ' ' + b.no).toLowerCase().includes(q)));
+    const V = {}, T = B.map(() => 0); let tot = 0; rows.forEach(b => { const d = days(b), i = B.findIndex(x => d >= x[1] && d <= x[2]); b.days = d; b.bk = i; const x = V[b.v] = V[b.v] || { v: b.v, b: B.map(() => 0), t: 0, n: 0, K: 0, P: 0, bills: [] }; x.b[i] += b.bal; x.t += b.bal; x.n++; x[b.pt === 'K' ? 'K' : 'P'] += b.bal; x.bills.push(b); T[i] += b.bal; tot += b.bal });
+    const vs = Object.values(V).sort((a, b) => b.t - a.t); vs.forEach(x => x.bills.sort((a, b) => b.days - a.days)); return { B, vs, T, tot, n: rows.length }
+  }
+  const BLAC = ['#16a34a', '#ca8a04', '#ea580c', '#dc2626', '#b91c1c', '#7f1d1d'];
+  function blAgeDraw() {
+    const A = blAgeData(), B = A.B, cols = BLA.basis === 'due' ? BLAC : BLAC.slice(1);
+    const seg = (k, opts) => '<div class="crmseg blseg">' + opts.map(o => '<button type="button" data-blage="' + k + ':' + o[0] + '" class="' + (BLA[k === 'b' ? 'basis' : 'part'] === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
+    let h = blTabs() + '<div class="blab2">' + seg('b', [['due', 'Days past due date'], ['bill', 'Days since bill date']]) + seg('p', [['', 'K + P'], ['K', 'K only'], ['P', 'P only']]) + '<span style="flex:1"></span><button type="button" class="btn" data-blagexl="1">Excel</button><button type="button" class="btn pri" data-blagepdf="1">PDF for management</button></div>';
+    h += '<div class="blag"><div class="blagt"><em>Total we owe' + (BLA.part ? ' (Part ' + BLA.part + ')' : '') + '</em><b>' + bM(A.tot) + '</b><small>' + A.n + ' unpaid bills - ' + A.vs.length + ' vendors</small></div>' + B.map((x, i) => '<div class="blagb"><em><i style="background:' + cols[i] + '"></i>' + x[0] + '</em><b>' + bM(A.T[i]) + '</b><small>' + (A.tot ? Math.round(A.T[i] * 100 / A.tot) : 0) + '%</small></div>').join('') + '</div>';
+    h += '<div class="blstk">' + B.map((x, i) => A.T[i] > 0 ? '<i style="width:' + (A.T[i] * 100 / A.tot) + '%;background:' + cols[i] + '" title="' + x[0] + ' - ' + bM(A.T[i]) + '"></i>' : '').join('') + '</div>';
+    h += '<div class="bldc" style="padding:4px 6px"><div class="tw"><table class="blvt blagtab"><thead><tr><th>Vendor</th><th class="n">Bills</th>' + B.map(x => '<th class="n">' + x[0] + '</th>').join('') + '<th class="n">Total</th><th></th></tr></thead><tbody>' +
+      (A.vs.map(x => '<tr data-blage="o:' + esc(x.v) + '" title="Show the bills"><td><b>' + (BLA.open[x.v] ? '&#9662; ' : '&#9656; ') + esc(x.v) + '</b><br><small style="color:var(--mut)"><span class="bkp K">K</span> ' + bM(x.K) + '  <span class="bkp P">P</span> ' + bM(x.P) + '</small></td><td class="n">' + x.n + '</td>' + x.b.map((v, i) => '<td class="n"' + (v > 0.5 && i >= (BLA.basis === 'due' ? 3 : 2) ? ' style="color:#d13438;font-weight:600"' : '') + '>' + (v > 0.5 ? bM(v) : '-') + '</td>').join('') + '<td class="n"><b>' + bM(x.t) + '</b></td><td><button type="button" class="btn" data-blpayv="' + esc(x.v) + '" style="height:28px;font-size:12px">Pay</button></td></tr>' +
+        (BLA.open[x.v] ? x.bills.map(b => '<tr class="blsub"><td colspan="2">' + esc(b.id) + ' - bill ' + esc(b.no) + ' - ' + esc(b.dt) + (b.pt ? ' <span class="bkp ' + esc(b.pt) + '">' + esc(b.pt) + '</span>' : '') + '</td>' + B.map((z, i) => '<td class="n">' + (i === b.bk ? bM(b.bal) : '') + '</td>').join('') + '<td class="n">' + (b.days > 0 ? b.days + ' d' : '') + '</td><td></td></tr>').join('') : '')).join('') || '<tr><td colspan="' + (B.length + 4) + '" style="color:var(--mut)">Nothing unpaid' + (Q ? ' for "' + esc(Q) + '"' : '') + '.</td></tr>') +
+      (A.vs.length ? '<tr class="bltot"><td>Total</td><td class="n">' + A.n + '</td>' + A.T.map(v => '<td class="n">' + bM(v) + '</td>').join('') + '<td class="n">' + bM(A.tot) + '</td><td></td></tr>' : '') + '</tbody></table></div></div>';
+    $('#view').innerHTML = h
+  }
+  function blAgeRows(A) { return A.vs.map(x => [x.v, x.n].concat(x.b.map(v => Math.round(v * 100) / 100), [Math.round(x.t * 100) / 100, Math.round(x.K * 100) / 100, Math.round(x.P * 100) / 100])) }
+  async function blAgeXlsx() {
+    const A = blAgeData(); let X; try { X = await blXlsx() } catch (e) { toast('Excel tool could not load', 1); return }
+    const head = ['Vendor', 'Bills'].concat(A.B.map(b => b[0]), ['Total', 'Part K', 'Part P']), sum = ['TOTAL', A.n].concat(A.T.map(v => Math.round(v * 100) / 100), [Math.round(A.tot * 100) / 100, '', '']);
+    const bills = [['Vendor', 'Voucher', 'Bill no', 'Bill date', 'Due date', 'Part', 'Days', 'Balance']].concat(A.vs.flatMap(x => x.bills.map(b => [b.v, b.id, b.no, b.dt, b.due, b.pt, b.days, Math.round(b.bal * 100) / 100])));
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head].concat(blAgeRows(A), [sum])), 'Vendor ageing'); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(bills), 'Bills');
+    X.writeFile(wb, 'Vendor ageing ' + today() + '.xlsx')
+  }
+  function blAgePdf() {
+    const J = window.jspdf && window.jspdf.jsPDF; if (!J) { toast('PDF tool is still loading - try again in a moment', 1); return } const A = blAgeData(), B = A.B;
+    const doc = new J({ unit: 'mm', format: 'a4', orientation: 'landscape', compress: true }), W = 297, PH = 210, M = 12, CW = W - 2 * M, BOT = PH - 14;
+    const CR = [243, 240, 231], TP = [171, 145, 120], INK = [40, 31, 26], MUT = [110, 98, 88], BR = [89, 40, 10], LN = [196, 182, 166], WH = [255, 255, 255], CARD = [251, 249, 245], RD = [190, 40, 40];
+    const fill = x => doc.setFillColor(x[0], x[1], x[2]), ink = x => doc.setTextColor(x[0], x[1], x[2]), stroke = x => doc.setDrawColor(x[0], x[1], x[2]), bg = () => { fill(CR); doc.rect(0, 0, W, PH, 'F') };
+    const rs = v => 'Rs. ' + Math.round(Number(v || 0)).toLocaleString('en-IN'), hx = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)], cols = (BLA.basis === 'due' ? BLAC : BLAC.slice(1)).map(hx);
+    bg(); try { if (typeof JAROI_LOGO !== 'undefined') { const lw = 40, lh = lw * JAROI_LOGO.h / JAROI_LOGO.w; doc.addImage(JAROI_LOGO.data, 'PNG', M, 9, lw, lh, 'jaroi', 'FAST') } } catch (e) { }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); ink(BR); doc.text('Jaroi Interiors LLP', W - M, 13, { align: 'right' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); ink(MUT); doc.text('Management report', W - M, 18, { align: 'right' });
+    fill(TP); doc.rect(0, 25, W, 1.3, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); ink(BR); doc.text('VENDOR AGEING - WHAT WE OWE', M, 36);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); ink(MUT); doc.text('Unpaid purchase bills as on ' + blFmtD(today()) + '  -  ' + (BLA.basis === 'due' ? 'days past the due date' : 'days since the bill date') + (BLA.part ? '  -  Part ' + BLA.part + ' only' : '  -  Part K and P') + (Q ? '  -  search "' + Q + '"' : ''), M, 41.5);
+    /* summary boxes */
+    let y = 46; const n = B.length + 1, gw = (CW - (n - 1) * 3) / n;[['TOTAL WE OWE', A.tot, null]].concat(B.map((b, i) => [b[0].toUpperCase(), A.T[i], i])).forEach((x, i) => {
+      const X0 = M + i * (gw + 3), isT = i === 0; fill(isT ? BR : CARD); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(X0, y, gw, 18, 2, 2, isT ? 'F' : 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); ink(isT ? [235, 220, 205] : MUT); doc.text(x[0] + (isT ? '  -  ' + A.n + ' bills' : '  -  ' + (A.tot ? Math.round(x[1] * 100 / A.tot) : 0) + '%'), X0 + 3.5, y + 5.5); doc.setFontSize(11.5); ink(isT ? WH : INK); doc.text(rs(x[1]), X0 + 3.5, y + 13.2);
+      if (!isT) { fill(cols[x[2]]); doc.rect(X0 + 3.5, y + 15.2, (gw - 7) * (A.tot ? x[1] / A.tot : 0), 1, 'F') }
+    }); y += 22;
+    /* stacked bar */
+    let bx = M; B.forEach((b, i) => { const w = A.tot ? CW * A.T[i] / A.tot : 0; if (w > 0) { fill(cols[i]); doc.rect(bx, y, w, 3, 'F'); bx += w } }); y += 8;
+    /* vendor table */
+    const bw = (CW - 70 - 14 - 32) / B.length, C = [{ t: 'VENDOR', w: 70 }, { t: 'BILLS', w: 14, a: 'r' }].concat(B.map(b => ({ t: b[0].toUpperCase(), w: bw, a: 'r' })), [{ t: 'TOTAL', w: 32, a: 'r', b: 1 }]); const X = []; let x0 = M; C.forEach(c => { X.push(x0); x0 += c.w });
+    const tx = (i, t, yy) => { const c = C[i]; doc.text(String(t), c.a === 'r' ? X[i] + c.w - 2 : X[i] + 2, yy, { align: c.a === 'r' ? 'right' : 'left' }) };
+    const head = () => { fill(TP); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); ink(WH); C.forEach((c, i) => tx(i, c.t, y + 4.6)); y += 7 }; head();
+    A.vs.forEach((x, k) => {
+      if (y + 6.5 > BOT) { doc.addPage(); bg(); y = 14; head() } if (k % 2) { fill(CARD); doc.rect(M, y, CW, 6.5, 'F') } stroke(LN); doc.setLineWidth(.15); doc.line(M, y + 6.5, W - M, y + 6.5); doc.setFontSize(7.8);
+      [doc.splitTextToSize(x.v, C[0].w - 3)[0], x.n].concat(x.b.map(v => v > 0.5 ? rs(v) : '-'), [rs(x.t)]).forEach((v, i) => { const late = i >= 2 && i < 2 + B.length && x.b[i - 2] > 0.5 && (i - 2) >= (BLA.basis === 'due' ? 3 : 2); doc.setFont('helvetica', C[i].b ? 'bold' : 'normal'); ink(late ? RD : INK); tx(i, v, y + 4.4) }); y += 6.5
+    });
+    if (y + 7 > BOT) { doc.addPage(); bg(); y = 14; head() } fill(BR); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); ink(WH); tx(0, 'TOTAL', y + 4.7); tx(1, A.n, y + 4.7); A.T.forEach((v, i) => tx(2 + i, rs(v), y + 4.7)); tx(2 + B.length, rs(A.tot), y + 4.7);
+    const np = doc.getNumberOfPages(); for (let i = 1; i <= np; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); ink(MUT); doc.text('Jaroi ERP  -  Vendor ageing  -  ' + blFmtD(today()), M, PH - 6); doc.text('Page ' + i + ' of ' + np, W - M, PH - 6, { align: 'right' }) }
+    doc.save('Jaroi_Vendor_Ageing_' + today() + '.pdf'); toast('Ageing PDF downloaded')
+  }
+  /* ---------- Dashboard tab ---------- */
+  function blDashDraw() {
+    const q = (Q || '').toLowerCase(), R = q ? D.filter(r => r.slice(1).join(' ').toLowerCase().includes(q)) : D, S = blStats(R), one = blOneVendor(R);
+    setTimeout(() => { if (!BL) blLists().then(() => { if (CUR === 'bills') draw() }).catch(() => { }) }, 0);
+    /* 12 months of purchases, K and P */
+    const t = today(), ms = []; for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1 - i, 15)); ms.push(d.toISOString().slice(0, 7)) }
+    const mx = Math.max(1, ...ms.map(m => { const x = S.mon[m] || { K: 0, P: 0 }; return x.K + x.P }));
+    const chart = '<div class="blch" role="img" aria-label="Purchases per month, K and P">' + ms.map(m => {
+      const x = S.mon[m] || { K: 0, P: 0 }, tot = x.K + x.P, lab = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m.slice(5) - 1];
+      return '<div class="blcc" title="' + lab + ' ' + m.slice(0, 4) + ' - K ' + bM(x.K) + ' / P ' + bM(x.P) + ' / total ' + bM(tot) + '"><div class="blcb"><i class="P" style="height:' + (x.P * 100 / mx) + '%"></i><i class="K" style="height:' + (x.K * 100 / mx) + '%"></i></div><small>' + lab + '</small></div>'
+    }).join('') + '</div>' +
+      '<div class="blleg"><span><i class="K"></i>K</span><span><i class="P"></i>P</span><span style="margin-left:auto">Highest month ' + bM(mx) + '</span></div>';
+    const ageL = ['Not due yet', '1 - 30 days late', '31 - 60 days', '61 - 90 days', 'Over 90 days'], amx = Math.max(1, ...S.age);
+    const age = S.age.map((v, i) => '<div class="bla"><span>' + ageL[i] + '</span><div class="blab"><i class="' + (i ? 'r' : 'g') + '" style="width:' + (v * 100 / amx) + '%"></i></div><b>' + bM(v) + '</b></div>').join('');
+    const vs = Object.values(S.vend).sort((a, b) => b.y - a.y || b.a - a.a).slice(0, 8), vmx = Math.max(1, ...vs.map(x => x.y || x.a));
+    const top = '<table class="blvt"><thead><tr><th>Vendor</th><th class="n">Bills</th><th style="width:28%">Bought this year</th><th class="n">Balance</th><th class="n">Overdue</th></tr></thead><tbody>' + (vs.map(x => '<tr data-blvend="' + esc(x.v) + '" title="Show all bills of ' + esc(x.v) + '"><td><b>' + esc(x.v) + '</b></td><td class="n">' + x.n + '</td><td><div class="blvb"><i style="width:' + ((x.y || 0) * 100 / vmx) + '%"></i></div><small>' + bM(x.y) + '</small></td><td class="n">' + bM(x.b) + '</td><td class="n">' + (x.o > 0.5 ? '<span style="color:#d13438;font-weight:600">' + bM(x.o) + '</span>' : '-') + '</td></tr>').join('') || '<tr><td colspan="5" style="color:var(--mut)">No bills yet.</td></tr>') + '</tbody></table>';
+    const vdc = H.indexOf('Voucher No') + 1, bn = H.indexOf('Bill No') + 1;
+    const due = '<div class="bldl">' + (S.dueList.slice(0, 8).map(x => '<div data-blvend="' + esc(x.v) + '"><span class="d">' + esc(blFmtD(x.dd)) + '</span><span class="v"><b>' + esc(x.v) + '</b><small>' + esc(x.r[vdc] || '') + ' - bill ' + esc(x.r[bn] || '') + '</small></span><b>' + bM(x.b) + '</b></div>').join('') || '<div class="e">Nothing falls due in the next 7 days.</div>') + '</div>';
+    $('#view').innerHTML = blTabs() + blCards(S, one) + '<div class="bldg"><div class="bldc"><h4>Purchases per month <small>last 12 months</small></h4>' + chart + '</div><div class="bldc"><h4>What we owe - by how late <small>' + bM(S.pay) + ' in all</small></h4>' + age + '</div>' +
+      '<div class="bldc"><h4>Top vendors <small>this year - click one to see its bills</small></h4>' + top + '</div><div class="bldc"><h4>Due in the next 7 days <small>' + bM(S.due7) + '</small></h4>' + due + '</div></div>'
+  }
+  function blCell(h, v) {
+    if (h === 'Part') return v ? '<span class="bkp ' + esc(v) + '">' + esc(v) + '</span>' : '';
+    if (h === 'Voucher No' && v) return '<span class="blid" data-blv="' + esc(v) + '" title="Open the bill">' + esc(v) + '</span>';
+    if (h === 'Status') return v ? '<span class="bls ' + ({ Paid: 'g', Overdue: 'r', 'Part paid': 'a', Unpaid: 'n' }[v] || 'n') + '">' + esc(v) + '</span>' : '';
+    if (/^(Taxable value|CGST|SGST|IGST|Bill amount|Paid|Balance)$/.test(h)) return v === '' ? '' : bN(v) === 0 ? '<span style="color:var(--mut)">-</span>' : h === 'Bill amount' || h === 'Balance' ? '<b>' + bM(v) + '</b>' : bM(v);
+    if (h === 'Overdue days') return +v > 0 ? '<span class="bls r">' + esc(v) + ' d</span>' : '';
+    if (h === 'Bill copy') return +v > 0 ? '<span class="bls n" title="Bill copy attached">' + esc(v) + ' file' + (+v > 1 ? 's' : '') + '</span>' : '';
+    return null
+  }
+  function blTools() {
+    if ($('#act [data-bltool]')) return; const mk = (t, cls, fn, tip) => { const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.dataset.bltool = '1'; b.textContent = t; if (tip) b.title = tip; b.onclick = fn; return b };
+    const a = $('#act'); if (ME && ME.m && ME.m.indexOf('Admin') >= 0) a.prepend(mk('Bill settings', '', blOurGst, 'Our GSTIN, and what the bill form asks for (total only or item lines, JC PO#)')); a.prepend(mk('Vendor terms', '', blTerms, 'Payment terms (days) of each vendor - sets the due date of their bills')); a.prepend(mk('Reports', '', blReports, 'Vendor ledger, GST summary, HSN summary, item-wise purchases (Excel)')); a.prepend(mk('Make payment', '', () => blPayForm(), 'Pay one or many bills of a vendor in one go')); a.prepend(mk('+ New bill', 'pri', () => billForm(), 'Enter a vendor bill (like a Tally purchase voucher)'))
+  }
+  function blRowOf(id) { const i = H.indexOf('Voucher No') + 1; const r = D.find(x => x[i] === id); return r ? r[0] : null }
+  function blModal(title, cls) {
+    const box = $('#modal').querySelector('.box'); box.classList.remove('wide'); box.classList.add('blx'); $('#mf').style.display = 'block'; $('#mt').textContent = title; $('#me').textContent = ''; $('#modal').style.display = 'flex';
+    const ms = $('#ms'), mc = $('#mc'); ms.style.display = ''; ms.disabled = false; mc.textContent = 'Cancel';
+    const close = () => { $('#modal').style.display = 'none'; box.classList.remove('blx', 'blm'); $('#mf').style.display = ''; $('#mf').onclick = null; $('#mf').oninput = null; $('#mf').onchange = null; $('#mf').onkeydown = null; ms.textContent = 'Save'; ms.style.display = ''; mc.textContent = 'Cancel' };
+    mc.onclick = close; return close
+  }
+  function blAfter(r, rcv) { ['bills'].concat(rcv ? ['receipts', 'inward', 'stock'] : []).forEach(k => { try { drop(k) } catch (e) { } }); BL = null; if (CUR === 'bills' || (rcv && (CUR === 'receipts' || CUR === 'inward'))) quietRefresh(CUR) }
+
+  /* ---------- bill entry form ---------- */
+  function blBlank() { return { mat: '', item: '', hsn: '', qty: '', unit: '', rate: '', disc: '', gst: '', rid: '' } }
+  async function billForm(row) {
+    let L; try { L = await blLists() } catch (e) { toast(blErr(e).message, 1); return }
+    let cur = null; if (row) { try { cur = await run('api_billGet', row) } catch (e) { toast(blErr(e).message, 1); return } }
+    const cfg = L.cfg || { mode: 'simple', jc: false }, isSim = b => b.lines.length === 1 && !b.lines[0].mat && !b.lines[0].rid && bN(b.lines[0].qty) === 1 && String(b.lines[0].item) === 'Bill total';
+    const simple = cur ? isSim(cur) : cfg.mode !== 'items', showJc = cfg.jc || !!(cur && cur.jc);
+    BF = { row: row || 0, simple: simple, sg: simple && cur ? bN(cur.lines[0].gst) : 0, samt: simple && cur ? String(cur.c.total) : '', part: cur ? cur.part : 'P', cur: cur, lines: cur ? cur.lines.map(l => Object.assign(blBlank(), l)) : [blBlank()], files: cur ? (cur.files || []).slice() : [], ro: cur && Math.abs(cur.ro - cur.auto) > 0.004 ? String(cur.ro) : '', force: false, taxHand: !!cur, dueHand: !!(cur && cur.due), pick: null, up: 0 };
+    if (BF.lines[BF.lines.length - 1].item) BF.lines.push(blBlank());
+    const close = blModal(cur ? 'Edit bill ' + cur.id : 'New purchase bill'); BF.close = close;
+    const v = cur || { vendor: '', gstin: '', no: '', dt: today(), due: '', vdt: today(), jc: '', type: 'Intra-state', onBill: '', narr: '' };
+    const td = today(), fld = (k, lab, el, cls) => '<div' + (cls ? ' class="' + cls + '"' : '') + '><label>' + lab + '</label>' + el + '<small id="bfh_' + k + '"></small></div>';
+    $('#mf').innerHTML = '<div class="bf">' +
+      '<div class="hd">' + fld('vendor', 'Vendor *', '<select data-bf="vendor" class="ssel" data-ph="Type to search vendors"><option value=""></option>' + (v.vendor && !L.vendors.some(x => x.n === v.vendor) ? '<option selected>' + esc(v.vendor) + '</option>' : '') + L.vendors.map(x => '<option' + (x.n === v.vendor ? ' selected' : '') + '>' + esc(x.n) + '</option>').join('') + '</select>') +
+      fld('gstin', 'Vendor GSTIN', '<input data-bf="gstin" value="' + esc(v.gstin) + '" maxlength="15" placeholder="06ABCDE1234F1Z5" style="text-transform:uppercase">') +
+      fld('no', 'Bill No (vendor invoice) *', '<input data-bf="no" value="' + esc(v.no) + '" placeholder="e.g. INV/2526/1042">') +
+      fld('part', 'Part (K / P) *', '<div class="seg2" data-bfpart><button type="button" class="K' + ((cur ? cur.part : 'P') === 'K' ? ' on' : '') + '" data-part="K">K</button><button type="button" class="P' + ((cur ? cur.part : 'P') === 'P' ? ' on' : '') + '" data-part="P">P</button></div>') +
+      fld('dt', 'Bill Dt *', '<input data-bf="dt" type="date" max="' + td + '" value="' + esc(bIso(v.dt)) + '">') +
+      fld('type', 'Tax type', '<select data-bf="type"><option value="Intra-state"' + (v.type !== 'Inter-state' ? ' selected' : '') + '>Intra-state - CGST + SGST</option><option value="Inter-state"' + (v.type === 'Inter-state' ? ' selected' : '') + '>Inter-state - IGST</option></select>') +
+      fld('due', 'Due date', '<input data-bf="due" type="date" value="' + esc(bIso(v.due)) + '">') +
+      (showJc ? fld('jc', 'JC PO#', '<input data-bf="jc" list="bl_jc" value="' + esc(v.jc) + '" placeholder="Optional" autocomplete="off">') : '') +
+      fld('vdt', 'Voucher Dt', '<input data-bf="vdt" type="date" value="' + esc(bIso(v.vdt) || td) + '">') + '</div>' +
+      (simple ? blSimHtml() : '<div class="bar"><button type="button" class="btn" data-bfrc>Fill from materials received</button><button type="button" class="btn" data-bfadd>+ Add line</button><span class="hint">Type a Material ID or name in Item, then Tab through Qty, Rate, GST % - like Tally. A new line opens by itself.</span></div>' +
+        '<div id="bfrc"></div>' +
+        '<div class="lw"><table><thead><tr><th>#</th><th>Item *</th><th>HSN / SAC</th><th class="n">Qty *</th><th>Unit</th><th class="n">Rate *</th><th class="n">Disc %</th><th>GST %</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th></th></tr></thead><tbody id="bfl"></tbody></table></div>') +
+      '<div class="ft"><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><div id="bfrt"' + (simple ? ' style="display:none"' : '') + '></div>' +
+      '<div><label style="font-size:12px;color:var(--mut)">Narration</label><textarea data-bf="narr" placeholder="e.g. Being material purchased against JC PO 1042">' + esc(v.narr || '') + '</textarea></div>' +
+      '<div class="files" id="bff"></div><input type="file" id="bffi" accept="image/jpeg,image/png,application/pdf" multiple hidden></div>' +
+      '<div class="tot" id="bft"' + (simple ? ' style="display:none"' : '') + '></div></div></div>' +
+      '<datalist id="bl_jc">' + L.jcs.map(x => '<option value="' + esc(x.jc) + '">' + esc(x.v || '') + '</option>').join('') + '</datalist>';
+    BF.onBill = v.onBill || ''; if (simple) blSimCalc(); else { blRows(); blCalc() } blHint(); blFiles(); blPartHint();
+    const ms = $('#ms'); ms.textContent = cur ? 'Save bill' : 'Save bill'; ms.onclick = () => blSave();
+    const mf = $('#mf');
+    mf.oninput = e => {
+      const t = e.target;
+      if (t.dataset.bl != null) {
+        const i = +t.dataset.bl, k = t.dataset.k; BF.lines[i][k] = t.value; if (k === 'item') { BF.lines[i].mat = ''; BF.lines[i].rid = ''; blPop(t, i); blSub(i) }
+        if (i === BF.lines.length - 1 && String(t.value).trim()) { BF.lines.push(blBlank()); blRowAdd(BF.lines.length - 1) } blCalc(); return
+      }
+      if (t.dataset.bf === 'gstin') { t.value = t.value.toUpperCase(); blAutoTax(); blHint(); return }
+      if (t.dataset.bf === 'vendor') { blVendor(false); return }
+      if (t.dataset.bfs === 'amt') { BF.samt = t.value; blSimCalc(); return }
+      if (t.dataset.bft === 'ro') { BF.ro = t.value; blCalc(1); return } if (t.dataset.bft === 'onbill') { BF.onBill = t.value; blCalc(1); return }
+    };
+    mf.onchange = e => {
+      const t = e.target;
+      if (t.dataset.bl != null && t.tagName === 'SELECT') { BF.lines[+t.dataset.bl][t.dataset.k] = t.value; blCalc(); return }
+      if (t.dataset.bfs === 'g') { BF.sg = bN(t.value); blSimCalc(); blPartHint(); return }
+      if (t.dataset.bf === 'vendor') blVendor(true); if (t.dataset.bf === 'dt' && !BF.dueHand) blDue(); if (t.dataset.bf === 'due') BF.dueHand = !!t.value; if (t.dataset.bf === 'type') { BF.taxHand = true; if (BF.simple) blSimCalc(); else blCalc(); blHint() }
+      if (t.id === 'bffi') { blUpload(t.files); t.value = '' }
+    };
+    mf.onkeydown = e => {
+      const p = $('#blpop'); if (!p) return; const it = [...p.querySelectorAll('[data-pk]')]; if (!it.length) return; let k = it.findIndex(x => x.classList.contains('on'));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); k = e.key === 'ArrowDown' ? Math.min(it.length - 1, k + 1) : Math.max(0, k - 1); it.forEach((x, j) => x.classList.toggle('on', j === k)); it[k].scrollIntoView({ block: 'nearest' }) }
+      else if (e.key === 'Enter' || (e.key === 'Tab' && k >= 0)) { if (k < 0) k = 0; e.preventDefault(); blPick(+p.dataset.i, it[k].dataset.pk); const q = $('#mf [data-bl="' + p.dataset.i + '"][data-k="qty"]'); if (q) q.focus() }
+      else if (e.key === 'Escape') { e.stopPropagation(); p.remove() }
+    };
+    mf.onclick = e => {
+      const t = e.target;
+      const pk = t.closest('[data-pk]'); if (pk) { const p = $('#blpop'); blPick(+p.dataset.i, pk.dataset.pk); const q = $('#mf [data-bl="' + p.dataset.i + '"][data-k="qty"]'); if (q) q.focus(); return }
+      if (!t.closest('.itc')) { const p = $('#blpop'); if (p) p.remove() }
+      const pb = t.closest('[data-part]'); if (pb) { BF.part = pb.dataset.part; $('#mf [data-bfpart]').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.part === BF.part)); blPartHint(); return }
+      if (t.closest('[data-bfg0]')) { e.preventDefault(); if (BF.simple) { BF.sg = 0; const g = $('#mf [data-bfs="g"]'); if (g) g.value = '0'; blSimCalc() } else { BF.lines.forEach(l => l.gst = 0); blRows(); blCalc() } blPartHint(); return }
+      if (t.closest('[data-bfadd]')) { BF.lines.push(blBlank()); blRowAdd(BF.lines.length - 1); const x = $('#mf [data-bl="' + (BF.lines.length - 1) + '"][data-k="item"]'); if (x) x.focus(); return }
+      const dl = t.closest('[data-bldel]'); if (dl) { BF.lines.splice(+dl.dataset.bldel, 1); if (!BF.lines.length) BF.lines.push(blBlank()); blRows(); blCalc(); return }
+      if (t.closest('[data-bfrc]')) { blRcvOpen(); return }
+      if (t.closest('[data-rcadd]')) { blRcvAdd(); return } if (t.closest('[data-rcx]')) { $('#bfrc').innerHTML = ''; return }
+      const ra = t.closest('[data-rcall]'); if (ra) { $('#bfrc').querySelectorAll('[data-rci]').forEach(c => c.checked = ra.checked); return }
+      if (t.closest('[data-bfup]')) { $('#bffi').click(); return }
+      const fo = t.closest('[data-bfo]'); if (fo) { blOpenFile(BF.files[+fo.dataset.bfo]); return }
+      const fx = t.closest('[data-bfx]'); if (fx) { BF.files.splice(+fx.dataset.bfx, 1); blFiles(); return }
+      if (t.closest('[data-bfforce]')) { BF.force = true; blSave(); return }
+      if (t.closest('[data-roauto]')) { BF.ro = ''; const i = $('#mf [data-bft="ro"]'); if (i) i.value = ''; blCalc(1); return }
+    };
+    setTimeout(() => { const f = $('#mf [data-bf="' + (cur ? 'no' : 'vendor') + '"]'); if (f) f.focus() }, 60)
+  }
+  function blPartHint() { const h = $('#bfh_part'); if (!h) return; const tx = BF.simple ? bN(BF.sg) > 0 : BF.lines.some(l => bN(l.gst) > 0 && (String(l.item || '').trim() || bN(l.rate))); h.className = ''; h.innerHTML = BF.part === 'K' ? (tx ? 'K purchase with GST - <a href="#" data-bfg0>make all 0%</a>' : 'K purchase') : 'P purchase' }
+  function blG(k) { const e = $('#mf [data-bf="' + k + '"]'); return e ? e.value.trim() : '' }
+  function blVendor(fin) {
+    const n = blG('vendor').toLowerCase(), x = BL.vendors.find(v => v.n.toLowerCase() === n); if (!x) return;
+    const g = $('#mf [data-bf="gstin"]'); if (g && (!g.value || fin) && x.gst) g.value = x.gst; if (!BF.dueHand) blDue(); blAutoTax(); blHint()
+  }
+  function blDue() { const n = blG('vendor').toLowerCase(), x = BL.vendors.find(v => v.n.toLowerCase() === n), d = $('#mf [data-bf="due"]'), dt = blG('dt'), h = $('#bfh_due'); if (h) h.textContent = x ? (x.days != null ? 'Vendor terms: ' + x.days + ' days' : 'No terms in Vendor Master - 30 days used') : ''; if (!d || !dt) return; d.value = bAdd(dt, x && x.days != null ? x.days : 30) }
+  function blAutoTax() { if (BF.taxHand) return; const g = blG('gstin').toUpperCase(), o = (BL.our || ''); if (!BGST_RE.test(g) || !o) return; const s = $('#mf [data-bf="type"]'); if (s) { s.value = g.slice(0, 2) === o.slice(0, 2) ? 'Intra-state' : 'Inter-state'; if (BF.simple) blSimCalc(); else blCalc() } }
+  /* simple form (Admin > Bill settings > Total only): one Bill amount, and the GST % that is inside it (if any) */
+  function blSimHtml() {
+    const gs = (BL.gst || [0, 5, 12, 18, 28]).filter(g => g === 0 || g >= 5);
+    return '<div class="bsim"><div><label>Bill amount (total as per bill) *</label><input data-bfs="amt" type="number" step="0.01" min="0" value="' + esc(BF.samt) + '" placeholder="e.g. 13499"></div>' +
+      '<div><label>GST inside this amount</label><select data-bfs="g">' + gs.map(g => '<option value="' + g + '"' + (bN(BF.sg) === g ? ' selected' : '') + '>' + (g ? g + '% GST included' : 'No GST / not split') + '</option>').join('') + '</select></div>' +
+      '<div class="bsr" id="bfsr"></div></div>'
+  }
+  function blSimLines() { const A = Math.round(bN(BF.samt) * 100) / 100, g = bN(BF.sg), tx = Math.round(A / (1 + g / 100) * 100) / 100, L = [{ item: 'Bill total', qty: 1, rate: tx, gst: g }], C = billCore_(L, blG('type') || 'Intra-state', ''), ro = Math.round((A - C.gross) * 100) / 100; return { A: A, L: L, ro: ro, C: billCore_(L, blG('type') || 'Intra-state', ro) } }
+  function blSimCalc() {
+    const e = $('#bfsr'); if (!e) return; const S = blSimLines(), C = S.C;
+    e.innerHTML = S.A > 0 ? (bN(BF.sg) ? '<span>Taxable <b>' + bM(C.taxable) + '</b></span>' + (C.inter ? '<span>IGST <b>' + bM(C.igst) + '</b></span>' : '<span>CGST <b>' + bM(C.cgst) + '</b></span><span>SGST <b>' + bM(C.sgst) + '</b></span>') : '<span>No GST split</span>') + '<span class="t">Bill amount <b>' + bM(C.total) + '</b></span>' : '<span>Type the total printed on the bill.</span>'
+  }
+  function blHint() {
+    const g = blG('gstin').toUpperCase(), h = $('#bfh_gstin'), t = $('#bfh_type'); if (h) { h.className = g && !BGST_RE.test(g) ? 'bad' : g ? 'ok' : ''; h.textContent = !g ? 'Blank = unregistered vendor' : BGST_RE.test(g) ? (bState(g) || 'State ' + g.slice(0, 2)) : 'Not a valid GSTIN (15 characters)' }
+    if (t) { const o = BL.our || ''; t.textContent = o && BGST_RE.test(g) ? (g.slice(0, 2) === o.slice(0, 2) ? 'Same state as us (' + (bState(o) || o.slice(0, 2)) + ')' : 'Vendor in ' + (bState(g) || g.slice(0, 2)) + ', we are in ' + (bState(o) || o.slice(0, 2))) : (o ? '' : 'Our GSTIN not set - pick by hand') }
+  }
+  function blSub(i) { const l = BF.lines[i], e = $('#bfs_' + i); if (!e) return; e.innerHTML = (l.mat ? '<code>' + esc(l.mat) + '</code>' : '') + (l.rid ? '<code title="Receipt on this bill - its rate is set from the bill">' + esc(l.rid) + '</code>' : '') }
+  function blRowHtml(i) {
+    const l = BF.lines[i], gs = BL.gst || [0, 5, 12, 18, 28], inp = (k, cls, ph, ty) => '<input data-bl="' + i + '" data-k="' + k + '"' + (ty ? ' type="' + ty + '" step="any"' : '') + (cls ? ' class="' + cls + '"' : '') + ' value="' + esc(l[k] == null ? '' : l[k]) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' autocomplete="off">';
+    return '<tr data-row="' + i + '"><td class="no">' + (i + 1) + '</td><td class="itc">' + inp('item', '', 'Material ID or name') + '<div class="sub" id="bfs_' + i + '"></div></td><td style="width:92px">' + inp('hsn', '', 'HSN') + '</td><td style="width:84px">' + inp('qty', 'r', '0', 'number') + '</td><td style="width:70px">' + inp('unit', '', 'Nos') + '</td>' +
+      '<td style="width:100px">' + inp('rate', 'r', '0.00', 'number') + '</td><td style="width:66px">' + inp('disc', 'r', '0', 'number') + '</td><td style="width:92px"><select data-bl="' + i + '" data-k="gst">' + gs.map(g => '<option value="' + g + '"' + (String(l.gst === '' ? 18 : l.gst) === String(g) ? ' selected' : '') + '>' + g + '%</option>').join('') + '</select></td>' +
+      '<td class="n" id="bfx_' + i + '">-</td><td class="n" id="bfg_' + i + '">-</td><td class="n" id="bfo_' + i + '"><b>-</b></td><td><button type="button" class="x" data-bldel="' + i + '" title="Remove line">×</button></td></tr>'
+  }
+  function blRows() { BF.lines.forEach(l => { if (l.gst === '' || l.gst == null) l.gst = 18 }); $('#bfl').innerHTML = BF.lines.map((_, i) => blRowHtml(i)).join(''); BF.lines.forEach((_, i) => blSub(i)) }
+  function blRowAdd(i) { const l = BF.lines[i]; if (l.gst === '' || l.gst == null) l.gst = 18; $('#bfl').insertAdjacentHTML('beforeend', blRowHtml(i)) }
+  function blLive() { return BF.lines.filter(l => String(l.item || '').trim() || String(l.mat || '').trim() || bN(l.qty) || bN(l.rate)) }
+  function blCalc(keepRo) {
+    const type = blG('type') || 'Intra-state', C = billCore_(BF.lines, type, BF.ro); blPartHint();
+    C.lines.forEach((x, i) => { const set = (id, v, b) => { const e = $('#' + id + i); if (e) e.innerHTML = b ? '<b>' + v + '</b>' : v }; const has = x.taxable > 0; set('bfx_', has ? bM(x.taxable) : '-'); set('bfg_', has ? bM(x.tax) : '-'); set('bfo_', has ? bM(x.total) : '-', 1) });
+    const L = blLive(), Cl = billCore_(L, type, BF.ro), ob = String(BF.onBill || '').trim(), dif = ob === '' ? null : Math.round((bN(ob) - Cl.total) * 100) / 100;
+    $('#bfrt').innerHTML = Cl.rates.length && Cl.taxable > 0 ? '<div class="lw" style="border-radius:8px"><table class="rt"><thead><tr><th>GST %</th><th class="n">Taxable</th>' + (Cl.inter ? '<th class="n">IGST</th>' : '<th class="n">CGST</th><th class="n">SGST</th>') + '<th class="n">Tax</th></tr></thead><tbody>' +
+      Cl.rates.map(x => '<tr><td>' + x.g + '%</td><td class="n">' + bM(x.taxable) + '</td>' + (Cl.inter ? '<td class="n">' + bM(x.igst) + '</td>' : '<td class="n">' + bM(x.cgst) + '</td><td class="n">' + bM(x.sgst) + '</td>') + '<td class="n">' + bM(x.cgst + x.sgst + x.igst) + '</td></tr>').join('') + '</tbody></table></div>' : '';
+    const roV = String(BF.ro).trim() === '' ? '' : BF.ro;
+    const html = '<div><span>Taxable value</span><b>' + bM(Cl.taxable) + '</b></div>' + (Cl.inter ? '<div><span>IGST</span><b>' + bM(Cl.igst) + '</b></div>' : '<div><span>CGST</span><b>' + bM(Cl.cgst) + '</b></div><div><span>SGST</span><b>' + bM(Cl.sgst) + '</b></div>') +
+      '<div><span>Round off' + (roV === '' ? ' (auto)' : ' <a href="#" data-roauto style="font-size:11px">auto</a>') + '</span><input data-bft="ro" type="number" step="0.01" value="' + esc(roV) + '" placeholder="' + Cl.auto.toFixed(2) + '"></div>' +
+      '<div class="gt"><span>Bill amount</span><b>' + bM(Cl.total) + '</b></div>' +
+      '<div><span>Amount as per the bill</span><input data-bft="onbill" type="number" step="0.01" value="' + esc(ob) + '" placeholder="Optional check"></div>' +
+      '<div class="chk ' + (dif === null ? '' : Math.abs(dif) <= 1 ? 'ok' : 'bad') + '">' + (dif === null ? 'Type the total printed on the bill to check it.' : Math.abs(dif) <= 1 ? '✓ Matches the bill' : 'Differs by ' + bM(dif) + ' - check qty, rate, GST % or round off') + '</div>' +
+      '<div style="font-size:12px;color:var(--mut)">' + L.length + ' line' + (L.length === 1 ? '' : 's') + '</div>';
+    const t = $('#bft'); if (!keepRo) t.innerHTML = html; else { const a = document.activeElement, k = a && a.dataset ? a.dataset.bft : null, pos = a && a.selectionStart; t.innerHTML = html; if (k) { const n = t.querySelector('[data-bft="' + k + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos) } catch (e) { } } } }
+  }
+
+  /* item search: materials (fast index) + items used on earlier bills (freight, labour ...) */
+  function blPop(inp, i) {
+    let p = $('#blpop'); const q = String(inp.value || '').trim(); if (q.length < 2) { if (p) p.remove(); return }
+    const R = typeof matFind === 'function' ? matFind(q, 8).r : [], ql = q.toLowerCase(), It = (BL.items || []).filter(x => x.n.toLowerCase().indexOf(ql) >= 0).slice(0, 4);
+    if (!R.length && !It.length) { if (p) p.remove(); return }
+    if (!p || p.parentNode !== inp.parentNode) { if (p) p.remove(); p = document.createElement('div'); p.id = 'blpop'; p.className = 'blpop'; inp.parentNode.appendChild(p) } p.dataset.i = i;
+    p.innerHTML = R.map((r, j) => { const id = String(r[1]), tx = typeof matTxt === 'function' ? matTxt(id) : '', ls = BL.mats[id.toUpperCase()]; return '<div data-pk="m:' + esc(id) + '"' + (j === 0 ? ' class="on"' : '') + '><b>' + esc(id) + '</b>' + esc(tx) + (ls ? '<small>Last bill: HSN ' + esc(ls.hsn || '-') + ' / GST ' + ls.gst + '% / rate ' + ls.rate + '</small>' : '') + '</div>' }).join('') +
+      It.map((x, j) => '<div data-pk="i:' + esc(x.n) + '"' + (!R.length && j === 0 ? ' class="on"' : '') + '>' + esc(x.n) + '<small>Used before' + (x.hsn ? ' - HSN ' + esc(x.hsn) : '') + ' - GST ' + x.gst + '%</small></div>').join('')
+  }
+  function blPick(i, pk) {
+    const l = BF.lines[i], p = $('#blpop'); if (p) p.remove(); if (!l) return;
+    if (pk.indexOf('m:') === 0) {
+      const id = pk.slice(2), r = MATID[id] || MATID[id.toUpperCase()], ui = MATS.h.indexOf('Unit'), ls = BL.mats[id.toUpperCase()]; l.mat = id; l.item = (typeof matTxt === 'function' ? matTxt(id) : '') || id;
+      if (r && ui >= 0 && !l.unit) l.unit = r[ui + 1] || ''; if (ls) { if (!l.hsn) l.hsn = ls.hsn || ''; l.gst = ls.gst; if (!l.unit) l.unit = ls.unit || '' }
+    }
+    else { const x = (BL.items || []).find(y => y.n === pk.slice(2)); l.mat = ''; l.item = pk.slice(2); if (x) { if (!l.hsn) l.hsn = x.hsn || ''; l.gst = x.gst; if (!l.unit) l.unit = x.unit || '' } }
+    const tr = $('#bfl tr[data-row="' + i + '"]'); if (tr) { tr.outerHTML = blRowHtml(i); blSub(i) } if (i === BF.lines.length - 1) { BF.lines.push(blBlank()); blRowAdd(BF.lines.length - 1) } blCalc()
+  }
+
+  /* fill from Receipts: what came in from this vendor (or on this JC PO#) and is not on a bill yet */
+  async function blRcvOpen() {
+    const v = blG('vendor'), jc = blG('jc'), box = $('#bfrc'); if (!v && !jc) { $('#me').textContent = 'Pick the vendor (or a JC PO#) first.'; return } $('#me').textContent = '';
+    box.innerHTML = '<div class="rc">Loading materials received ' + (jc ? 'on ' + esc(jc) : 'from ' + esc(v)) + '...</div>';
+    let R; try { R = await run('api_billRcv', jc ? '' : v, jc, BF.row || 0) } catch (e) { box.innerHTML = '<div class="rc" style="color:#d13438">' + esc(e.message) + '</div>'; return }
+    const on = new Set(BF.lines.map(l => String(l.rid || '').toUpperCase()).filter(Boolean)); R = R.filter(x => !on.has(String(x.rid).toUpperCase())); BF.pick = R;
+    box.innerHTML = '<div class="rc"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Materials received ' + (jc ? 'on JC PO# ' + esc(jc) : 'from ' + esc(v)) + ' - not on a bill yet</b><span style="color:var(--mut);font-size:12px">' + R.length + ' receipt' + (R.length === 1 ? '' : 's') + '</span>' +
+      '<span style="margin-left:auto;display:flex;gap:6px"><button type="button" class="btn pri" data-rcadd>Add selected</button><button type="button" class="btn" data-rcx>Close</button></span></div>' +
+      (R.length ? '<div class="rw"><table><thead><tr><th><input type="checkbox" data-rcall title="All"></th><th>Receipt</th><th>Date</th><th>Invoice#</th><th>JC PO#</th><th>Material</th><th class="n">Qty</th><th class="n">Rate</th></tr></thead><tbody>' +
+        R.map((x, i) => '<tr><td><input type="checkbox" data-rci="' + i + '"' + (BF.no && x.inv && x.inv.toLowerCase() === BF.no ? ' checked' : '') + '></td><td><code>' + esc(x.rid) + '</code></td><td>' + esc(x.dt) + '</td><td>' + esc(x.inv || '-') + '</td><td>' + esc(x.jc || '-') + '</td><td><b>' + esc(x.mat) + '</b> ' + esc(x.name) + '<small>' + esc(x.det) + '</small></td><td class="n">' + esc(x.q) + ' ' + esc(x.unit) + '</td><td class="n">' + (x.rate !== '' ? bM(x.rate) + '<small>' + esc(x.src) + '</small>' : '<small>no rate</small>') + '</td></tr>').join('') + '</tbody></table></div>'
+        : '<div style="color:var(--mut);font-size:13px">Nothing left to bill' + (jc ? ' on this JC PO#' : ' from this vendor') + '. Lines can still be typed by hand.</div>') + '</div>';
+    const no = blG('no').toLowerCase(); if (no) box.querySelectorAll('[data-rci]').forEach(c => { const x = R[+c.dataset.rci]; if (x.inv && x.inv.toLowerCase() === no) c.checked = true })
+  }
+  function blRcvAdd() {
+    const sel = [...$('#bfrc').querySelectorAll('[data-rci]:checked')].map(c => BF.pick[+c.dataset.rci]); if (!sel.length) { $('#me').textContent = 'Tick the receipts to add.'; return }
+    BF.lines = blLive(); sel.forEach(x => { const ls = BL.mats[String(x.mat).toUpperCase()] || {}; BF.lines.push({ mat: x.mat, item: [x.name, x.det].filter(Boolean).join(' - ') || x.mat, hsn: ls.hsn || '', qty: x.q, unit: x.unit || ls.unit || '', rate: x.rate !== '' ? x.rate : (ls.rate || ''), disc: '', gst: ls.gst != null ? ls.gst : 18, rid: x.rid }) });
+    if (!blG('jc')) { const j = sel.find(x => x.jc); if (j) { const e = $('#mf [data-bf="jc"]'); if (e) e.value = j.jc } }
+    BF.lines.push(blBlank()); $('#bfrc').innerHTML = ''; blRows(); blCalc(); toast(sel.length + ' line' + (sel.length === 1 ? '' : 's') + ' added from Receipts', 0, { desc: 'Check the rate and GST % against the bill. On save, the bill rate is written back to each receipt.' })
+  }
+
+  /* bill copy: photo or PDF */
+  function blFiles() {
+    const b = $('#bff'); if (!b) return; b.innerHTML = '<b style="font-size:12px;color:var(--mut)">Bill copy</b>' + BF.files.map((f, i) => '<span class="fc">' + (String(f.mime).indexOf('pdf') >= 0 ? 'PDF' : 'Photo') + ' <a data-bfo="' + i + '">' + esc(f.name) + '</a><button type="button" data-bfx="' + i + '" title="Remove">×</button></span>').join('') +
+      (BF.up ? '<span class="fc">Uploading ' + BF.up + '...</span>' : '') + (BF.files.length < 10 ? '<button type="button" class="btn sm" data-bfup>+ Attach bill (photo / PDF)</button>' : '')
+  }
+  function blShrink(file) {
+    return new Promise((ok, no) => {
+      const r = new FileReader(); r.onerror = () => no(new Error('Could not read ' + file.name)); r.onload = () => {
+        const du = r.result; if (file.type === 'application/pdf' || file.size < 900000) return ok({ mime: file.type, data: String(du).split(',')[1] });
+        const im = new Image(); im.onload = () => { const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.82).split(',')[1] }) }; im.onerror = () => ok({ mime: file.type, data: String(du).split(',')[1] }); im.src = du
+      }; r.readAsDataURL(file)
+    })
+  }
+  async function blUpload(list) {
+    for (const f of [...list].slice(0, 10 - BF.files.length)) {
+      if (!/^image\/(jpeg|png)$|^application\/pdf$/.test(f.type)) { toast(f.name + ': only JPG, PNG or PDF', 1); continue }
+      BF.up++; blFiles(); try { const d = await blShrink(f), r = await runT({ s: 'Purchase Bills', a: 'Bill copy' }, 'api_billFileAdd', { name: f.name, mime: d.mime, data: d.data }); BF.files.push(r); BLFILE[r.id] = 'data:' + d.mime + ';base64,' + d.data } catch (e) { toast('Bill copy not added', 1, { desc: e.message }) } finally { BF.up--; blFiles() }
+    }
+  }
+  async function blOpenFile(f) {
+    if (!f) return; try {
+      let du = BLFILE[f.id]; if (!du) { const r = await run('api_billFileGet', f.id); du = BLFILE[f.id] = 'data:' + (r.mime || f.mime || 'application/pdf') + ';base64,' + r.data }
+      const b = await (await fetch(du)).blob(), u = URL.createObjectURL(b), w = window.open(u, '_blank'); if (!w) toast('Allow pop-ups to open the bill copy', 1)
+    } catch (e) { toast(e.message, 1) }
+  }
+
+  async function blSave() {
+    if (BF.up) { $('#me').textContent = 'Wait - the bill copy is still uploading.'; return } const p = $('#blpop'); if (p) p.remove();
+    const o = {
+      part: BF.part, vendor: blG('vendor'), gstin: blG('gstin').toUpperCase(), no: blG('no'), dt: blG('dt'), due: blG('due'), vdt: blG('vdt'), jc: blG('jc'), type: blG('type'), narr: blG('narr'), ro: String(BF.ro).trim(), onBill: String(BF.onBill || '').trim(), force: BF.force, files: BF.files,
+      lines: blLive().map(l => ({ mat: l.mat, item: l.item, hsn: l.hsn, qty: l.qty, unit: l.unit, rate: l.rate, disc: l.disc, gst: l.gst, rid: l.rid }))
+    };
+    if (BF.simple) { const S = blSimLines(); if (!(S.A > 0)) { $('#me').textContent = 'Type the Bill amount.'; return } o.lines = S.L; o.ro = String(S.ro); o.onBill = ''; if (!blG('jc') && BF.cur) o.jc = BF.cur.jc || '' }
+    const miss = !o.vendor ? 'Vendor' : !o.no ? 'Bill No' : !o.dt ? 'Bill Dt' : !o.lines.length ? 'at least one item line' : ''; if (miss) { $('#me').textContent = 'Fill ' + miss + '.'; BF.force = false; return }
+    const ms = $('#ms'); ms.disabled = true; ms.classList.add('spin'); $('#me').textContent = '';
+    try {
+      const r = await runT({ s: 'Purchase Bills', a: BF.row ? 'Edit' : 'New' }, 'api_billSave', BF.row || 0, o); BF.close();
+      toast((BF.row ? 'Saved ' : 'Bill saved as ') + r.id, 0, { desc: o.vendor + ' - ' + o.no + ' - ' + bM(r.total) + (r.rates ? ' - rate set on ' + r.rates + ' receipt' + (r.rates > 1 ? 's' : '') : '') }); blAfter(r, o.lines.some(l => l.rid))
+    }
+    catch (e) { const m = String(e.message || e); if (/^MISMATCH/.test(m)) $('#me').innerHTML = esc(m.replace(/^MISMATCH:\s*/, '')) + ' <button type="button" class="btn sm" data-bfforce>Save anyway</button>'; else $('#me').textContent = m; BF.force = false }
+    finally { ms.disabled = false; ms.classList.remove('spin') }
+  }
+
+  /* ---------- one bill: the voucher, its payments ---------- */
+  async function billView(row) {
+    let L, b; try { [L, b] = await Promise.all([blLists(), run('api_billGet', row)]) } catch (e) { toast(blErr(e).message, 1); return }
+    const close = blModal('Bill ' + b.id + ' - ' + b.vendor), ms = $('#ms'), c = b.c, canE = L.canEdit || (String(b.by).toLowerCase() === String(L.me).toLowerCase() && bIso(b.on) === today());
+    ms.textContent = 'Edit bill'; ms.style.display = canE ? '' : 'none'; ms.onclick = () => { close(); billForm(row) }; $('#mc').textContent = 'Close';
+    const paint = () => {
+      $('#mf').innerHTML = '<div class="blv"><div class="vh">' + [['Voucher', b.id + ' (' + b.vdt + ')'], ['Part', b.part], ['Bill No', b.no], ['Bill Dt', b.dt], ['Vendor', b.vendor], ['GSTIN', (b.gstin || 'Unregistered') + (bState(b.gstin) ? ' - ' + bState(b.gstin) : '')], ['Tax', b.type === 'Inter-state' ? 'IGST (inter-state)' : 'CGST + SGST'], ['Due date', b.due || '-'], ['JC PO#', b.jc || '-']]
+        .map(x => '<div><em>' + x[0] + '</em><b>' + esc(x[1]) + '</b></div>').join('') + '<div><em>Status</em><b><span class="bls ' + ({ Paid: 'g', Overdue: 'r', 'Part paid': 'a', Unpaid: 'n' }[b.status] || 'n') + '">' + esc(b.status) + '</span>' + (b.over ? ' ' + b.over + ' days late' : '') + '</b></div></div>' +
+        '<div class="tw"><table><thead><tr><th>#</th><th>Item</th><th>HSN</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Disc</th><th class="n">Taxable</th><th class="n">GST</th>' + (c.inter ? '<th class="n">IGST</th>' : '<th class="n">CGST</th><th class="n">SGST</th>') + '<th class="n">Total</th></tr></thead><tbody>' +
+        b.lines.map((l, i) => { const x = c.lines[i]; return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.item) + (l.mat || l.rid ? '<br><small style="color:var(--mut)">' + esc([l.mat, l.rid].filter(Boolean).join(' - ')) + '</small>' : '') + '</td><td>' + esc(l.hsn || '-') + '</td><td class="n">' + esc(l.qty) + ' ' + esc(l.unit || '') + '</td><td class="n">' + bM(l.rate) + '</td><td class="n">' + (l.disc ? l.disc + '%' : '-') + '</td><td class="n">' + bM(x.taxable) + '</td><td class="n">' + x.g + '%</td>' + (c.inter ? '<td class="n">' + bM(x.igst) + '</td>' : '<td class="n">' + bM(x.cgst) + '</td><td class="n">' + bM(x.sgst) + '</td>') + '<td class="n">' + bM(x.total) + '</td></tr>' }).join('') +
+        '<tr class="t"><td></td><td>Total</td><td></td><td></td><td></td><td></td><td class="n">' + bM(c.taxable) + '</td><td></td>' + (c.inter ? '<td class="n">' + bM(c.igst) + '</td>' : '<td class="n">' + bM(c.cgst) + '</td><td class="n">' + bM(c.sgst) + '</td>') + '<td class="n">' + bM(c.gross) + '</td></tr>' +
+        (c.ro ? '<tr><td></td><td>Round off</td><td colspan="' + (c.inter ? 7 : 8) + '"></td><td class="n">' + bM(c.ro) + '</td></tr>' : '') + '<tr class="t"><td></td><td>Bill amount</td><td colspan="' + (c.inter ? 7 : 8) + '"></td><td class="n">' + bM(c.total) + '</td></tr></tbody></table></div>' +
+        (b.narr ? '<div style="font-size:13px"><b>Narration:</b> ' + esc(b.narr) + '</div>' : '') + (b.files.length ? '<div class="files" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:12px;color:var(--mut)">Bill copy</b>' + b.files.map((f, i) => '<button type="button" class="btn sm" data-bvf="' + i + '">' + esc(f.name) + '</button>').join('') + '</div>' : '') +
+        '<h4 style="margin:4px 0 0">Payments - paid ' + bM(b.paid) + ', balance <span style="color:' + (b.bal > 0.5 ? '#d13438' : '#1f8a55') + '">' + bM(b.bal) + '</span></h4>' +
+        (b.pays.length ? '<div class="tw"><table><thead><tr><th>Date</th><th>Mode</th><th>Reference</th><th class="n">Amount</th><th class="n">TDS</th><th>By</th><th></th></tr></thead><tbody>' + b.pays.map((p, i) => '<tr><td>' + esc(p.dt) + '</td><td>' + esc(p.mode || '-') + '</td><td>' + esc(p.ref || '-') + '</td><td class="n">' + bM(p.amt) + '</td><td class="n">' + (p.tds ? bM(p.tds) : '-') + '</td><td>' + esc(p.by || '') + '</td><td>' + (L.canPay ? '<button type="button" class="btn sm" data-bpdel="' + i + '">Remove</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<div style="color:var(--mut);font-size:13px">No payment recorded yet.</div>') +
+        (L.canPay && b.bal > 0.5 ? '<div class="pf"><div><label>Paid on</label><input type="date" id="bpdt" max="' + today() + '" value="' + today() + '"></div><div><label>Amount</label><input type="number" step="0.01" id="bpam" value="' + b.bal + '"></div><div><label>Mode</label><select id="bpmo">' + L.modes.map(m => '<option>' + esc(m) + '</option>').join('') + '</select></div><div><label>UTR / cheque no.</label><input id="bpref" maxlength="80"></div><div><button type="button" class="btn pri" data-bpadd>Record payment</button></div></div>' : '') +
+        '<div style="font-size:11.5px;color:var(--mut)">Entered by ' + esc(b.by) + ' on ' + esc(b.on) + (b.upBy ? ' - last changed by ' + esc(b.upBy) + ' on ' + esc(b.upOn) : '') + '</div></div>'
+    };
+    paint();
+    $('#mf').onclick = async e => {
+      const t = e.target; const f = t.closest('[data-bvf]'); if (f) { blOpenFile(b.files[+f.dataset.bvf]); return }
+      const pa = t.closest('[data-bpadd]'), pd = t.closest('[data-bpdel]'); if (!pa && !pd) return; const btn = pa || pd; btn.disabled = true; $('#me').textContent = '';
+      try {
+        const r = await runT({ s: 'Purchase Bills', a: pa ? 'Payment' : 'Remove payment' }, 'api_billPay', row, pa ? { dt: $('#bpdt').value, amt: $('#bpam').value, mode: $('#bpmo').value, ref: $('#bpref').value } : { del: +pd.dataset.bpdel });
+        toast(pa ? 'Payment recorded on ' + r.id : 'Payment removed', 0, { desc: 'Balance now ' + bM(r.bal) }); b = await run('api_billGet', row); paint(); blAfter(r)
+      } catch (er) { $('#me').textContent = er.message; btn.disabled = false }
+    }
+  }
+
+  /* ---------- admin: our GSTIN ---------- */
+  async function blOurGst() {
+    let L; try { L = await blLists(true) } catch (e) { toast(blErr(e).message, 1); return } const close = blModal('Bill settings'); $('#modal').querySelector('.box').classList.remove('blx'); const cfg = L.cfg || { mode: 'simple', jc: false };
+    $('#mf').innerHTML = '<div class="bf"><div><label style="font-size:12px;color:var(--mut)">Our company GSTIN</label><input id="blog" value="' + esc(L.our || '') + '" maxlength="15" placeholder="06ABCDE1234F1Z5" style="width:100%;text-transform:uppercase"><div style="font-size:12px;color:var(--mut);margin-top:4px">Its first 2 digits are our state: a vendor in the same state gets CGST + SGST, another state IGST - picked by itself.</div></div>' +
+      '<div><label style="font-size:12px;color:var(--mut)">What the bill form asks for</label><div class="bopt">' +
+      '<label><input type="radio" name="blmode" value="simple"' + (cfg.mode !== 'items' ? ' checked' : '') + '><span><b>Total only</b><small>Bill amount (and the GST % inside it). No item lines, no materials.</small></span></label>' +
+      '<label><input type="radio" name="blmode" value="items"' + (cfg.mode === 'items' ? ' checked' : '') + '><span><b>Item lines (like Tally)</b><small>Material, HSN, Qty, Rate, GST per line; fill from materials received; bill rate goes to the receipts.</small></span></label></div></div>' +
+      '<label class="bopt1"><input type="checkbox" id="bljc"' + (cfg.jc ? ' checked' : '') + '> Show the <b>JC PO#</b> box on the bill</label>' +
+      '<div style="font-size:12px;color:var(--mut)">Bills already saved open the way they were entered. Changing this only changes new bills.</div></div>';
+    const ms = $('#ms'); ms.textContent = 'Save'; ms.onclick = async () => {
+      ms.disabled = true; try {
+        const md = ($('#mf input[name="blmode"]:checked') || {}).value || 'simple';
+        const r = await runT({ s: 'Purchase Bills', a: 'Bill settings' }, 'api_billSet', { our: $('#blog').value.trim().toUpperCase(), mode: md, jc: $('#bljc').checked }); BL = null; close();
+        toast('Bill settings saved', 0, { desc: (r.cfg.mode === 'items' ? 'Item lines' : 'Total only') + (r.cfg.jc ? ' + JC PO#' : '') + (r.our ? ' - GSTIN ' + r.our : '') }); if (CUR === 'bills') draw()
+      } catch (e) { $('#me').textContent = e.message } finally { ms.disabled = false }
+    }
+  }
+
+  /* ---------- vendor payment terms (Vendor Master), set by Accounts ---------- */
+  async function blTerms() {
+    const close = blModal('Vendor payment terms'); $('#modal').querySelector('.box').classList.replace('blx', 'blm'); $('#mf').innerHTML = '<div class="bf" style="padding:16px;color:var(--mut)">Loading vendors...</div>';
+    let R; try { R = await run('api_billTerms') } catch (e) { $('#mf').innerHTML = ''; $('#me').textContent = blErr(e).message; return } const ED = {}, ms = $('#ms'); let q = '';
+    ms.textContent = 'Save terms'; ms.style.display = R.can ? '' : 'none'; if (!R.can) $('#mc').textContent = 'Close';
+    const paint = () => {
+      const ql = q.toLowerCase(), rows = R.list.filter(x => !ql || x.n.toLowerCase().indexOf(ql) >= 0 || x.gst.toLowerCase().indexOf(ql) >= 0);
+      $('#bvt').innerHTML = rows.length ? rows.map(x => {
+        const v = ED[x.row] != null ? ED[x.row] : (x.days != null ? String(x.days) : ''); return '<tr' + (x.act ? '' : ' style="opacity:.55"') + '><td>' + esc(x.n) + (x.act ? '' : ' <small>(inactive)</small>') + '</td><td>' + esc(x.gst || '-') + '</td><td class="n">' + (x.bal ? bM(x.bal) : '-') + '</td>' +
+          '<td>' + (R.can ? '<input class="r" type="number" min="0" max="365" step="1" data-vt="' + x.row + '" value="' + esc(v) + '" placeholder="-" style="width:90px"> days' + (ED[x.row] != null ? ' <span class="bls a">changed</span>' : '') : esc(x.terms || '-')) + '</td></tr>'
+      }).join('') : '<tr><td colspan="4" style="color:var(--mut)">No vendor matches.</td></tr>'
+    };
+    $('#mf').innerHTML = '<div class="blv"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="bvq" placeholder="Search vendor or GSTIN..." style="flex:1;min-width:200px"><span style="font-size:12px;color:var(--mut)">' + R.list.length + ' vendors - the due date of a new bill = Bill Dt + these days</span></div>' +
+      (R.can ? '' : '<div class="warn" style="font-size:12.5px;color:#8a4f14">View only - ask the Admin to tick <b>Purchase Bills &gt; terms</b> for you to change these.</div>') +
+      '<div class="tw" style="max-height:58vh"><table><thead><tr><th>Vendor</th><th>GSTIN</th><th class="n">To pay now</th><th>Payment terms</th></tr></thead><tbody id="bvt"></tbody></table></div></div>';
+    paint(); $('#mf').oninput = e => { const t = e.target; if (t.id === 'bvq') { q = t.value; paint(); const i = $('#bvq'); i.focus(); return } if (t.dataset.vt) { const x = R.list.find(y => String(y.row) === t.dataset.vt), now = x.days != null ? String(x.days) : ''; if (t.value.trim() === now) delete ED[x.row]; else ED[x.row] = t.value.trim() } };
+    $('#mf').onchange = e => { if (e.target.dataset.vt) paint() };
+    ms.onclick = async () => {
+      const rows = Object.keys(ED).map(r => { const x = R.list.find(y => String(y.row) === r); return { row: x.row, n: x.n, days: ED[r] } }); if (!rows.length) { $('#me').textContent = 'Nothing changed.'; return }
+      ms.disabled = true; try { const r = await runT({ s: 'Purchase Bills', a: 'Vendor terms' }, 'api_billTermsSave', rows); close(); BL = null; try { drop('vendors') } catch (e) { } toast('Payment terms saved for ' + r.n + ' vendor' + (r.n === 1 ? '' : 's'), 0, { desc: 'New bills of these vendors get the new due date.' }) } catch (e) { $('#me').textContent = e.message } finally { ms.disabled = false }
+    }
+  }
+
+  /* ---------- reports ---------- */
+  const BLRT = { kp: 'K / P by month', vendors: 'Vendor ledger', gst: 'GST summary', hsn: 'HSN summary', items: 'Item-wise' };
+  async function blReports() {
+    const close = blModal('Purchase bill reports'); $('#ms').style.display = 'none'; $('#mc').textContent = 'Close';
+    if (!BLR.from) { const t = today(), y = +t.slice(0, 4), m = +t.slice(5, 7); BLR.from = (m >= 4 ? y : y - 1) + '-04-01'; BLR.to = t }
+    const load = async () => { $('#blrb').innerHTML = '<div style="padding:20px;color:var(--mut)">Loading...</div>'; try { BLR.d = await run('api_billReport', BLR.from, BLR.to); blRPaint() } catch (e) { $('#blrb').innerHTML = '<div style="padding:20px;color:#d13438">' + esc(e.message) + '</div>' } };
+    $('#mf').innerHTML = '<div class="blr"><div class="fl"><label>From</label><input type="date" id="blrf" value="' + BLR.from + '"><label>To</label><input type="date" id="blrt" value="' + BLR.to + '"><button type="button" class="btn" data-blrgo>Show</button><span style="margin-left:auto;display:flex;gap:6px"><button type="button" class="btn" data-blrx>Excel</button></span></div><div id="blrb"></div></div>';
+    $('#mf').onclick = e => {
+      const t = e.target; if (t.closest('[data-blrgo]')) { BLR.from = $('#blrf').value; BLR.to = $('#blrt').value; load(); return } const tb = t.closest('[data-blrtab]'); if (tb) { BLR.tab = tb.dataset.blrtab; blRPaint(); return } if (t.closest('[data-blrx]')) { blRXls(); return }
+      const v = t.closest('[data-blvid]'); if (v) { const r = blRowOf(v.dataset.blvid); if (r) { close(); billView(r) } }
+    };
+    load()
+  }
+  function blRCols() {
+    return {
+      kp: [['Month', 'mon'], ['K bills', 'kn', 1], ['K amount', 'k', 'm'], ['K %', 'kpc', 1], ['P bills', 'pn', 1], ['P amount', 'p', 'm'], ['P taxable', 'pt', 'm'], ['P GST', 'ptax', 'm'], ['P %', 'ppc', 1], ['Total', 'tot', 'm']],
+      vendors: [['Vendor', 'vendor'], ['GSTIN', 'gstin'], ['Bills', 'n', 1], ['K bought', 'k', 'm'], ['P bought', 'p', 'm'], ['Taxable', 'taxable', 'm'], ['GST', 'tax', 'm'], ['Billed', 'total', 'm'], ['Paid', 'paid', 'm'], ['Balance', 'bal', 'm'], ['Overdue', 'over', 'm'], ['0-30 days', 'b0', 'm'], ['31-60 days', 'b30', 'm'], ['61-90 days', 'b60', 'm'], ['90+ days', 'b90', 'm'], ['Last bill', 'last']],
+      gst: [['Month', 'mon'], ['GST %', 'g', 1], ['Lines', 'n', 1], ['Taxable', 'taxable', 'm'], ['CGST', 'cgst', 'm'], ['SGST', 'sgst', 'm'], ['IGST', 'igst', 'm'], ['Total GST', 'tax', 'm']],
+      hsn: [['HSN / SAC', 'hsn'], ['GST %', 'g', 1], ['Qty', 'q', 1], ['Taxable', 'taxable', 'm'], ['GST', 'tax', 'm']],
+      items: [['Material ID', 'mat'], ['Item', 'item'], ['Details', 'det'], ['Unit', 'unit'], ['Qty', 'q', 1], ['Taxable', 'taxable', 'm'], ['Avg rate', 'avg', 'm'], ['Lowest rate', 'min', 'm'], ['Highest rate', 'max', 'm'], ['Lines', 'n', 1], ['Vendors', 'vendors']]
+    }
+  }
+  function blRPaint() {
+    const d = BLR.d; if (!d) return; const C = blRCols()[BLR.tab], rows = d[BLR.tab] || [], T = d.tot;
+    const sumRow = C.map((c, i) => i === 0 ? 'Total' : c[2] === 'm' ? bM(rows.reduce((a, r) => a + bN(r[c[1]]), 0)) : '');
+    $('#blrb').innerHTML = '<div class="sum">' + [['Bills', d.n], ['K bought', bM(T.k) + ' <small style="font-size:11px;color:var(--mut)">' + T.kn + ' bills</small>'], ['P bought', bM(T.p) + ' <small style="font-size:11px;color:var(--mut)">' + T.pn + ' bills</small>'], ['Taxable', bM(T.taxable)], ['CGST', bM(T.cgst)], ['SGST', bM(T.sgst)], ['IGST', bM(T.igst)], ['Billed', bM(T.total)], ['Paid', bM(T.paid)], ['Balance', bM(T.bal)]].map(x => '<div><em>' + x[0] + '</em><b>' + x[1] + '</b></div>').join('') + '</div>' +
+      '<div class="tabs">' + Object.keys(BLRT).map(k => '<button type="button" data-blrtab="' + k + '" class="' + (k === BLR.tab ? 'on' : '') + '">' + BLRT[k] + '</button>').join('') + '</div>' +
+      '<div class="tw"><table><thead><tr>' + C.map(c => '<th' + (c[2] ? ' class="n"' : '') + '>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map(r => '<tr>' + C.map(c => { const v = r[c[1]]; return '<td' + (c[2] ? ' class="n"' : '') + '>' + (c[2] === 'm' ? (bN(v) ? bM(v) : '<span style="color:var(--mut)">-</span>') : (c[1] === 'g' || /pc$/.test(c[1])) ? esc(v) + '%' : esc(v == null ? '' : v)) + '</td>' }).join('') + '</tr>').join('') + '<tr class="t">' + sumRow.map((x, i) => '<td' + (C[i][2] ? ' class="n"' : '') + '>' + x + '</td>').join('') + '</tr>'
+        : '<tr><td colspan="' + C.length + '" style="color:var(--mut);padding:16px">No bills in this period.</td></tr>') + '</tbody></table></div>'
+  }
+  function blXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX); return new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = 'https:/' + '/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+      s.onload = () => window.XLSX ? ok(window.XLSX) : no(new Error('Excel library did not load')); s.onerror = () => no(new Error('Could not load the Excel library - check the internet')); document.head.appendChild(s)
+    })
+  }
+  async function blRXls() {
+    const d = BLR.d; if (!d) return; let X; try { X = await blXlsx() } catch (e) { toast(blErr(e).message, 1); return } const wb = X.utils.book_new(), A = blRCols();
+    Object.keys(BLRT).forEach(k => {
+      const C = A[k], rows = [C.map(c => c[0])].concat((d[k] || []).map(r => C.map(c => c[2] ? bN(r[c[1]]) : (r[c[1]] == null ? '' : r[c[1]])))); const ws = X.utils.aoa_to_sheet(rows);
+      ws['!cols'] = C.map((_, i) => ({ wch: Math.min(46, Math.max(9, ...rows.slice(0, 200).map(r => String(r[i] == null ? '' : r[i]).length + 2))) })); X.utils.book_append_sheet(wb, ws, BLRT[k])
+    });
+    X.writeFile(wb, ('Purchase bills ' + BLR.from + ' to ' + BLR.to).replace(/[\\:*?"<>|]/g, '_') + '.xlsx')
+  }
+
+  /* ---------- screen hooks ---------- */
+  MODHOOK.bills = { tools() { blTools() }, draw() { if (BLV === 'dash' && H.indexOf('Balance') >= 0) { blDashDraw(); return true } if (BLV === 'age' && H.indexOf('Balance') >= 0) { blAgeDraw(); return true } return false }, top(rows) { return blTop(rows) }, cell(h, v) { return blCell(h, v) }, edit(r) { if (r) billForm(r[0]) } };
+  MODLIVE.push(ch => { if (ch.indexOf('bills') >= 0) BL = null });
+  document.addEventListener('click', e => { const t = e.target.closest('[data-blv]'); if (!t || CUR !== 'bills') return; const r = blRowOf(t.dataset.blv); if (r) billView(r) });
+</script>

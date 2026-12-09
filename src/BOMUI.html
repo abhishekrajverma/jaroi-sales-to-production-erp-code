@@ -1,0 +1,361 @@
+<!-- BOMUI.html - BOM screens: raise requirements, new work orders for inventory, BOM entry / edit, BOM PDF.
+     Code.gs adds it to the page. Its own script block, so an error here cannot stop the other screens. -->
+<script>
+  function bomPendBar() {
+    if (CUR !== 'prod' || !(CFG.prod && CFG.prod.nw) || !WOP || !WOP.length) return ''; const mine = new Set(D.map(r => String(r[H.indexOf('WO#') + 1] || '').trim().toUpperCase())); const L = WOP.filter(o => !mine.has(String(o.wo).toUpperCase())); if (!L.length) return '';
+    return '<div class="wwait"><div class="wh"><b>Projects waiting for BOM</b><span>' + L.length + ' project' + (L.length > 1 ? 's' : '') + ' with an approved design. Prepare the materials - the WO No is given when you publish the BOM.</span></div><div class="wl">' +
+      L.map(o => '<button class="wchip" data-pb="' + esc(o.wo) + '"><span class="t1">' + esc(o.pend ? 'Project ' + (o.project || o.wo) : woN(o.wo)) + (o.pend ? ' <small class="wonx">WO No on publish</small>' : '') + (o.priority && o.priority !== 'Normal' ? ' <span class="newt">' + esc(o.priority) + '</span>' : '') + '</span><span class="t2">' + esc(o.items.map(i => i.product + ' x ' + i.qty).join(', ')) + '</span><span class="t2">' + (esc([o.client, o.project].filter(Boolean).join(' - ')) || '&nbsp;') + '</span>' + (o.drawing ? '<span class="t2">Final drawing: ' + dwgHtml(o.drawing, 'span') + '</span>' : '') + '<span class="t2"><b>Prepare BOM</b>' + (o.items.find(i => i.dispatch) ? ' - dispatch ' + esc(o.items.map(i => i.dispatch).filter(Boolean).sort((a, b) => String(toISO(a)).localeCompare(String(toISO(b))))[0]) : '') + '</span></button>').join('') + '</div></div>'
+  }
+  function reqCan() { return CUR === 'prod' && CFG.prod && CFG.prod.act && invMode() }
+  function bomGet(r, h) { const i = H.indexOf(h); return i < 0 ? '' : r[i + 1] }
+  function bomReqOk(r) {
+    if (!reqCan() || r.job) return false; const st = String(bomGet(r, 'Action Status') || ''), ws = String(bomGet(r, 'WO Status') || '');
+    if (/^draft$/i.test(ws) || /^Requirement raised/.test(st) || !String(bomGet(r, 'Material ID') || '').trim()) return false; return (parseFloat(bomGet(r, 'Order Qty')) || 0) - (parseFloat(bomGet(r, 'Issued Qty')) || 0) > 0
+  }
+  function reqTools(v) {
+    v = v || CUR; let b = $('#rqsel'); const n = [...SEL].filter(x => { const r = D.find(y => String(y[0]) === x); return r && bomReqOk(r) }).length;
+    if (v !== 'prod' || !reqCan()) { if (b) b.style.display = 'none'; return }
+    if (!b) { b = document.createElement('button'); b.id = 'rqsel'; b.className = 'btn pri'; b.onclick = () => openReqMany([...SEL]); $('#act').prepend(b) }
+    b.style.display = n ? '' : 'none'; b.textContent = 'Raise requirement (' + n + ')'
+  }
+  function openReqMany(sel) {
+    const rows = sel.map(x => D.find(r => String(r[0]) === String(x))).filter(r => r && bomReqOk(r)); if (!rows.length) return;
+    const avI = H.indexOf('Available Qty'), left = {};
+    const L = rows.map(r => {
+      const mat = String(bomGet(r, 'Material ID')).trim(), pend = (parseFloat(bomGet(r, 'Order Qty')) || 0) - (parseFloat(bomGet(r, 'Issued Qty')) || 0);
+      if (!(mat in left)) left[mat] = avI >= 0 && bomGet(r, 'Available Qty') !== '' ? Math.max(0, parseFloat(bomGet(r, 'Available Qty')) || 0) : 0; const sh = Math.max(0, pend - left[mat]); left[mat] = Math.max(0, left[mat] - pend);
+      return { r: r, row: r[0], wo: String(bomGet(r, 'WO#')).trim(), mat: mat, prod: bomGet(r, 'Product') || matTxt(mat), unit: bomGet(r, 'Unit'), pend: pend, av: avI >= 0 ? bomGet(r, 'Available Qty') : '', q: sh > 0 ? sh : pend }
+    });
+    L.sort((a, b) => a.mat.localeCompare(b.mat) || a.wo.localeCompare(b.wo, undefined, { numeric: true }));
+    const wos = [...new Set(L.map(l => l.wo))];
+    $('#mt').textContent = 'Raise requirement - ' + L.length + ' line' + (L.length > 1 ? 's' : '') + ' from ' + wos.length + ' WO' + (wos.length > 1 ? 's' : ''); $('#me').textContent = ''; $('#ms').textContent = 'Raise requirement'; $('#modal').querySelector('.box').classList.add('wide');
+    const d7 = new Date(Date.now() + 7 * 864e5), iso = d7.getFullYear() + '-' + String(d7.getMonth() + 1).padStart(2, '0') + '-' + String(d7.getDate()).padStart(2, '0');
+    $('#mf').innerHTML = '<div class="woinfo" style="grid-column:1/-1"><span>One requirement is made for each line, each with its own WO#. They go to Purchase together as one request. Qty starts at the shortage (still to issue minus stock) and can be changed.</span></div>' +
+      '<label class="f"><span>Required by <b class="req">*</b></span><input type="date" id="rqby" value="' + iso + '" min="' + isoToday() + '"></label><div></div>' +
+      '<div class="wlines" style="grid-column:1/-1"><table><thead><tr><th>WO#</th><th>Material ID</th><th>Product</th><th class="num">Still to issue</th>' + (avI >= 0 ? '<th class="num">In stock</th>' : '') + '<th>Request qty *</th></tr></thead><tbody>' +
+      L.map((l, i) => '<tr><td><b>' + esc(l.wo || '-') + '</b></td><td><span class="mono">' + esc(l.mat) + '</span></td><td>' + esc(l.prod || '') + '</td><td class="num">' + l.pend + (l.unit ? ' ' + esc(l.unit) : '') + '</td>' + (avI >= 0 ? '<td class="num">' + esc(l.av) + '</td>' : '') + '<td><input class="q" type="number" min="0" step="any" data-rq="' + i + '" value="' + l.q + '" style="width:110px"></td></tr>').join('') + '</tbody></table></div>' +
+      '<div class="rqsum" id="rqsum" style="grid-column:1/-1"></div>';
+    const sum = () => {
+      const m = {}; L.forEach((l, i) => { const q = parseFloat($('#mf [data-rq="' + i + '"]').value) || 0; (m[l.mat] = m[l.mat] || []).push([l.wo, q]) });
+      $('#rqsum').innerHTML = '<b>Purchase will see</b>' + Object.keys(m).map(k => '<div><span class="mono">' + esc(k) + '</span> ' + m[k].map(x => '<span class="rqp">WO ' + esc(x[0] || '-') + ' &middot; ' + x[1] + '</span>').join('') + '<em>Total ' + Math.round(m[k].reduce((a, x) => a + x[1], 0) * 1000) / 1000 + '</em></div>').join('')
+    };
+    $('#mf').oninput = e => { if (e.target.dataset.rq != null) sum() }; sum();
+    $('#modal').style.display = 'flex'; $('#mc').onclick = () => { $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide') };
+    $('#ms').onclick = async () => {
+      const by = $('#rqby').value; if (!by) { $('#me').textContent = 'Required by date is required.'; return }
+      const lines = L.map((l, i) => ({ row: l.row, fp: fpFrom(H, l.r), qty: $('#mf [data-rq="' + i + '"]').value })); const bad = lines.findIndex((x, i) => !(parseFloat(x.qty) > 0) || parseFloat(x.qty) > L[i].pend);
+      if (bad >= 0) { $('#me').textContent = 'Line ' + (bad + 1) + ' (' + L[bad].wo + ' ' + L[bad].mat + '): qty must be more than 0 and at most ' + L[bad].pend + '.'; return }
+      const b = $('#ms'); b.disabled = true; $('#me').textContent = '';
+      try {
+        const r = await runT({ s: 'BOM', a: 'Raise requirement' }, 'api_prodReqMany', lines, by); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); SEL.clear();
+        toast(r.n + ' requirement' + (r.n > 1 ? 's' : '') + ' raised', 0, { desc: r.lines.map(x => x.wo + ' - ' + x.mat + ' - ' + x.q).join(', ').slice(0, 160) }); drop('requirements'); drop('pos'); drop('prod'); quietRefresh('prod')
+      }
+      catch (e) { $('#me').textContent = e.message } finally { b.disabled = false }
+    }
+  }
+  function lineWaiting(r) {
+    const a = H.indexOf('Action Status') + 1, q = H.indexOf('Issued Qty') + 1, st = H.indexOf('WO Status') + 1;
+    return a && !r.job && !String(r[a]).trim() && !(q && Number(r[q]) > 0) && (!st || /^published$/i.test(String(r[st]).trim()))
+  }
+  function waitBar() { return ''; }
+  function waitBarOld() {
+    if (CUR !== 'prod' || !invMode()) return ''; const m = waitingWos(H, D), ks = Object.keys(m).sort((x, y) => String(toISO(m[y].dt) || '').localeCompare(String(toISO(m[x].dt) || '')) || y.localeCompare(x));
+    if (!ks.length && !WOF) return ''; const tot = ks.reduce((n, k) => n + m[k].waiting, 0);
+    return '<div class="wwait"><div class="wh"><b>Waiting for inventory</b><span>' + (ks.length ? ks.length + ' WO' + (ks.length > 1 ? 's' : '') + ' - ' + tot + ' line' + (tot > 1 ? 's' : '') + ' not started. Click a WO to see only its lines.' : 'Nothing waiting.') + '</span></div><div class="wl">' +
+      ks.map(k => { const o = m[k]; return '<button class="wchip' + (WOF === k ? ' on' : '') + '" data-wf="' + esc(k) + '"><span class="t1">WO ' + esc(k) + (isSeen(k) ? '' : '<span class="newt">NEW</span>') + '</span><span class="t2">' + (o.waiting === o.lines ? o.lines + (o.lines > 1 ? ' lines' : ' line') : o.waiting + ' of ' + o.lines + ' lines left') + (o.project ? ' - ' + esc(o.project) : '') + '</span><span class="t2">' + (o.by ? esc(o.by) + ' - ' : '') + esc(o.dt || '') + '</span>' + (woOf(k) ? '<span class="t2" title="' + esc(woTip(k)) + '"><span class="stp">' + esc(woOf(k).items.map(i => i.stage || 'not started')[0]) + '</span>' + (woEarliest(woOf(k)) ? ' dispatch ' + esc(woEarliest(woOf(k))) : '') + '</span>' : '') + '</button>' }).join('') +
+      (WOF ? '<button class="wchip all" data-wf="">Show all WOs</button>' : '') + '</div></div>'
+  }
+  function fpOf(v, row) { const c = CACHE[v], h = c ? c.r.h : (CUR === v ? H : null), d = c ? c.r.d : (CUR === v ? D : []); return fpFrom(h, (d || []).find(x => String(x[0]) === String(row))) }
+  function fpVals(v) { const o = {}; FPN.forEach(n => { if (v && n in v) o[n] = v[n] == null ? '' : String(v[n]) }); return o }
+  const DC = ['Product', 'Finish', 'Thickness', 'Size', 'Brand', 'Code'];
+  const mdet = r => DC.map(c => MATS.h.indexOf(c)).filter(i => i > 0).map(i => r[i + 1]).filter(x => x && x !== '-').join(' | ');
+  function openBatch(j, err) {
+    EDIT = null; $('#bfind').style.display = 'none'; $('#bbody').style.display = ''; $('#bt').textContent = 'New production WO'; j = j || { wo: '', project: '', woDt: '', pdd: '', lines: [] }; LINES = j.lines.map(l => ({ id: l.mat, qty: l.qty }));
+    const v = j.wo ? { 'WO#': j.wo, 'Project No': j.project, 'WO Dt': j.woDt, 'PDD Shutter': j.pdd } : null;
+    $('#bh').innerHTML = [['WO#', 't', 1], ['Project No', 't'], ['WO Dt', 'd'], ['PDD Shutter', 't']].map(f => field(f, v)).join('');
+    woHook(!j.wo); if (costOK() && !RATES) ratesGet().then(() => renderLines()); $('#be').textContent = err || ''; $('#bs').value = ''; $('#bq').value = ''; $('#br').classList.remove('on'); $('#bpt').hidden = true; $('#bpt').value = ''; renderLines(); $('#bm').style.display = 'flex';
+    /* a project's BOM: it is saved under the Project No; the WO No is given automatically when it is published */
+    if (j.wo && typeof isProjNo === 'function' && isProjNo(j.wo)) {
+      $('#bt').textContent = 'New BOM - Project ' + j.wo; const f = $('#bh [data-k="WO#"]'); if (f) { f.readOnly = true; const lb = f.parentNode.querySelector('label'); if (lb) lb.innerHTML = 'Project No <small class="wonx">WO No given on publish</small>' }
+      const pj = $('#bh [data-k="Project No"]'); if (pj) { pj.readOnly = true; pj.parentNode.style.display = 'none' } const bx = $('#bwoi'); if (bx) bx.style.display = 'none'
+    }
+    setTimeout(() => $('#bh input:not([readonly])')?.focus(), 50)
+  }
+  function renderLines() {
+    const ed = !!EDIT;
+    $('#bl').innerHTML = '<thead><tr><th>#</th><th>Material ID</th><th>Details</th>' + (ed ? '<th class="num">Issued</th>' : '') + '<th class="num">Order Qty</th>' + (costOK() && RATES ? '<th class="num">Rate</th><th class="num">Amount</th>' : '') + '<th></th></tr></thead><tbody>' + (LINES.length ? LINES.map((l, i) => '<tr><td>' + (i + 1) + '</td><td><span class="id">' + esc(l.id) + '</span>' + (ed && !l.row ? ' <span class="b g">new</span>' : '') + '</td><td style="white-space:normal">' + esc(mdet(MATID[l.id] || [])) + '</td>' + (ed ? '<td class="num">' + (l.issued || '-') + '</td>' : '') + '<td class="num"><input type="number" step="any" min="' + (l.issued || 0) + '" data-i="' + i + '" value="' + esc(l.qty ?? '') + '"></td>' + (costOK() && RATES ? (r => '<td class="num" title="' + esc(r ? r.src : 'No purchase rate or standard rate yet') + '">' + (r ? money(r.rate) : '-') + '</td><td class="num" data-amt="' + i + '">-</td>')(rateOf(l.id)) : '') + '<td><button class="ib" data-x="' + i + '" type="button"' + (l.issued > 0 ? ' disabled title="Already issued - cannot be removed"' : '') + '>&#10005;</button></td></tr>').join('') : '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:26px">Search above and click materials to add them - edit the Order Qty here.</td></tr>') + '</tbody>';
+    $('#bc').innerHTML = esc(LINES.length + ' / ' + MAXL + ' materials') + ' <span id="bcost" style="margin-left:10px"></span>'; bomCost(); $('#bsv').textContent = ed ? 'Save changes' : 'Save as draft' + (LINES.length ? ' (' + LINES.length + ' lines)' : '')
+  }
+  function toggleLine(id) { const i = LINES.findIndex(l => l.id === id); if (i >= 0) { if (LINES[i].issued > 0) { $('#be').textContent = LINES[i].id + ' is already issued and cannot be removed.'; return } LINES.splice(i, 1) } else if (LINES.length >= MAXL) { $('#be').textContent = 'Maximum ' + MAXL + ' materials per WO.'; return } else LINES.push({ id: id, qty: $('#bq').value || '' }); renderLines() }
+  function addAll() { let n = 0; for (const r of LASTM) { if (LINES.length >= MAXL) { $('#be').textContent = 'Maximum ' + MAXL + ' materials per WO - added ' + n + ' of ' + LASTM.length + ' matches.'; break } if (!LINES.some(l => l.id === r[1])) { LINES.push({ id: r[1], qty: $('#bq').value || '' }); n++ } } renderLines(); bsearch() }
+  function bsearch() {
+    const q = $('#bs').value.trim().toLowerCase(), box = $('#br'); if (!q) { box.classList.remove('on'); LASTM = []; return }
+    const tk = q.split(/\s+/); LASTM = []; for (let i = 0; i < MIDX.length; i++) { const s = MIDX[i]; if (tk.every(x => s.indexOf(x) >= 0)) LASTM.push(MATS.d[i]) }
+    box.innerHTML = (LASTM.length > 1 ? '<div class="ri" data-all="1" style="font-weight:700;color:var(--brand)">+ Add all ' + LASTM.length + ' matches</div>' : '') + LASTM.slice(0, 30).map(r => '<div class="ri' + (LINES.some(l => l.id === r[1]) ? ' in' : '') + '" data-id="' + esc(r[1]) + '"><span class="id">' + esc(r[1]) + '</span><span>' + esc(mdet(r)) + '</span></div>').join('') + (LASTM.length > 30 ? '<div class="ri"><small>Showing 30 of ' + LASTM.length + ' - refine the search or add all</small></div>' : '') || '<div class="ri"><small>No match</small></div>'; box.classList.add('on')
+  }
+  function openEditWo(wo) {
+    try { woSeen(String(wo)) } catch (e) { } EDIT = null; LINES = []; $('#bt').textContent = 'Edit WO'; $('#bfe').textContent = ''; $('#bbody').style.display = 'none'; $('#bfind').style.display = 'block'; $('#bm').style.display = 'flex';
+    const i = CACHE.prod ? CACHE.prod.r.h.indexOf('WO#') + 1 : 0; $('#wolist').innerHTML = i ? [...new Set(CACHE.prod.r.d.filter(r => !r.job).map(r => r[i]))].map(x => '<option value="' + esc(x) + '">').join('') : '';
+    $('#bwo').value = wo || ''; setTimeout(() => { $('#bwo').focus(); if (wo) loadWo() }, 30)
+  }
+  async function loadWo() {
+    const wo = $('#bwo').value.trim(), e = $('#bfe'); if (!wo) { e.textContent = 'Enter a WO#.'; return }
+    if (SAVEQ.some(j => j.wo === wo)) { e.textContent = 'WO ' + wo + ' is still saving - wait a moment.'; return }
+    const b = $('#bgo'); b.classList.add('spin'); b.disabled = true; e.textContent = '';
+    try {
+      const r = await run('api_wo', wo); if (!r.lines.length) throw new Error('WO ' + wo + ' was not found in BOM.');
+      const hd0 = { project: String(r.project || '').trim(), woDt: toISO(r.woDt), pdd: String(r.pdd || '').trim() };
+      EDIT = { wo: wo, orig: r.lines, hd0: hd0 }; LINES = r.lines.map(l => ({ id: l.mat, qty: l.qty, row: l.row, issued: l.issued })); showEditor(hd0)
+    } catch (x) { e.textContent = x.message } b.classList.remove('spin'); b.disabled = false
+  }
+  function showEditor(hd) {
+    $('#bfind').style.display = 'none'; $('#bbody').style.display = ''; $('#bt').textContent = 'Edit WO ' + EDIT.wo;
+    const v = { 'WO#': EDIT.wo, 'Project No': hd.project, 'WO Dt': hd.woDt, 'PDD Shutter': hd.pdd };
+    $('#bh').innerHTML = [['WO#', 't', 1], ['Project No', 't'], ['WO Dt', 'd'], ['PDD Shutter', 't']].map(f => field(f, v)).join(''); $('#bh [data-k="WO#"]').readOnly = true; woHook(false); if (costOK()) ratesGet().then(() => { if ($('#bm').style.display === 'flex') renderLines() });
+    $('#be').textContent = ''; $('#bs').value = ''; $('#bq').value = ''; $('#br').classList.remove('on'); $('#bpt').hidden = true; renderLines(); $('#bm').style.display = 'flex'
+  }
+  $('#bgo').onclick = loadWo;
+  function syncUI() {
+    const p = $('#sync'), n = SAVEQ.length + (SAVING ? 0 : 0); p.classList.toggle('bad', !n && FAILED.length > 0);
+    if (n) { p.style.display = 'inline-flex'; p.innerHTML = '<i class="spn"></i>Saving ' + n + ' WO' + (n > 1 ? 's' : '') + '...' }
+    else if (FAILED.length) { p.style.display = 'inline-flex'; p.textContent = FAILED.length + ' WO failed - click to fix' } else p.style.display = 'none'
+  }
+  function addPending(j) {
+    const c = CACHE.prod; if (!c) return;
+    if (j.edit) { const q = c.r.h.indexOf('Order Qty') + 1, rm = new Set(j.del); j.upd.forEach(k => { const r = c.r.d.find(x => x[0] === k.row); if (r && q) r[q] = String(k.qty) }); for (let i = c.r.d.length - 1; i >= 0; i--)if (rm.has(c.r.d[i][0])) c.r.d.splice(i, 1) }
+    const m = MATS.h, vals = { 'WO#': j.wo, 'Project No': j.project, 'WO Dt': j.woDt, 'PDD Shutter': j.pdd, 'Stock Check': 'Saving...', 'WO Status': 'Draft', 'Created by': ME.u };
+    (j.edit ? j.add : j.lines).forEach(l => { const mr = MATID[l.mat] || [], row = [-(++PID)].concat(c.r.h.map(h => h === 'Material ID' ? l.mat : h === 'Order Qty' ? String(l.qty) : h in vals ? vals[h] : m.indexOf(h) > 0 ? (mr[m.indexOf(h) + 1] || '') : '')); row.job = j; c.r.d.push(row) });
+    if (CUR === 'prod') { H = c.r.h; D = c.r.d; if (!j.edit || j.add.length) page = 1e9; draw() }
+  }
+  function removePending(j) { if (!CACHE.prod) return; const d = CACHE.prod.r.d; for (let i = d.length - 1; i >= 0; i--)if (d[i].job === j) d.splice(i, 1) }
+  async function pump() {
+    if (SAVING) return; SAVING = true;
+    while (SAVEQ.length) {
+      const j = SAVEQ[0]; syncUI();
+      try {
+        await runT({ s: 'BOM', a: j.edit ? 'Edit WO' : 'New WO (' + ((j.lines || []).length) + ' lines)' }, j.edit ? 'api_prodWoSave' : 'api_prodBatch', j.edit ? { wo: j.wo, upd: j.upd, del: j.del, add: j.add, chg: j.chg, hdr: j.hdr } : { wo: j.wo, project: j.project, woDt: j.woDt, pdd: j.pdd, lines: j.lines }); SAVEQ.shift(); toast(j.edit ? 'WO ' + j.wo + ' changes saved' : 'WO ' + j.wo + ' saved as a draft (' + j.lines.length + ' lines) - click Publish to share it');
+        removePending(j); CALC.forEach(x => delete CACHE[x]);
+        try { const r = await run('api_list', 'prod', true), keep = (CACHE.prod ? CACHE.prod.r.d : []).filter(x => x.job); keep.forEach(x => r.d.push(x)); CACHE.prod = { r: r, t: Date.now() }; if (CUR === 'prod') { H = r.h; D = r.d; HIDE = r.hide || []; draw() } } catch (e) { delete CACHE.prod }
+      }
+      catch (e) { SAVEQ.shift(); removePending(j); if (j.edit) { delete CACHE.prod; if (CUR === 'prod') go('prod', true) } j.err = e.message; FAILED.push(j); toast('WO ' + j.wo + ' failed: ' + e.message, 1); if (CUR === 'prod' && CACHE.prod) { H = CACHE.prod.r.h; D = CACHE.prod.r.d; draw() } }
+    }
+    SAVING = false; syncUI()
+  }
+
+  /* ---------- BOM opens light: Published / Draft tabs with one card per WO; the lines of a WO show when its card is clicked ----------
+     Cards come from a small summary (kept in this browser too), so they show at once - the full list keeps loading behind them. */
+  let BTAB = 'p', BOMSUM = null, BSUMT = 0;
+  try { const c = JSON.parse(localStorage.getItem('jaroi_bomsum') || 'null'); if (c && Array.isArray(c.l)) BOMSUM = c } catch (e) { }
+  function bomSumOf(h, d) {
+    const ix = n => h.indexOf(n) + 1, w = ix('WO#'), st = ix('WO Status'), a = ix('Action Status'), q = ix('Issued Qty'), o = ix('Order Qty'), pj = ix('Project No'), dt = ix('Date'), by = ix('Created by'), m = {}; if (!w) return [];
+    (d || []).forEach(r => {
+      const k = String(r[w]).trim(); if (!k) return; const dr = st && /^draft$/i.test(String(r[st]).trim()), id = (dr ? 'd:' : 'p:') + k;
+      const x = m[id] || (m[id] = { wo: k, s: dr ? 'd' : 'p', n: 0, left: 0, wait: 0, project: pj ? String(r[pj] || '') : '', dt: dt ? String(r[dt] || '') : '', by: by ? String(r[by] || '') : '' });
+      x.n++; const iss = q ? Number(r[q]) || 0 : 0, ord = o ? Number(r[o]) || 0 : 0; if (iss < ord || r.job) x.left++; if (a && !String(r[a]).trim() && !(iss > 0)) x.wait++; if (!x.project && pj) x.project = String(r[pj] || '')
+    });
+    return Object.values(m)
+  }
+  function bomSumGet() { return run('api_bomSum').then(r => { BOMSUM = r; try { localStorage.setItem('jaroi_bomsum', JSON.stringify(r)) } catch (e) { } if (CUR === 'prod' && !WOF && !CACHE.prod) bomGridPaint(); return r }).catch(() => { }) }
+  function bomSync() { if (CACHE.prod && CUR === 'prod' && D !== CACHE.prod.r.d) { H = CACHE.prod.r.h; D = CACHE.prod.r.d; HIDE = CACHE.prod.r.hide || [] } }
+  function bomList() { if (CACHE.prod && CUR === 'prod') { bomSync(); const L = bomSumOf(H, D); if (Date.now() - BSUMT > 30000) { BSUMT = Date.now(); BOMSUM = { at: Date.now(), l: L }; try { localStorage.setItem('jaroi_bomsum', JSON.stringify(BOMSUM)) } catch (e) { } } return L } return BOMSUM ? BOMSUM.l : null }
+  function bomCard(x) {
+    const dr = x.s === 'd', me = String(ME && ME.u || '').toLowerCase(), wo = typeof woOf === 'function' && !dr ? woOf(x.wo) : null;
+    const linesTxt = x.left && x.left < x.n ? x.left + ' of ' + x.n + ' lines left' : x.n + (x.n > 1 ? ' lines' : ' line');
+    return '<div class="bcard' + (dr ? ' dr' : '') + '" data-bwf="' + esc(x.wo) + '" role="button" tabindex="0" title="Show the lines of ' + esc(woN(x.wo)) + '">' +
+      '<div class="t1">' + esc(woN(x.wo)) + (dr && isProjNo(x.wo) ? ' <small class="wonx">WO No on publish</small>' : '') + (!dr && invMode() && x.wait && typeof isSeen === 'function' && !isSeen(x.wo) ? '<span class="newt">NEW</span>' : '') + '</div>' +
+      '<div class="t2">' + linesTxt + (x.project && x.project !== x.wo ? ' - ' + esc(x.project) : '') + '</div>' +
+      '<div class="t2">' + (x.by ? esc(dr && x.by.toLowerCase() === me ? 'you' : x.by) + ' - ' : '') + esc(x.dt || '') + '</div>' +
+      '<div class="t3">' + (wo && wo.items && wo.items.length ? '<span class="stp" title="' + esc(typeof woTip === 'function' ? woTip(x.wo) : '') + '">' + esc(wo.items.map(i => i.stage || 'not started')[0]) + '</span>' : '') +
+      (!dr && x.wait ? '<span class="stp warn">' + x.wait + ' not started</span>' : '') + (!dr && !x.left ? '<span class="stp ok">All issued</span>' : '') +
+      (dr ? '<span class="bacts">' + (CFG.prod && CFG.prod.ce !== 0 ? '<button type="button" class="ib" data-dedit="' + esc(x.wo) + '">Edit</button>' : '') + '<button type="button" class="ib" data-pdf="' + esc(x.wo) + '">PDF</button><button type="button" class="ib p" data-pub="' + esc(x.wo) + '">Publish</button></span>' : '') + '</div></div>'
+  }
+  function bomGridHtml(L) {
+    const pub = L.filter(x => x.s === 'p'), dr = L.filter(x => x.s === 'd'), q = String(Q || '').toLowerCase().trim(), fit = x => !q || [x.wo, x.project, x.by, woN(x.wo)].join(' ').toLowerCase().includes(q);
+    const iso = x => String(toISO(x.dt) || ''); const A = (BTAB === 'd' ? dr : pub).filter(fit).sort((a, b) => iso(b).localeCompare(iso(a)) || String(b.wo).localeCompare(String(a.wo), undefined, { numeric: true }));
+    const waitN = pub.filter(x => x.wait).length;
+    return '<div class="btabs" role="tablist"><button type="button" role="tab" data-btab="p" class="' + (BTAB === 'p' ? 'on' : '') + '" aria-selected="' + (BTAB === 'p') + '">Published BOMs <span>' + pub.length + '</span></button><button type="button" role="tab" data-btab="d" class="' + (BTAB === 'd' ? 'on' : '') + '" aria-selected="' + (BTAB === 'd') + '">Draft BOMs <span class="' + (dr.length ? 'hot' : '') + '">' + dr.length + '</span></button>' +
+      '<small>' + (BTAB === 'd' ? 'Shared with the BOM team - edit, PDF or publish. Click a card to see its lines.' : 'Click a WO to see its lines' + (invMode() && waitN ? ' - ' + waitN + ' WO' + (waitN > 1 ? 's' : '') + ' waiting for inventory' : '') + '.') + '</small></div>' +
+      (A.length ? '<div class="bgrid">' + A.map(bomCard).join('') + '</div>' : '<div class="empty">' + (q ? 'No BOM matches "' + esc(Q) + '".' : BTAB === 'd' ? 'No draft BOMs.' : 'No published BOMs yet.') + '</div>')
+  }
+  function bomGridPaint() { const L = bomList(); if (!L) return false; $('#view').innerHTML = (typeof bomPendBar === 'function' ? bomPendBar() : '') + bomGridHtml(L); return true }
+  MODHOOK.prod = Object.assign(MODHOOK.prod || {}, {
+    /* the cards instead of the 5,000-line table; a search that matches no card searches the lines instead */
+    draw() {
+      if (WOF) return false; const L = bomList(); if (!L) return false; const q = String(Q || '').trim(); if (q && !L.some(x => [x.wo, x.project, x.by].join(' ').toLowerCase().includes(q.toLowerCase()))) return false;
+      $('#view').innerHTML = (typeof bomPendBar === 'function' ? bomPendBar() : '') + bomGridHtml(L); try { reqTools() } catch (e) { } return true
+    },
+    /* opening BOM before the full list is here: the cards from the summary, at once */
+    early() { bomSumGet(); return bomGridPaint() },
+    top() { return WOF ? '<div class="bback"><button type="button" class="btn" data-bwf="">&#8592; All BOMs</button><b>' + esc(woN(WOF)) + '</b><small>' + (CACHE.prod ? '' : 'loading the rest of BOM in the background...') + '</small></div>' : '' }
+  });
+  document.addEventListener('click', e => {
+    if (CUR !== 'prod') return; const t = e.target;
+    const tb = t.closest && t.closest('[data-btab]'); if (tb) { BTAB = tb.dataset.btab; WOF = ''; draw(); return }
+    const c = t.closest && t.closest('[data-bwf]'); if (!c || t.closest('button:not([data-bwf])')) return; const k = c.dataset.bwf; WOF = k; page = 1; try { if (k) woSeen(k) } catch (x) { }
+    if (!k || CACHE.prod) { bomSync(); draw(); return }
+    /* the full list is still on its way: fetch only this WO's lines */
+    $('#view').innerHTML = '<div class="bback"><button type="button" class="btn" data-bwf="">&#8592; All BOMs</button><b>' + esc(woN(k)) + '</b><small>Loading lines...</small></div>' + skel();
+    run('api_prodRows', k).then(r => { if (CUR === 'prod' && WOF === k && !CACHE.prod) { H = r.h; D = r.d; HIDE = r.hide || []; draw() } }).catch(er => toast('Could not load ' + woN(k), 1, { desc: er.message }))
+  });
+  document.addEventListener('keydown', e => { if (CUR === 'prod' && e.key === 'Enter' && e.target.matches && e.target.matches('.bcard')) e.target.click() });
+</script>
+<style>
+  .btabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    flex-wrap: wrap
+  }
+
+  .btabs button {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 99px;
+    padding: 7px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px
+  }
+
+  .btabs button.on {
+    background: var(--accent);
+    color: var(--accentFg);
+    border-color: var(--accent)
+  }
+
+  .btabs button span {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 7px;
+    border-radius: 99px;
+    background: var(--panel2);
+    color: var(--muted);
+    line-height: 18px
+  }
+
+  .btabs button.on span {
+    background: color-mix(in srgb, var(--accentFg) 22%, transparent);
+    color: var(--accentFg)
+  }
+
+  .btabs button span.hot {
+    background: var(--st-warn);
+    color: #fff
+  }
+
+  .btabs small {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: 6px
+  }
+
+  .bgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px
+  }
+
+  .bcard {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 11px 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+    outline: none
+  }
+
+  .bcard:hover,
+  .bcard:focus-visible {
+    border-color: var(--muted);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .07);
+    transform: translateY(-1px)
+  }
+
+  .bcard.dr {
+    border-style: dashed
+  }
+
+  .bcard .wonx {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--st-info)
+  }
+
+  .bcard .t1 {
+    font-weight: 700;
+    font-size: 14.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap
+  }
+
+  .bcard .t2 {
+    font-size: 12.5px;
+    color: var(--muted)
+  }
+
+  .bcard .t3 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+    align-items: center
+  }
+
+  .bcard .stp {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--panel2);
+    border: 1px solid var(--line)
+  }
+
+  .bcard .stp.warn {
+    color: var(--st-warn);
+    border-color: color-mix(in srgb, var(--st-warn) 35%, transparent);
+    background: color-mix(in srgb, var(--st-warn) 9%, transparent)
+  }
+
+  .bcard .stp.ok {
+    color: var(--st-ok);
+    border-color: color-mix(in srgb, var(--st-ok) 35%, transparent);
+    background: color-mix(in srgb, var(--st-ok) 9%, transparent)
+  }
+
+  .bcard .bacts {
+    display: flex;
+    gap: 5px;
+    width: 100%;
+    margin-top: 4px
+  }
+
+  .bcard .bacts .ib {
+    flex: 1
+  }
+
+  .bback {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px
+  }
+
+  .bback b {
+    font-size: 15px
+  }
+
+  .bback small {
+    color: var(--muted)
+  }
+</style>

@@ -1,0 +1,1375 @@
+<!-- SalesUI.html - Sales screens: Proforma Invoice (furniture / doors), image editor, PI PDF.
+     Code.gs adds it to the page. Its own script block, so an error here cannot stop the other screens. -->
+<style>
+  .pikspec {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 6px 0 10px
+  }
+
+  @media(max-width:900px) {
+    .pikspec {
+      grid-template-columns: 1fr 1fr
+    }
+  }
+
+  .pik input {
+    min-width: 0 !important
+  }
+
+  .pik input.pikfl {
+    width: 66px !important
+  }
+
+  .pik input[data-f="room"] {
+    width: 120px !important
+  }
+
+  .pik input[data-f="product"] {
+    width: 175px !important
+  }
+
+  .pik input.pikcd {
+    width: 64px !important
+  }
+
+  .pik input.pikun {
+    width: 72px !important
+  }
+
+  .pik input.q {
+    width: 86px !important
+  }
+
+  .pik textarea {
+    min-width: 200px
+  }
+
+  .pik tr.pikt td {
+    background: var(--bg);
+    font-weight: 600;
+    font-size: 12.5px
+  }
+
+  .pikadd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px
+  }
+
+  .pikadd span {
+    font-size: 13px;
+    color: var(--mut)
+  }
+
+  .pikadd select {
+    width: auto
+  }
+
+  .pikhw {
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 12px
+  }
+
+  .pikhw summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px
+  }
+
+  .pikhw summary small {
+    font-weight: 400;
+    color: var(--mut)
+  }
+
+  #pikhw {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 10px
+  }
+
+  .pikhwt>b {
+    font-size: 12.5px;
+    display: block;
+    margin-bottom: 4px
+  }
+
+  .pikhwt table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px
+  }
+
+  .pikhwt th {
+    font-size: 11px;
+    color: var(--mut);
+    text-align: left;
+    padding: 3px
+  }
+
+  .pikhwt td {
+    padding: 2px 3px
+  }
+
+  .pikhwt input {
+    width: 100%;
+    padding: 4px 6px;
+    font-size: 12.5px;
+    min-width: 0 !important
+  }
+
+  .pikhwt td:nth-child(1) {
+    width: 46%
+  }
+
+  .pikhwt td:nth-child(2) {
+    width: 18%
+  }
+
+  .pikhwt input.q {
+    width: 64px !important
+  }
+
+  .pikhwt td:nth-child(3) input {
+    width: 84px !important
+  }
+
+  .picov {
+    margin-top: 10px;
+    font-size: 13px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap
+  }
+
+  .picov small {
+    color: var(--mut)
+  }
+
+  .pihd {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap
+  }
+
+  .pil th .pihd input[type=checkbox] {
+    width: 13px !important;
+    min-width: 0 !important;
+    height: 13px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex: none;
+    border-radius: 3px;
+    accent-color: var(--accent);
+    box-shadow: none
+  }
+
+  .pil th .pihd {
+    display: flex !important;
+    width: max-content !important
+  }
+
+  #pilb textarea[data-f="size"] {
+    resize: vertical
+  }
+
+  .pibkb {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border: 1px dashed var(--line);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap
+  }
+
+  .pibkb:hover {
+    color: var(--text);
+    border-color: var(--muted)
+  }
+
+  .pibkb.on {
+    border-style: solid;
+    background: var(--accent2);
+    color: var(--text)
+  }
+
+  #pibF .wlines {
+    max-height: 70vh
+  }
+
+  #pilb input[readonly][data-f="rate"] {
+    background: var(--panel2);
+    font-weight: 600
+  }
+
+  .pibk>td {
+    padding-top: 0 !important;
+    background: var(--panel)
+  }
+
+  .pibkw {
+    max-width: 720px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--panel2);
+    margin: 2px 0 8px
+  }
+
+  .pibkh {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px
+  }
+
+  .pibkh b {
+    font-size: 12.5px
+  }
+
+  .pibkh small {
+    font-size: 11px;
+    color: var(--muted)
+  }
+
+  .pibkw table {
+    width: 100%
+  }
+
+  .pibkw th {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: left;
+    padding: 2px 4px
+  }
+
+  .pibkw td {
+    padding: 3px 4px
+  }
+
+  .pibkw td:first-child input {
+    width: 100%;
+    min-width: 180px
+  }
+
+  .pibkw .q {
+    width: 110px !important;
+    min-width: 110px
+  }
+
+  .pibkf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--muted)
+  }
+
+  .pibkf b {
+    color: var(--text);
+    font-size: 14px;
+    margin-left: 6px
+  }
+
+  .pimw {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 2px 0 10px;
+    padding: 8px 10px;
+    border: 1px dashed var(--line);
+    border-radius: 10px
+  }
+
+  .pimw.need {
+    border-color: var(--st-bad, #C62828)
+  }
+
+  .pimw>span {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted)
+  }
+
+  .pimw small {
+    font-size: 11px;
+    color: var(--muted)
+  }
+
+  .pimw .chip {
+    padding: 6px 12px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px
+  }
+
+  .pimw .chip .pick {
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    display: inline-grid;
+    place-items: center
+  }
+
+  .pimw .chip.on .pick {
+    border-color: currentColor
+  }
+
+  .pimw .chip.on .pick::after {
+    content: '';
+    width: 6px;
+    height: 3px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg) translate(1px, -1px)
+  }
+
+  .pirqd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 2px;
+    width: 100%
+  }
+
+  .pirqdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 260px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--panel);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+  }
+
+  .pirqdf:hover {
+    border-color: var(--muted)
+  }
+</style>
+<script>
+  let PIF = null, PIL = [], PIDEF = null, PTS = [], PICH = [], PICHK = [], PIMW = [];
+  /* Millworks = the 'Kitchen' PI type; the sales person ticks what it is for: Kitchen, Wardrobe and / or Vanity */
+  const PI_MW = ['Kitchen', 'Wardrobe', 'Vanity'];
+  function piMwOf(o, lines) {
+    const a = String(o['Millworks'] || '').split(/[,+\/]/).map(x => x.trim().toLowerCase()); let m = PI_MW.filter(x => a.indexOf(x.toLowerCase()) >= 0);
+    if (!m.length && o['PI No']) { const R = (lines || []).filter(piIsK).map(l => String(l.room || '').toUpperCase()); m = PI_MW.filter(x => R.some(r => r.indexOf(x.toUpperCase().slice(0, 5)) >= 0)); if (!m.length) m = PI_MW.slice() } return m
+  }
+  function piMwLab(m) { m = m || PIMW; return 'Millworks' + (m.length ? ' - ' + m.join(' / ') : '') }
+  function piKRooms() { const m = PIMW.map(x => x.toUpperCase()); return m.length ? m : PI_KROOMS }
+  function piMwChips() { return '<div class="pimw" id="pimw"><span>For <b class="req">*</b></span>' + PI_MW.map(x => '<button type="button" class="chip' + (PIMW.indexOf(x) >= 0 ? ' on' : '') + '" data-pmw="' + x + '" aria-pressed="' + (PIMW.indexOf(x) >= 0) + '">' + x + '<i class="pick"></i></button>').join('') + '<small>tick one or more - only these rooms can be added</small></div>' }
+  function piMwSet(x) {
+    const i = PIMW.indexOf(x); if (i >= 0) PIMW.splice(i, 1); else PIMW = PI_MW.filter(y => y === x || PIMW.indexOf(y) >= 0);
+    const R = piKRooms(), opt = R.map(r => '<option>' + r + '</option>').join(''); const rm = $('#pikrm'); if (rm) rm.innerHTML = opt; const dl = $('#pikdrm'); if (dl) dl.innerHTML = R.map(r => '<option value="' + r + '">').join('');
+    if (PIMW.length) PIL.forEach(l => { if (piIsK(l) && R.indexOf(String(l.room || '').toUpperCase()) < 0 && !piNum(l.qty) && !piNum(l.rate) && !String(l.finish || '').trim()) l.room = R[0] });
+    const w = $('#pimw'); if (w) w.outerHTML = piMwChips(); const h = $('#pibK .piblkh b'); if (h) h.textContent = piMwLab(); piLines()
+  }
+  const PIIMG = {}, PIUP = {};
+  const piNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[,\s₹]/g, '')); return isNaN(n) ? 0 : n };
+  const piPct = (v, base) => { v = String(v == null ? '' : v).replace(/[,\s₹]/g, ''); if (!v) return 0; const m = /^(\d+(?:\.\d+)?)%$/.exec(v); if (m) return Math.round(base * +m[1]) / 100; return /^\d+(\.\d+)?$/.test(v) ? +v : NaN };
+  function piMoney(lines, ch) {
+    let fur = 0; lines.forEach(l => fur += r2(piNum(l.qty) * piNum(l.rate))); fur = r2(fur);
+    const cart = piPct(ch.cartage, fur), inst = piPct(ch.installation, fur), pack = piPct(ch.packing, fur), tot = r2(fur + (cart || 0) + (inst || 0) + (pack || 0)), tax = piPct(ch.taxes, tot);
+    return { fur, cart, inst, pack, tot, tax, grand: r2(tot + (tax || 0)) }
+  }
+  function piDoor(l) {
+    const h = piNum(l.h), w = piNum(l.w), da = String(l.da == null ? '' : l.da).trim() === '' ? r2(h * w) : piNum(l.da), fa = String(l.fa == null ? '' : l.fa).trim() === '' ? r2(h + h + w) : piNum(l.fa);
+    const dp = r2(da * piNum(l.dr)), fp = r2(fa * piNum(l.fr)), amt = r2(dp + fp); return { da, fa, dp, fp, amt, tot: r2(amt * piNum(l.qty)) }
+  }
+  function piChgD(v, base, doors) {
+    v = String(v == null ? '' : v).replace(/[,\s₹]/g, '').toLowerCase(); if (!v || v === '-') return 0; let m = /^(\d+(?:\.\d+)?)\/(door|doors|pc|pcs|nos)$/.exec(v); if (m) return r2(+m[1] * doors);
+    m = /^(\d+(?:\.\d+)?)[*x](\d+(?:\.\d+)?)$/.exec(v); if (m) return r2(+m[1] * +m[2]); return piPct(v, base)
+  }
+  const piIsD = l => !!l && l.k !== 'K' && l.k !== 'F' && (l.k === 'D' || l.sec != null || l.unit != null), piHas = t => PTS.indexOf(t) >= 0, piList = () => piHas('Doors');
+  function piTypes(v) { const a = (Array.isArray(v) ? v : String(v || '').split(/[+,]/)).map(x => String(x).trim()); return ['Furniture', 'Doors', 'Kitchen'].filter(x => a.indexOf(x) >= 0) }
+  const PI_TLAB = { Kitchen: 'Millworks' }, piKw = () => piHas('Kitchen'), piIsK = l => !!l && l.k === 'K';
+  function piKey(x) { return String(x).replace(/^\s*[#*•\-]+\s*/, '').trim().toLowerCase().replace(/[.\s]+$/, '') }
+  function piMergeLines(a, b) { const seen = {}, out = [];[a, b].forEach(t => String(t || '').split('\n').forEach(x => { const k = piKey(x); if (!k || seen[k]) return; seen[k] = 1; out.push(x.trim()) })); return out.join('\n') }
+  function piMergeTerms(a, b) {
+    const secs = [], by = {};[a, b].forEach(t => {
+      let cur = null; String(t || '').split('\n').forEach(x => {
+        const r = x.trim(); if (!r) return; const hd = !/^[#*•\-]/.test(r) && r === r.toUpperCase() && /[A-Z]/.test(r);
+        if (hd) { const k = 'h:' + r.toLowerCase(); cur = by[k]; if (!cur) { cur = by[k] = { h: r, it: [], seen: {} }; secs.push(cur) } return }
+        if (!cur) { cur = by['h:']; if (!cur) { cur = by['h:'] = { h: '', it: [], seen: {} }; secs.unshift(cur) } }
+        const k = piKey(r); if (!cur.seen[k]) { cur.seen[k] = 1; cur.it.push(r) }
+      })
+    });
+    return secs.map(x => (x.h ? [x.h] : []).concat(x.it).join('\n')).join('\n\n')
+  }
+  function piDefFor(ts) { const d = PIDEF || {}, dd = d.doors || {}, k = d.kitchen || {}; if (!ts.length) return { points: '', terms: '' }; if (ts.indexOf('Kitchen') >= 0) { const o = ts.filter(x => x !== 'Kitchen'); if (!o.length) return { points: k.points || '', terms: k.terms || '' }; const a = piDefFor(o); return { points: piMergeLines(a.points, k.points), terms: piMergeTerms(a.terms, k.terms) } } if (ts.length === 1) return ts[0] === 'Doors' ? { points: dd.points || '', terms: dd.terms || '' } : { points: d.points || '', terms: d.terms || '' }; return { points: piMergeLines(d.points, dd.points), terms: piMergeTerms(d.terms, dd.terms) } }
+  function piChgDef(ts) { const L = (((PIDEF || {}).doors || {}).charges || []).map(c => Object.assign({}, c)); if (ts.indexOf('Furniture') >= 0) { const i = L.findIndex(c => /CARTAGE/.test(c.l)); L.splice(i < 0 ? L.length : i, 0, { l: 'INSTALLATION OF FURNITURE', v: '' }) } return L }
+  function piMoneyD(lines, ch) {
+    let furn = 0, door = 0, doors = 0; (lines || []).forEach(l => { if (!piIsD(l)) furn += r2(piNum(l.qty) * piNum(l.rate)); else if (l.sec == null) { door += piDoor(l).tot; doors += piNum(l.qty) } }); furn = r2(furn); door = r2(door); const fur = r2(furn + door);
+    let add = 0; const list = (ch.list || []).map(c => { const a = piChgD(c.v, fur, doors); add += isNaN(a) ? 0 : a; return a }); const tot = r2(fur + add), tax = piPct(ch.taxes, tot);
+    return { fur, furn, door, doors, list, cart: 0, inst: 0, pack: 0, tot, tax, grand: r2(tot + (tax || 0)), bad: list.some(isNaN) || isNaN(tax) }
+  }
+  function piSecs(lines) { const out = []; let cur = null; (lines || []).forEach((l, i) => { if (!piIsD(l)) return; if (l.sec != null) { cur = { t: l.sec, i: i, tot: 0, q: 0 }; out.push(cur) } else if (cur) { cur.tot += piDoor(l).tot; cur.q += piNum(l.qty) } }); return out }
+  const PI_TICO = { Furniture: 'M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3|M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z|M4 18v2|M20 18v2', Kitchen: 'M4 3h16v18H4z|M4 9h16|M9 6h2|M9 13v4|M15 13v4', Doors: 'M13 4h3a2 2 0 0 1 2 2v14|M2 20h3|M13 20h9|M10 12v.01|M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z' };
+  function piIco(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PI_TICO[k].split('|').map(d => '<path d="' + d + '"/>').join('') + '</svg>' }
+  function piRowObj(r) { const o = {}; H.forEach((h, i) => o[h] = r[i + 1]); return o }
+  function piParse(s, d) { try { return s ? JSON.parse(s) : d } catch (e) { return d } }
+  async function piDefaults() { if (!PIDEF) PIDEF = await run('api_piDefaults'); return PIDEF }
+  /* PIINQ = the CRM lead this PI belongs to (Inquiry ID). Set when the PI is made from a lead; kept on edit. */
+  let PIINQ = '';
+  async function openPiForm(pi, pre) {
+    let def; try { def = await piDefaults() } catch (e) { toast('Could not open the PI form', 1, { desc: e.message }); return }
+    const r = pi ? D.find(x => String(x[H.indexOf('PI No') + 1]) === String(pi)) : null, o = r ? piRowObj(r) : {};
+    PIF = pi || null; PIINQ = pre && pre.inq ? String(pre.inq) : String(o['Inquiry ID'] || ''); PTS = pi ? piTypes(o['PI type'] || 'Furniture') : []; PIL = piParse(o['Lines'], []).map(l => Object.assign({}, l, Array.isArray(l.more) ? { more: l.more.map(m => Object.assign({}, m)) } : {})); PIMW = piMwOf(o, PIL);
+    if (!PIL.some(l => !piIsD(l) && !piIsK(l))) PIL.unshift({ k: 'F', product: '', desc: '', size: '', qty: '', rate: '' }); if (!PIL.some(piIsD)) PIL = PIL.concat(piDoorStart()); if (piKw() && !PIL.some(piIsK)) PIL = PIL.concat(piKStart());
+    const C0 = piParse(o['Charges'], null) || {}, KC0 = piKw() ? (piKo() ? C0 : C0.kc || {}) : null; piKInit(KC0);
+    const ch = piList() ? Object.assign({ list: [], taxes: '18%' }, C0) : piKo() || !o['Charges'] ? { cartage: '', installation: '', packing: '5%', taxes: '18%' } : C0, kch = Object.assign({ list: [], taxes: '', sdisc: '', tdisc: '' }, KC0 || {});
+    PICH = piList() ? (ch.list || []).map(c => Object.assign({}, c)) : []; PICHK = piKw() ? (kch.list || []).map(c => Object.assign({}, c)) : [];
+    const DF = piDefFor(PTS);
+    /* versions: a PI that was sent (or accepted) is kept as it is - the next save makes the next version */
+    const V = Number(o['Version']) || 1, ST = o['Status'] || '', SENT = !!pi && (ST === 'Sent to client' || ST === 'Accepted'), LOCK = !!pi && ST === 'Accepted' && !ME.m.includes('Admin');
+    const vnote = val => '<label class="f"><span>What did the client ask to change? <small style="color:var(--mut)">(kept with this version)</small></span><textarea data-k="note" rows="2" placeholder="e.g. Sofa 7 ft instead of 6 ft, add 2 doors, kitchen shutters in acrylic">' + esc(val || '') + '</textarea></label>';
+    const VB = !pi ? '' : '<div class="piver' + (LOCK ? ' lock' : SENT ? ' nv' : '') + '" style="grid-column:1/-1">' + (LOCK ? '<b>v' + V + ' was accepted by the client - final version.</b><span>Only an Admin can change it.</span>' :
+      SENT ? '<b>v' + V + ' was ' + (ST === 'Accepted' ? 'accepted by' : 'sent to') + ' the client.</b><span>Saving keeps v' + V + ' as your reference copy and makes <b>v' + (V + 1) + '</b>.</span>' + vnote(pre && pre.note || '') + '<label class="pisame"><input type="checkbox" id="pisame"> Small fix only - keep it as v' + V + ' (no new version)</label>' :
+        V > 1 ? '<b>Working on v' + V + '</b><span>Not sent yet - changes stay in v' + V + '. Set the status to "Sent to client" when you send it.</span>' + vnote(o['Change note']) :
+          '<b>v1</b><span>Set the status to "Sent to client" when you send it - after that each change is saved as a new version (v2, v3 ...).</span>') + (V > 1 ? '<button type="button" class="lnk" id="piverl">See all versions</button>' : '') + '</div>';
+    const VB2 = pi && CFG.pis && CFG.pis.ce === 0 ? '<div class="piver lock" style="grid-column:1/-1"><b>View only</b><span>You can open PIs and make their PDF, but not change them. Ask the Admin to tick "Edit" for Proforma Invoice in Users.</span></div>' : '';
+    $('#mt').textContent = pi ? 'Edit proforma invoice ' + pi + ' - v' + V : 'New proforma invoice'; const NOED = !!pi && !!CFG.pis && CFG.pis.ce === 0; $('#ms').disabled = LOCK || NOED; $('#me').textContent = ''; $('#ms').textContent = pi ? 'Save changes' : 'Create PI'; $('#modal').querySelector('.box').classList.add('wide');
+    const inp = (k, lab, val, typ, req, ph) => '<label class="f"><span>' + lab + (req ? ' <b class="req">*</b>' : '') + '</span><input data-k="' + k + '" type="' + (typ || 'text') + '" value="' + esc(val == null ? '' : val) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>';
+    const st = def.status || ['Draft'], cs = o['Status'] || 'Draft';
+    $('#mf').innerHTML = (pi ? '<div class="woinfo" style="grid-column:1/-1"><span><b>PI No ' + esc(pi) + '</b> &middot; made by ' + esc(o['Created by'] || '-') + (o['Created on'] ? ' on ' + esc(o['Created on']) : '') + '</span></div>' : '') + (VB2 || VB) +
+      '<div class="pity' + (PTS.length ? '' : ' need') + '" id="pity" style="grid-column:1/-1"><b>What is this PI for? <b class="req">*</b></b>' + (def.types || ['Furniture', 'Doors', 'Kitchen']).map(x => '<button type="button" class="chip' + (piHas(x) ? ' on' : '') + '" data-pty="' + esc(x) + '" aria-pressed="' + piHas(x) + '">' + (PI_TICO[x] ? piIco(x) : '') + esc(PI_TLAB[x] || x) + '<i class="pick"></i></button>').join('') + '<small id="pityh">' + piTyHint() + '</small></div>' +
+      inp('dt', 'PI Dt', toISO(o['PI Dt']) || isoToday(), 'date', 1) + piSalesHtml(def, o['Sales person']) +
+      '<div class="pinm" style="grid-column:1/-1"><label class="f"><span>Title <b class="req">*</b></span><select data-k="title"><option value=""></option>' + (def.titles || []).map(x => '<option' + (x === o['Title'] ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>' +
+      inp('client', 'Client name', o['Client'], 'text', 1, 'e.g. JULKA') + (pi ? '<label class="f"><span>PI No</span><input value="' + esc(pi) + '" readonly style="background:var(--bg);color:var(--mut)"></label>' :
+        '<label class="f"><span>PI No <b class="req">*</b></span><input data-k="piNo" id="pino" maxlength="30" autocomplete="off" placeholder="' + esc(piLastNo() ? 'e.g. ' + piNextHint(piLastNo()) : 'e.g. 2502') + '"><small style="color:var(--mut)">' + (piLastNo() ? 'Last PI No: <span style="font-weight:600;color:var(--text,var(--ink))">' + esc(piLastNo()) + '</span>' : 'Type the number of this PI') + '</small></label>') + '</div>' +
+      inp('phone', 'Phone#', o['Phone#'], 'tel', 0, '10-digit mobile') +
+      (/^(Accepted|Cancelled)$/.test(cs) ? '<label class="f"><span>Status</span><select data-k="status" disabled><option selected>' + esc(cs) + '</option></select><small class="pcv">' + (cs === 'Accepted' ? 'Client confirmed' : 'Client cancelled') + ' - set from Sales CRM</small></label>'
+        : '<label class="f"><span>Status</span><select data-k="status">' + (def.statusTeam || ['Draft', 'Sent to client']).map(x => '<option' + (x === cs ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select><small class="pcv">Accepted / Cancelled come from Sales CRM</small></label>') +
+      '<label class="f"><span>Payment terms</span><select data-k="payterm"><option value="">Not set</option>' + (def.payTerms || []).map(t => { const cur = pi ? String(o['Payment terms'] || '') : (def.payTerm || ''); return '<option value="' + esc(t.id) + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.id + ' - ' + t.name) + '</option>' }).join('') + '</select><small class="pcv">From Client Accounts - goes to Accounts with the won deal</small></label>' +
+      piAddrHtml(def, piParse(o['Site address'], null), o) +
+
+      '<div id="pibody"' + (PTS.length ? '' : ' class="off"') + '>' +
+      '<div class="piblk" id="pibF" style="grid-column:1/-1' + (piHas('Furniture') ? '' : ';display:none') + '"><div class="piblkh">' + piIco('Furniture') + 'Furniture <small>Qty x Rate</small></div>' +
+      '<div class="wlines pil"><table><thead><tr><th>#</th><th>Product *</th><th>Description</th><th>Reference image</th><th>Qty *</th><th>Size</th><th>Rate (₹)<label class="pihd"><input type="checkbox" data-hide="rate"' + ((ch.hide || {}).rate ? '' : ' checked') + '>In PDF</label></th><th class="num">Amount</th><th></th></tr></thead><tbody id="pilb"></tbody></table></div>' +
+      '<div><button class="btn wadd" type="button" id="piadd">+ Add item</button></div></div>' +
+      '<div class="piblk" id="pibD" style="grid-column:1/-1' + (piHas('Doors') ? '' : ';display:none') + '"><div class="piblkh">' + piIco('Doors') + 'Doors <small>door area x rate + frame area x rate</small></div>' +
+      '<label class="f pispec"><span>Door specification <small style="color:var(--mut)">(printed above the doors table)</small></span><textarea data-k="spec" rows="2">' + esc(o['Spec'] || (def.doors || {}).spec || '') + '</textarea></label>' +
+      '<div class="wlines pil pid"><table><thead><tr><th>#</th><th>Unit No. *</th><th>Image</th><th>Height *<small>ft</small></th><th>Width *<small>ft</small></th><th>Door area<small>sq.ft (auto)</small></th><th>Frame area<small>rft (auto)</small></th><th>Door rate<small>₹ / sq.ft</small><label class="pihd"><input type="checkbox" data-hide="dr"' + ((ch.hide || {}).dr ? '' : ' checked') + '>In PDF</label></th><th>Frame rate<small>₹ / rft</small><label class="pihd"><input type="checkbox" data-hide="fr"' + ((ch.hide || {}).fr ? '' : ' checked') + '>In PDF</label></th><th>Qty *</th><th class="num">Total</th><th></th></tr></thead><tbody id="pilbd"></tbody></table></div>' +
+      '<div style="display:flex;gap:8px"><button class="btn wadd" type="button" id="pidadd">+ Add door</button><button class="btn wadd" type="button" id="pisecadd">+ Add section</button></div></div>' +
+      piKBlock() +
+      '<div class="pich" style="grid-column:1/-1"><div id="pichw"></div><div id="pichk"></div><div id="pisum" class="pisum"></div></div>' +
+      '<label class="f" style="grid-column:1/-1"><span id="pipth">' + (piHas('Doors') ? 'Please note' : 'Points to be noted') + ' <small style="color:var(--mut)">(one per line)</small></span><textarea data-k="points" rows="5">' + esc(o['Points'] != null && o['Points'] !== '' ? o['Points'] : DF.points) + '</textarea></label>' +
+      '<details class="pit" style="grid-column:1/-1"' + (pi ? '' : '') + '><summary>Terms and conditions <small>(printed on the PDF - change them for this PI if needed)</small></summary><textarea data-k="terms" rows="12">' + esc(o['Terms'] != null && o['Terms'] !== '' ? o['Terms'] : DF.terms) + '</textarea>' +
+      '<div class="pibank" id="pibank"><div class="pibh"><b>Bank details on the PDF</b><span class="lock">Locked</span>' + (ME.m.includes('Admin') ? '<button type="button" class="btn" id="pibunlock">Unlock to edit</button>' : '<small>Only an Admin can change these.</small>') + '</div>' +
+      [['bank', 'Bank'], ['branch', 'Branch'], ['ifsc', 'IFSC'], ['company', 'Company Name'], ['type', 'Account Type'], ['account', 'Account#']].map(x => '<label class="f"><span>' + x[1] + '</span><input data-b="' + x[0] + '" value="' + esc(String((def.bank || {})[x[0]] || '').toUpperCase()) + '" readonly></label>').join('') + '</div>' +
+      (ME.m.includes('Admin') ? '<button class="btn" type="button" id="pidef" style="margin-top:8px">Save notes and terms as the default for new PIs</button>' +
+        '<div class="picov"><b>PDF cover page</b> <small>(page 1 of every PI PDF - ' + (def.cover ? 'your own picture' : 'Pure Form Collection') + ')</small> <label class="btn">Change<input type="file" accept="image/jpeg,image/png" id="picovf" hidden></label>' + (def.cover ? ' <button type="button" class="btn" id="picovd">Use the default</button>' : '') + '</div>' : '') + '</details></div>';
+    PICH0 = ch; piChgHtml(ch); piKChgHtml(kch); piLines(); piCalc();
+    if (pre) { const st = (k, v) => { const e = $('#mf [data-k="' + k + '"]'); if (e && v != null && v !== '' && !e.value) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })) } }; st('client', pre.client); st('phone', pre.phone); if (pre.sales) st('sales', String(pre.sales).toUpperCase()) }
+    if (PIINQ) { const w = $('#mf .woinfo') || $('#mf .pinm'); if (w) w.insertAdjacentHTML('beforebegin', '<div class="woinfo" style="grid-column:1/-1"><span>Lead <b>' + esc(PIINQ) + '</b> - this PI shows on the lead in Sales CRM, and saving it moves the lead to the quotation stage.</span>' + ((PIRQ || []).find(x => x.id === PIINQ) && ((PIRQ.find(x => x.id === PIINQ).files) || []).length ? '<span class="pirqd">' + PIRQ.find(x => x.id === PIINQ).files.map(f => '<button type="button" class="pirqdf" data-pirqf="' + esc(f.id) + '" data-inq="' + esc(PIINQ) + '">&#128206; ' + esc(f.name) + '</button>').join('') + '</span>' : '') + '</div>') }
+    $('#modal').style.display = 'flex'; $('#mc').onclick = () => { $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide'); $('#ms').disabled = false };
+    $('#ms').onclick = piSave;
+    piCid();
+  }
+  let PICH0 = {};
+  function piDoorStart() { return [{ k: 'D', sec: '' }, piDoorNew()] }
+  function piDoorNew() { const last = [...PIL].reverse().find(l => piIsD(l) && l.sec == null && (l.dr !== undefined)); return { k: 'D', unit: '', h: '', w: '', da: '', fa: '', dr: last ? last.dr : 1300, fr: last ? last.fr : 1050, qty: 1, note: '' } }
+  /* Kitchen / Wardrobe / Vanity has its own expenses, discounts and GST - also when it sits on one PI with furniture or doors */
+  const piKo = () => piKw() && !piHas('Furniture') && !piHas('Doors'), piOw = () => piHas('Furniture') || piHas('Doors');
+  function piKChgHtml(ch) {
+    ch = ch || {}; const w = $('#pichk'); if (!w) return; if (!piKw()) { w.innerHTML = ''; return }
+    w.innerHTML = '<div class="pich-h">' + (piOw() ? 'Millworks - ' : '') + 'Miscellaneous expenses <small>amount (10000), % of product value (3%) or per sq.ft of box &amp; shutters (130/sqf)</small></div><div class="pichl" id="pichlk"></div><button type="button" class="btn" id="pikchadd" style="margin-top:8px">+ Add expense</button>' +
+      '<div class="pich-g" style="margin-top:10px">' + [['sdisc', 'Special discount', '0'], ['tdisc', 'Trade discount', '0'], ['taxes', 'GST', 'As per actual']].map(x => '<label class="f"><span>' + x[1] + '</span><input data-ck="' + x[0] + '" value="' + esc(ch[x[0]] == null ? '' : ch[x[0]]) + '" placeholder="' + x[2] + '"><small class="pcv" data-kcv="' + x[0] + '"></small></label>').join('') + '</div>';
+    w.style.cssText = piOw() ? 'margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)' : ''; piKChgRows()
+  }
+  function piKChgRows() { const b = $('#pichlk'); if (!b) return; b.innerHTML = PICHK.map((c, k) => '<div class="pichr"><input data-kl="' + k + '" data-kf="l" value="' + esc(c.l || '') + '" placeholder="e.g. CARTAGE"><input data-kl="' + k + '" data-kf="v" value="' + esc(c.v || '') + '" placeholder="-"><small data-kv2="' + k + '"></small><button type="button" class="btn wdel" data-kd="' + k + '" title="Remove expense">x</button></div>').join('') || '<small style="color:var(--mut)">No expenses</small>' }
+  function piChgHtml(ch) {
+    ch = ch || {}; const w = $('#pichw'); if (!w) return;
+    if (!piOw() && PTS.length) { w.innerHTML = ''; return }
+    const pre = piKw() ? (piList() ? 'Furniture / Doors - ' : 'Furniture - ') : '';
+    if (piList()) {
+      w.innerHTML = '<div class="pich-h">' + pre + 'Charges <small>amount (2500), % of the product total (5%), per door (3000/door) or 2*6000</small></div><div class="pichl" id="pichl"></div><button type="button" class="btn" id="pichadd" style="margin-top:8px">+ Add charge</button>' +
+        '<div class="pich-g" style="margin-top:10px"><label class="f"><span>Taxes</span><input data-c="taxes" value="' + esc(ch.taxes == null ? '18%' : ch.taxes) + '" placeholder="18%"><small class="pcv" data-cv="taxes"></small></label></div>'; piChgRows()
+    }
+    else w.innerHTML = '<div class="pich-h">' + pre + 'Charges <small>type an amount (2500) or a percentage (5%)</small></div><div class="pich-g">' +
+      [['cartage', 'Cartage'], ['installation', 'Installation'], ['packing', 'Packing'], ['taxes', 'Taxes']].map(x => '<label class="f"><span>' + x[1] + '</span><input data-c="' + x[0] + '" value="' + esc(ch[x[0]] == null ? '' : ch[x[0]]) + '" placeholder="0"><small class="pcv" data-cv="' + x[0] + '"></small></label>').join('') + '</div>'
+  }
+  function piChgRows() { const b = $('#pichl'); if (!b) return; b.innerHTML = PICH.map((c, k) => '<div class="pichr"><input data-cl="' + k + '" data-cf="l" value="' + esc(c.l || '') + '" placeholder="e.g. CARTAGE"><input data-cl="' + k + '" data-cf="v" value="' + esc(c.v || '') + '" placeholder="-"><small data-cv2="' + k + '"></small><button type="button" class="btn wdel" data-cd="' + k + '" title="Remove charge">x</button></div>').join('') || '<small style="color:var(--mut)">No charges</small>' }
+  function piTyHint() { return !PTS.length ? 'Choose the product first - pick one or more (all three can go together); the item columns open for each.' : PTS.length > 1 ? (PTS.length > 2 ? 'All three' : 'Both') + ' go on one PI and one PDF - each keeps its own charges, the totals add up.' : 'Client wants more? Tick another product too.' }
+  function piToggleType(t) {
+    const was = PTS.slice(), isD = t === 'Doors', ORD = ['Furniture', 'Doors', 'Kitchen'];
+    if (t === 'Kitchen') {
+      if (piKw()) { const usedK = PIL.some(l => piIsK(l) && (l.finish || piNum(l.qty) || piNum(l.rate) || l.img)); if (usedK && !confirm('Remove Millworks from this PI? Its lines will be cleared.')) return; PIL = PIL.filter(l => !piIsK(l)); PTS = PTS.filter(x => x !== 'Kitchen') }
+      else { PTS = ORD.filter(x => x === 'Kitchen' || PTS.indexOf(x) >= 0); if (!PIL.some(piIsK)) PIL = PIL.concat(piKStart()) }
+    }
+    else if (piHas(t)) {
+      const used = PIL.some(l => !piIsK(l) && piIsD(l) === isD && l.sec == null && (l.product || l.desc || l.unit || piNum(l.h) || piNum(l.w) || piNum(l.rate) || l.img));
+      if (used && !confirm('Remove ' + t + ' from this PI? The ' + t.toLowerCase() + ' lines you entered will be cleared.')) return;
+      PIL = PIL.filter(l => piIsK(l) || piIsD(l) !== isD); PTS = PTS.filter(x => x !== t)
+    }
+    else PTS = ORD.filter(x => x === t || PTS.indexOf(x) >= 0);
+    if (!PIL.some(l => !piIsD(l) && !piIsK(l))) PIL.unshift({ k: 'F', product: '', desc: '', size: '', qty: '', rate: '' }); if (!PIL.some(piIsD)) PIL.splice(piDEnd(), 0, ...piDoorStart());
+    return piTypeShow(was, t)
+  }
+  function piTypeShow(was, t) {
+    const isD = t === 'Doors';
+    document.querySelectorAll('#pity [data-pty]').forEach(b => { b.classList.toggle('on', piHas(b.dataset.pty)); b.setAttribute('aria-pressed', piHas(b.dataset.pty)) });
+    $('#pity').classList.toggle('need', !PTS.length); $('#pityh').textContent = piTyHint();
+    $('#pibody').classList.toggle('off', !PTS.length); $('#pibF').style.display = piHas('Furniture') ? '' : 'none'; $('#pibD').style.display = piHas('Doors') ? '' : 'none'; $('#pibK').style.display = piKw() ? '' : 'none';
+    $('#pipth').firstChild.nodeValue = piHas('Doors') ? 'Please note ' : 'Points to be noted ';
+    const A = piDefFor(PTS), B = piDefFor(was);['points', 'terms'].forEach(k => { const e = $('#mf [data-k="' + k + '"]'); if (e && (!e.value.trim() || e.value === B[k])) e.value = A[k] || '' });
+    const lw = was.indexOf('Doors') >= 0, ln = piList();
+    const wk = was.indexOf('Kitchen') >= 0, wo = was.indexOf('Furniture') >= 0 || lw;
+    if (piKw() && !wk) { PICHK = (piKDef().charges || []).map(c => Object.assign({}, c)); piKChgHtml({ taxes: '', sdisc: '', tdisc: '' }) }
+    else if (!piKw() && wk) { PICHK = []; piKChgHtml(null) }
+    else if (piKw()) { const kv = {}; document.querySelectorAll('#mf [data-ck]').forEach(e => kv[e.dataset.ck] = e.value); piKChgHtml(kv) }
+    if (!piOw()) { PICH = []; piChgHtml(null) }
+    else if (!wo) { PICH = ln ? piChgDef(PTS) : []; piChgHtml(ln ? { taxes: '18%' } : { cartage: '', installation: '', packing: '5%', taxes: '18%' }) }
+    else if (ln && !lw) { PICH = piChgDef(PTS); piChgHtml({ taxes: '18%' }) }
+    else if (!ln && lw) { PICH = []; piChgHtml({ cartage: '', installation: '', packing: '5%', taxes: '18%' }) }
+    else if (ln) {
+      const has = PICH.some(c => c.l === 'INSTALLATION OF FURNITURE'); if (piHas('Furniture') && !has) { const i = PICH.findIndex(c => /CARTAGE/.test(c.l)); PICH.splice(i < 0 ? PICH.length : i, 0, { l: 'INSTALLATION OF FURNITURE', v: '' }) }
+      if (!piHas('Furniture')) PICH = PICH.filter(c => !(c.l === 'INSTALLATION OF FURNITURE' && !String(c.v || '').trim())); piChgRows()
+    }
+    if (t === 'Kitchen' && piOw() && wo) { const cv = {}; document.querySelectorAll('#mf [data-c]').forEach(e => cv[e.dataset.c] = e.value); piChgHtml(cv) }
+    piLines(); if (piHas(t) && t !== 'Kitchen') { const f = $(isD ? '#pilbd [data-f="sec"]' : '#pilb [data-f="product"]'); f && f.focus() }
+  }
+  function piSalesHtml(def, cur) {
+    const L = def.sales || [], me = String(ME.u || ME.name || '').toUpperCase(), c = String(cur || '').toUpperCase() || (L.indexOf(me) >= 0 ? me : ''); const opts = L.indexOf(c) < 0 && c ? [c].concat(L) : L;
+    return '<label class="f"><span>Sales person <b class="req">*</b>' + (ME.m.includes('Admin') ? ' <button type="button" class="lnk" id="pism">Manage list</button>' : '') + '</span><select data-k="sales" id="pisales"><option value=""></option>' + opts.map(x => '<option' + (x === c ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' + (L.length ? '' : '<small style="color:var(--bad)">No sales persons yet - ' + (ME.m.includes('Admin') ? 'click Manage list' : 'ask the Admin to add names') + '.</small>') + '</label>'
+  }
+  function piAddrHtml(def, a, o) {
+    a = a || {}; const f = (k, l, req, ph, w) => '<label class="f"' + (w ? ' style="grid-column:' + w + '"' : '') + '><span>' + l + (req ? ' <b class="req">*</b>' : '') + '</span><input data-a="' + k + '" value="' + esc(a[k] || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (k === 'pin' ? ' inputmode="numeric" maxlength="6"' : '') + '></label>';
+    const st = String(a.state || '').toUpperCase();
+    return '<div class="piaddr" style="grid-column:1/-1"><div class="pich-h">Site address <small>(optional - fill what you have)</small>' + (o && o['Site'] && !a.line1 ? ' <small>old address: ' + esc(o['Site']) + '</small>' : '') + '</div><div class="piag">' +
+      f('line1', 'Flat, House no., Building, Company, Apartment', 0, 'e.g. B-14, 2ND FLOOR, DLF PHASE 3', '1/-1') + f('line2', 'Area, Street, Sector, Village', 0, 'e.g. SECTOR 24, NEAR CYBER HUB', '1/-1') + f('landmark', 'Landmark', 0, 'e.g. OPP. GALLERIA MARKET') + f('city', 'Town / City', 0, 'e.g. GURUGRAM') +
+      f('pin', 'Pincode', 0, '6 digits') + '<label class="f"><span>State</span><select data-a="state"><option value=""></option>' + (def.states || []).map(x => '<option value="' + esc(x.toUpperCase()) + '"' + (x.toUpperCase() === st ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>' +
+      f('country', 'Country', 0, 'INDIA') + '</div></div>'
+  }
+  function piCid() {
+    const c = $('#mf [data-k="clientId"]'); if (!c || PIF && c.value) return; const L = v => String(v || '').toUpperCase().replace(/[^A-Z]/g, ''), sp = L(($('#mf [data-k="sales"]') || {}).value), cn = L(($('#mf [data-k="client"]') || {}).value);
+    c.value = sp && cn ? sp.slice(0, 4) + cn.slice(0, 3) + (cn.length > 3 ? cn.slice(-2) : '') : ''; c.title = 'Final ID is confirmed on save'
+  }
+  function piSalesMgr() {
+    const d = PIDEF || {}, L = d.sales || []; const box = document.createElement('div'); box.id = 'pisbox'; box.className = 'pisbox';
+    box.innerHTML = '<div class="pich-h">Sales persons <small>Admin only - used on every PI and in the Client ID</small></div><div class="pisl">' + (L.length ? L.map(x => '<span class="rqp">' + esc(x) + ' <button type="button" class="lnk" data-sdel="' + esc(x) + '" title="Delete">&times;</button></span>').join('') : '<small>No names yet</small>') + '</div><div class="pisa"><input id="pisnew" placeholder="New sales person name"><button type="button" class="btn" id="pisadd">Add</button><button type="button" class="btn" id="pisclose">Done</button></div>';
+    const old = $('#pisbox'); if (old) old.replaceWith(box); else $('#pisales').closest('label').insertAdjacentElement('afterend', box); box.style.gridColumn = '1/-1'; $('#pisnew').focus()
+  }
+  async function piSalesDo(add, del) {
+    try {
+      PIDEF = await run('api_piSales', add || '', del || ''); const sel = $('#pisales'), cur = sel.value; sel.innerHTML = '<option value=""></option>' + PIDEF.sales.map(x => '<option' + (x === cur || x === String(add || '').toUpperCase().trim() ? ' selected' : '') + '>' + esc(x) + '</option>').join(''); piSalesMgr(); piCid();
+      toast(add ? 'Added ' + String(add).toUpperCase() : 'Removed ' + del, 0)
+    } catch (e) { toast(e.message, 1) }
+  }
+  function piFromInq() {
+    const v = $('#mf [data-k="inq"]').value.trim().toUpperCase(); if (!v || !CACHE.projects) return; const P = CACHE.projects.r, ix = n => P.h.indexOf(n) + 1, r = P.d.find(x => String(x[ix('Inquiry ID')]).toUpperCase() === v);
+    if (!r) { toast('Inquiry ' + v + ' not found', 1); return } const set = (k, val) => { const e = $('#mf [data-k="' + k + '"]'); if (e && !e.value && val) e.value = val };
+    set('client', r[ix('Client Name')]); set('phone', r[ix('Phone#')]); toast('Filled from inquiry ' + v, 0, { desc: r[ix('Client Name')] || '' })
+  }
+  function piThumb(l) { const src = l.img && (PIIMG[l.img.id] || l.local) || (!l.img && l.local); return src ? '<img src="' + src + '" alt="">' : l.img ? '<span class="pimg-n">' + esc(l.img.name) + '</span>' : '' }
+  /* Several photos per line: l.img / l.local = the first photo, l.more = [{id,name,local}] the extra ones (max PI_IMG_MAX in all) */
+  const PI_IMG_MAX = 6;
+  function piMoreOut(l) { return (l.more || []).filter(m => m && m.id).map(m => ({ id: m.id, name: m.name })) }
+  function piImgN(l) { return (l.img || l.local ? 1 : 0) + (l.more || []).length }
+  function piImgCell(l, i) {
+    const has = l.img || l.local, n = piImgN(l), M = l.more || [];
+    const sm = M.map((m, j) => { const src = PIIMG[m.id] || m.local; return '<span class="pimg-s" title="Photo ' + (j + 2) + ' - click to crop / change"><button type="button" class="pimg-t" data-pe="' + i + '" data-pj="' + (j + 1) + '">' + (src ? '<img src="' + src + '" alt="">' : '<i>' + (j + 2) + '</i>') + '</button><button type="button" class="pimg-sx" data-px="' + i + '" data-pj="' + (j + 1) + '" title="Remove photo ' + (j + 2) + '">x</button></span>' }).join('');
+    return '<td class="pimg" data-pi="' + i + '"><div class="pimg-b">' + piThumb(l) + (n > 1 ? '<span class="pimg-c">' + n + ' photos</span>' : '') + (PIUP[i] ? '<span class="pimg-n">Uploading...</span>' : '') + '</div>' + (sm ? '<div class="pimg-m">' + sm + '</div>' : '') +
+      '<div class="pimg-a"><button type="button" class="btn pimg-u" data-pe="' + i + '" data-pj="0">' + (has ? 'Crop / change' : 'Add image') + '</button>' + (has ? '<button type="button" class="btn pimg-x" data-px="' + i + '" data-pj="0" title="Remove this photo">x</button>' : '') +
+      (has && n < PI_IMG_MAX ? '<button type="button" class="btn pimg-p" data-pm="' + i + '" title="Add another photo (up to ' + PI_IMG_MAX + ')">+ Photo</button>' : '') + '</div></td>'
+  }
+  function piDoorRow(l, i, n, del) {
+    const q = piDoor(l), v = k => esc(l[k] == null ? '' : l[k]), inp = (f, ph, cls) => '<input' + (cls ? ' class="' + cls + '"' : '') + ' type="' + (f === 'unit' ? 'text' : 'number') + '"' + (f === 'unit' ? '' : ' min="0" step="any"') + ' data-pl="' + i + '" data-f="' + f + '" value="' + v(f) + '"' + (ph != null ? ' placeholder="' + esc(ph) + '"' : '') + '>';
+    return '<tr><td style="color:var(--mut);width:26px">' + n + '</td><td>' + inp('unit', 'D1') + '</td>' +
+      piImgCell(l, i) +
+      '<td>' + inp('h', '9.5') + '</td><td>' + inp('w', '3') + '</td><td>' + inp('da', String(q.da)) + '</td><td>' + inp('fa', String(q.fa)) + '</td><td>' + inp('dr', '1300') + '</td><td>' + inp('fr', '1050') + '</td>' +
+      '<td>' + inp('qty', '1') + '</td><td class="num" data-pt="' + i + '"><b>' + (q.tot ? money(q.tot) : '-') + '</b><small class="psub" data-pa="' + i + '" style="display:block">' + (q.amt ? money(q.amt) + ' each' : '') + '</small></td>' +
+      '<td>' + (del ? '<button type="button" class="btn wdel" data-pd="' + i + '" title="Remove door">x</button>' : '') + '</td></tr>'
+  }
+  /* Rate breakup: parts that make one item (e.g. a TV unit = top + drawers + panel). Rate = sum of part qty x rate. Only for working it out - the PDF shows the item's rate and amount as usual. */
+  function piBkN(l) { return (l.calc || []).length }
+  function piBkSum(l) { return r2((l.calc || []).reduce((a, c) => a + r2(piNum(c.q) * piNum(c.r)), 0)) }
+  function piBkRow(l, i) {
+    const C = l.calc || []; return '<tr class="pibk"><td></td><td colspan="8"><div class="pibkw"><div class="pibkh"><b>Rate breakup' + (l.product ? ' - ' + esc(l.product) : '') + '</b><small>for 1 unit - only for you, the PDF shows the rate and amount only</small></div>' +
+      '<table><thead><tr><th>Part</th><th>Qty</th><th>Rate (₹)</th><th class="num">Amount</th><th></th></tr></thead><tbody>' + C.map((c, j) => '<tr><td><input data-bk="' + i + '|' + j + '|n" value="' + esc(c.n || '') + '" placeholder="e.g. Top in PU paint"></td><td><input class="q" type="number" min="0" step="any" data-bk="' + i + '|' + j + '|q" value="' + esc(c.q) + '"></td><td><input class="q" type="number" min="0" step="any" data-bk="' + i + '|' + j + '|r" value="' + esc(c.r) + '"></td><td class="num" data-bka="' + i + '|' + j + '">' + money(r2(piNum(c.q) * piNum(c.r))) + '</td><td><button type="button" class="btn wdel" data-bkd="' + i + '|' + j + '" title="Remove part">x</button></td></tr>').join('') +
+      '</tbody></table><div class="pibkf"><button type="button" class="btn wadd" data-bkadd="' + i + '">+ Add part</button><span>Rate for 1 unit <b data-bkt="' + i + '">' + money(piBkSum(l)) + '</b></span></div></div></td></tr>'
+  }
+  function piBkSync(i) { const l = PIL[i]; if (!l) return; if (piBkN(l)) l.rate = piBkSum(l); const r = $('#mf [data-pl="' + i + '"][data-f="rate"]'); if (r) r.value = l.rate; const t = $('#mf [data-bkt="' + i + '"]'); if (t) t.textContent = money(piBkSum(l)); piCalc() }
+  function piBkOut(l) { const a = (l.calc || []).filter(c => String(c.n || '').trim() || piNum(c.q) || piNum(c.r)).map(c => ({ n: String(c.n || '').trim(), q: c.q, r: c.r })); return a.length ? a : undefined }
+  function piLines() {
+    const fb = $('#pilb'), db = $('#pilbd'); if (!fb) return;
+    const F = [], Dd = []; PIL.forEach((l, i) => { if (!piIsK(l)) (piIsD(l) ? Dd : F).push([l, i]) }); piKLines();
+    fb.innerHTML = F.map(([l, i], n) => '<tr><td style="color:var(--mut);width:28px">' + (n + 1) + '</td>' +
+      '<td><input data-pl="' + i + '" data-f="product" value="' + esc(l.product || '') + '" placeholder="e.g. 3-SEATER SOFA" style="min-width:150px"></td>' +
+      '<td><textarea data-pl="' + i + '" data-f="desc" rows="2" placeholder="Fabric, solid wood frame, memory foam seat">' + esc(l.desc || '') + '</textarea></td>' +
+      piImgCell(l, i) +
+      '<td><input class="q" type="number" min="0" step="any" data-pl="' + i + '" data-f="qty" value="' + esc(l.qty) + '"></td>' +
+      '<td><textarea data-pl="' + i + '" data-f="size" rows="2" placeholder="2100 x 900" style="min-width:110px">' + esc(l.size || '') + '</textarea></td>' +
+      '<td><input class="q" type="number" min="0" step="any" data-pl="' + i + '" data-f="rate" value="' + esc(l.rate) + '"' + (piBkN(l) ? ' readonly title="Worked out from the breakup"' : '') + '><button type="button" class="pibkb' + (piBkN(l) ? ' on' : '') + '" data-pcb="' + i + '">' + (piBkN(l) ? 'Breakup (' + piBkN(l) + ')' : '+ Breakup') + '</button></td>' +
+      '<td class="num" data-pa="' + i + '">-</td><td>' + (F.length > 1 ? '<button type="button" class="btn wdel" data-pd="' + i + '" title="Remove item">x</button>' : '') + '</td></tr>' + (l._bk ? piBkRow(l, i) : '')).join('');
+    if (db) {
+      let n = 0; db.innerHTML = Dd.map(([l, i]) => l.sec != null ? '<tr class="pisec"><td colspan="10"><input data-pl="' + i + '" data-f="sec" value="' + esc(l.sec) + '" placeholder="Section heading (optional) - e.g. BASEMENT - GLASS DOORS"></td><td class="num psub" data-ps="' + i + '"></td><td>' + (Dd.length > 1 ? '<button type="button" class="btn wdel" data-pd="' + i + '" title="Remove section">x</button>' : '') + '</td></tr>' : piDoorRow(l, i, ++n, Dd.length > 1)).join('') +
+        '<tr class="pidtot"><td colspan="9">Total of the doors</td><td data-pq>-</td><td class="num" data-pft>-</td><td></td></tr>'
+    }
+    piCalc()
+  }
+  const PI_CAPS = '#pino,[data-b],[data-a],[data-f="product"],[data-f="unit"],[data-f="sec"],[data-cf="l"],[data-k="spec"],[data-k="client"],[data-k="site"],[data-k="country"],[data-k="inq"]';
+  function piCaps(e) { const t = e.target; if (!t.matches || !t.matches(PI_CAPS) || !$('#pilb')) return; const v = t.value, u = v.toUpperCase(); if (v !== u) { const a = t.selectionStart, b = t.selectionEnd; t.value = u; try { t.setSelectionRange(a, b) } catch (x) { } } }
+  function piCh() { const o = {}, hd = {}; document.querySelectorAll('#mf [data-c]').forEach(e => o[e.dataset.c] = e.value.trim()); document.querySelectorAll('#mf [data-hide]').forEach(e => { if (!e.checked) hd[e.dataset.hide] = 1 }); if (Object.keys(hd).length) o.hide = hd; if (piList()) o.list = PICH.map(c => ({ l: String(c.l || '').trim().toUpperCase(), v: String(c.v || '').trim() })); return o }
+  function piKCh() { const o = {}; document.querySelectorAll('#mf [data-ck]').forEach(e => o[e.dataset.ck] = e.value.trim()); o.kspec = Object.assign({}, PIK.spec); o.hw = PIK.hw; o.list = PICHK.map(c => ({ l: String(c.l || '').trim().toUpperCase(), v: String(c.v || '').trim() })); return o }
+  /* what is saved: kitchen alone keeps its charges at the top (as before); with furniture / doors they go in kc */
+  function piChAll() { if (piKo()) return piKCh(); const o = piCh(); if (piKw()) o.kc = piKCh(); return o }
+  function piCalcD() {
+    const ch = piCh(), M = piMoneyD(PIL.filter(l => !piIsK(l) && piHas(piIsD(l) ? 'Doors' : 'Furniture')), ch);
+    PIL.forEach((l, i) => {
+      if (piIsK(l)) return; if (!piIsD(l)) { const c = $('#mf [data-pa="' + i + '"]'); if (c) { const a = piNum(l.qty) * piNum(l.rate); c.textContent = a ? money(a) : '-' } return } if (l.sec != null) return; const q = piDoor(l), a = $('#mf [data-pa="' + i + '"]'), t = $('#mf [data-pt="' + i + '"]'); if (a) a.textContent = q.amt ? money(q.amt) + ' each' : ''; if (t) { const bb = t.querySelector('b'); if (bb) bb.textContent = q.tot ? money(q.tot) : '-' }
+      const da = $('#mf [data-pl="' + i + '"][data-f="da"]'), fa = $('#mf [data-pl="' + i + '"][data-f="fa"]'); if (da) da.placeholder = String(q.da); if (fa) fa.placeholder = String(q.fa)
+    });
+    const secs = piSecs(PIL); secs.forEach(c => { const e = $('#mf [data-ps="' + c.i + '"]'); if (e) e.textContent = secs.length > 1 || c.t ? 'Subtotal ' + money(c.tot) : '' });
+    const pq = $('#mf [data-pq]'), pf = $('#mf [data-pft]'); if (pq) pq.textContent = M.doors || '-'; if (pf) pf.textContent = money(M.door);
+    PICH.forEach((c, k) => { const e = $('#mf [data-cv2="' + k + '"]'); if (!e) return; const v = M.list[k]; e.textContent = isNaN(v) ? 'Enter 500, 5% or 3000/door' : String(c.v || '').trim() === '' ? '-' : '= ' + money(v); e.classList.toggle('bad', isNaN(v)) });
+    const te = $('#mf [data-cv="taxes"]'); if (te) { te.textContent = isNaN(M.tax) ? 'Enter 18%' : String(ch.taxes).indexOf('%') >= 0 ? '= ' + money(M.tax) : ''; te.classList.toggle('bad', isNaN(M.tax)) }
+    const s = $('#pisum'); if (s) s.innerHTML = (piHas('Furniture') ? [['Total of the products', M.fur]] : [['Total of the product (' + M.doors + ' door' + (M.doors === 1 ? '' : 's') + ')', M.fur]]).concat([['Total amount', M.tot]]).concat([, ['Taxes', M.tax], ['Total payable', M.grand, 1]]).map(x => '<div' + (x[2] ? ' class="g"' : '') + '><em>' + x[0] + '</em><b>' + (isNaN(x[1]) ? '-' : money(x[1])) + '</b></div>').join(''); return M
+  }
+  /* ---------- Kitchen / Wardrobe / Vanity PI (K+W+V estimate) ----------
+   Lines: {k:'K', floor, room, product, code, finish, qty, unit, rate, img, more}. Lines with the same floor + room make one group with its own total.
+   A HARDWARE line with no price takes its amount from Annexure 1: rate x qty of that floor, from the kitchen list (KITCHEN rooms) or the wardrobe list (WARDROBE rooms). */
+  const PI_KF = ['GF', '1F', '2F', 'TF'], PI_KROOMS = ['KITCHEN', 'WARDROBE', 'VANITY'], PI_KSTD = [['BOX & SHUTTERS', 'SQF'], ['EXPOSED', 'SQF'], ['HARDWARE', 'LS'], ['LIGHTING', 'LS']], PI_KUNITS = ['SQF', 'RFT', 'NOS', 'SET', 'LS'];
+  let PIK = { spec: {}, hw: { k: [], w: [] } };
+  function piKDef() { return (PIDEF || {}).kitchen || {} }
+  function piKInit(ch) {
+    const D0 = piKDef(), cp = a => (a || []).map(x => ({ p: x.p || '', m: x.m || '', r: x.r == null ? '' : x.r, q: (x.q || ['', '', '', '']).slice(0, 4).concat(['', '', '', '']).slice(0, 4) }));
+    const hw = ch && ch.hw && (ch.hw.k || ch.hw.w) ? ch.hw : (D0.hw || { k: [], w: [] }); PIK = { spec: Object.assign({}, D0.spec || {}, (ch && ch.kspec) || {}), hw: { k: cp(hw.k), w: cp(hw.w) } }
+  }
+  function piDEnd() { let at = PIL.length; PIL.forEach((l, i) => { if (piIsD(l)) at = i + 1 }); if (!PIL.some(piIsD)) { const k = PIL.findIndex(piIsK); at = k < 0 ? PIL.length : k } return at }
+  function piKNew(o) { return Object.assign({ k: 'K', floor: '', room: '', product: '', code: '', finish: '', qty: '', unit: 'SQF', rate: '' }, o || {}) }
+  function piKStart() { return PI_KSTD.map((x, j) => piKNew({ floor: 'GF', room: piKRooms()[0], product: x[0], unit: x[1], code: j === 0 ? 'K1' : '' })) }
+  function piKHw(ch, room, floor) { const hw = (ch && ch.hw) || {}, fi = PI_KF.indexOf(String(floor || '').trim().toUpperCase()); if (fi < 0) return 0; const R = String(room || '').toUpperCase(), L = /WARD/.test(R) ? hw.w : /KITCH/.test(R) ? hw.k : null; if (!Array.isArray(L)) return 0; return r2(L.reduce((a, x) => a + piNum(x.r) * piNum((x.q || [])[fi]), 0)) }
+  function piKAuto(l) { return /^HARDWARE$/i.test(String(l.product || '').trim()) && String(l.rate == null ? '' : l.rate).trim() === '' }
+  function piKAmt(l, ch) { return piKAuto(l) ? piKHw(ch, l.room, l.floor) : r2(piNum(l.qty) * piNum(l.rate)) }
+  function piChgK(v, base, sqf) {
+    v = String(v == null ? '' : v).replace(/[,\s₹]/g, '').toLowerCase(); if (!v || v === '-') return 0; let m = /^(\d+(?:\.\d+)?)\/(sqf|sqft|sq\.ft|sft)$/.exec(v); if (m) return r2(+m[1] * sqf);
+    m = /^(\d+(?:\.\d+)?)[*x](\d+(?:\.\d+)?)$/.exec(v); if (m) return r2(+m[1] * +m[2]); return piPct(v, base)
+  }
+  function piMoneyK(lines, ch) {
+    let prod = 0, sqf = 0, all = 0; (lines || []).filter(piIsK).forEach(l => { prod += piKAmt(l, ch); const u = String(l.unit || '').toUpperCase(); if (/^SQ|^SF/.test(u)) { all += piNum(l.qty); if (/BOX/.test(String(l.product || '').toUpperCase())) sqf += piNum(l.qty) } });
+    if (!sqf) sqf = all; prod = r2(prod); let misc = 0; const list = (ch.list || []).map(c => { const a = piChgK(c.v, prod, sqf); misc += isNaN(a) ? 0 : a; return a }); misc = r2(misc);
+    const tot = r2(prod + misc), sd = piPct(ch.sdisc, tot), fin = r2(tot - (sd || 0)), td = piPct(ch.tdisc, fin), bal = r2(fin - (td || 0)), tax = piPct(ch.taxes, bal);
+    return { fur: prod, prod, misc, list, sqf, tot, sd, fin, td, bal, cart: 0, inst: 0, pack: 0, tax, grand: r2(bal + (tax || 0)), bad: list.some(isNaN) || [sd, td, tax].some(isNaN) }
+  }
+  /* groups of consecutive lines with the same floor + room */
+  function piKGroups(lines) { const G = []; let cur = null; (lines || []).forEach((x, ix) => { const l = x.l || x, key = String(l.floor || '').trim().toUpperCase() + '|' + String(l.room || '').trim().toUpperCase(); if (!cur || cur.key !== key) { cur = { key, floor: String(l.floor || '').trim().toUpperCase(), room: String(l.room || '').trim().toUpperCase(), items: [] }; G.push(cur) } cur.items.push(x) }); return G }
+  function piKBlock() {
+    const sp = PIK.spec || {}, f = (k, l, ph) => '<label class="f"><span>' + l + '</span><input data-ks="' + k + '" value="' + esc(sp[k] || '') + '" placeholder="' + esc(ph || '') + '"></label>';
+    return '<div class="piblk" id="pibK" style="grid-column:1/-1' + (piKw() ? '' : ';display:none') + '"><div class="piblkh">' + piIco('Kitchen') + '<b>' + esc(piMwLab()) + '</b> <small>grouped by floor and room - Qty x Price</small></div>' + piMwChips() +
+      '<div class="pikspec">' + f('carcass', 'Carcass') + f('shutters', 'Shutters') + f('hardware', 'Hardware', 'AS PER ANNEXURE 1') + f('pay', 'Payment terms', '50% ADVANCE & 50% BEFORE DISPATCH.') + '</div>' +
+      '<div class="wlines pil pik"><table><thead><tr><th>#</th><th>Floor</th><th>Room *</th><th>Product *</th><th>Code</th><th>Particulars / Finish</th><th>Reference image</th><th>Qty</th><th>Unit</th><th>Price (₹)</th><th class="num">Amount</th><th></th></tr></thead><tbody id="pilbk"></tbody></table></div>' +
+      '<div class="pikadd"><span>Add a room:</span><select id="pikfl">' + PI_KF.map(x => '<option>' + x + '</option>').join('') + '</select><select id="pikrm">' + piKRooms().map(x => '<option>' + x + '</option>').join('') + '</select><button class="btn wadd" type="button" id="pikroom">+ Add room (box &amp; shutters, exposed, hardware, lighting)</button><button class="btn wadd" type="button" id="pikadd">+ Add line</button></div>' +
+      '<datalist id="pikdfl">' + PI_KF.map(x => '<option value="' + x + '">').join('') + '</datalist><datalist id="pikdrm">' + piKRooms().map(x => '<option value="' + x + '">').join('') + '</datalist><datalist id="pikdpr">' + PI_KSTD.map(x => '<option value="' + x[0] + '">').join('') + '</datalist><datalist id="pikdun">' + PI_KUNITS.map(x => '<option value="' + x + '">').join('') + '</datalist>' +
+      '<details class="pikhw" open><summary>Hardware details - Annexure 1 <small>(printed on its own page of the PDF; the rate is only used for the HARDWARE line amount)</small></summary><div id="pikhw"></div>' +
+      (ME.m.includes('Admin') ? '<button class="btn" type="button" id="pikhwdef" style="margin-top:8px">Save specification + hardware list + notes as the default</button>' : '') + '</details></div>'
+  }
+  function piKHwDraw() {
+    const b = $('#pikhw'); if (!b) return; const tb = (g, t) => '<div class="pikhwt"><b>' + t + '</b><table><thead><tr><th>Product</th><th>Make</th><th>Rate (₹)</th>' + PI_KF.map(x => '<th>' + x + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+      PIK.hw[g].map((x, i) => '<tr><td><input data-hw="' + g + '|' + i + '|p" value="' + esc(x.p) + '"></td><td><input data-hw="' + g + '|' + i + '|m" value="' + esc(x.m) + '"></td><td><input class="q" type="number" min="0" step="any" data-hw="' + g + '|' + i + '|r" value="' + esc(x.r) + '"></td>' +
+        PI_KF.map((f, j) => '<td><input class="q" type="number" min="0" step="any" data-hw="' + g + '|' + i + '|q' + j + '" value="' + esc(x.q[j]) + '"></td>').join('') + '<td><button type="button" class="btn wdel" data-hwdel="' + g + '|' + i + '" title="Remove">x</button></td></tr>').join('') +
+      '</tbody></table><button type="button" class="btn" data-hwadd="' + g + '" style="margin-top:6px">+ Add ' + (g === 'k' ? 'kitchen' : 'wardrobe') + ' hardware</button></div>';
+    b.innerHTML = tb('k', 'KITCHEN hardware') + tb('w', 'WARDROBE hardware')
+  }
+  function piKAddRoom() {
+    const fl = $('#pikfl').value, rm = $('#pikrm').value, n = PIL.filter(l => piIsK(l) && String(l.room).toUpperCase() === rm).length; const pre = rm[0];
+    const codeN = 1 + new Set(PIL.filter(l => piIsK(l) && String(l.room).toUpperCase() === rm).map(l => l.floor)).size;
+    PIL = PIL.concat(PI_KSTD.map((x, j) => piKNew({ floor: fl, room: rm, product: x[0], unit: x[1], code: j === 0 ? pre + codeN : '' }))); piLines(); toast(rm + ' ' + fl + ' added', 0, { desc: '4 lines - type the sq.ft and price.' })
+  }
+  function piKLines() {
+    const b = $('#pilbk'); if (!b) return; const K = []; PIL.forEach((l, i) => { if (piIsK(l)) K.push({ l, i }) }); let n = 0;
+    const inp = (i, f, v, ph, cls, list, typ) => '<input' + (cls ? ' class="' + cls + '"' : '') + (typ ? ' type="number" min="0" step="any"' : '') + (list ? ' list="' + list + '"' : '') + ' data-pl="' + i + '" data-f="' + f + '" value="' + esc(v == null ? '' : v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>';
+    b.innerHTML = piKGroups(K).map(g => g.items.map(({ l, i }) => '<tr><td style="color:var(--mut);width:24px">' + (++n) + '</td><td>' + inp(i, 'floor', l.floor, 'GF', 'pikfl', 'pikdfl') + '</td><td>' + inp(i, 'room', l.room, 'KITCHEN', '', 'pikdrm') + '</td><td>' + inp(i, 'product', l.product, 'BOX & SHUTTERS', '', 'pikdpr') + '</td><td>' + inp(i, 'code', l.code, 'K1', 'pikcd') + '</td>' +
+      '<td><textarea data-pl="' + i + '" data-f="finish" rows="2" placeholder="e.g. ACRYLIC GLOSS WHITE">' + esc(l.finish || '') + '</textarea></td>' + piImgCell(l, i) + '<td>' + inp(i, 'qty', l.qty, '', 'q', '', 1) + '</td><td>' + inp(i, 'unit', l.unit, 'SQF', 'pikun', 'pikdun') + '</td><td>' + inp(i, 'rate', l.rate, piKAuto(l) ? 'auto' : '', 'q', '', 1) + '</td>' +
+      '<td class="num" data-pa="' + i + '">-</td><td>' + (K.length > 1 ? '<button type="button" class="btn wdel" data-pd="' + i + '" title="Remove line">x</button>' : '') + '</td></tr>').join('') +
+      '<tr class="pisec pikt"><td colspan="10">TOTAL of ' + esc(g.room || '-') + ' ' + esc(g.floor || '') + '</td><td class="num psub" data-pkg="' + esc(g.key) + '">-</td><td></td></tr>').join('');
+    piKHwDraw()
+  }
+  function piCalcK() {
+    const ch = piKCh(), M = piMoneyK(PIL, ch), K = []; PIL.forEach((l, i) => {
+      if (!piIsK(l)) return; K.push({ l, i }); const c = $('#mf [data-pa="' + i + '"]'); if (c) { const a = piKAmt(l, ch); c.innerHTML = a ? money(a) + (piKAuto(l) ? '<small class="psub" style="display:block">from Annexure 1</small>' : '') : '-' };
+      const r = $('#mf [data-pl="' + i + '"][data-f="rate"]'); if (r) r.placeholder = piKAuto(l) ? 'auto' : ''
+    });
+    piKGroups(K).forEach(g => { const e = document.querySelector('#mf [data-pkg="' + CSS.escape(g.key) + '"]'); if (e) e.textContent = money(g.items.reduce((a, x) => a + piKAmt(x.l, ch), 0)) });
+    PICHK.forEach((c, k) => { const e = $('#mf [data-kv2="' + k + '"]'); if (!e) return; const v = M.list[k]; e.textContent = isNaN(v) ? 'Enter 10000, 3% or 130/sqf' : String(c.v || '').trim() === '' ? '-' : '= ' + money(v); e.classList.toggle('bad', isNaN(v)) });
+    [['sdisc', M.sd], ['tdisc', M.td], ['taxes', M.tax]].forEach(([k, v]) => { const e = $('#mf [data-kcv="' + k + '"]'); if (e) { e.textContent = isNaN(v) ? 'Enter an amount or %' : String(ch[k] || '').indexOf('%') >= 0 ? '= ' + money(v) : k === 'taxes' && !String(ch[k] || '').trim() ? 'As per actual' : ''; e.classList.toggle('bad', isNaN(v)) } });
+    const s = $('#pisum'); if (s) s.innerHTML = [['Total of product value', M.prod], ['Miscellaneous expenses', M.misc], ['Total amount', M.tot]].concat(M.sd ? [['Special discount', -M.sd], ['Final PI amount', M.fin]] : []).concat(M.td ? [['Trade discount', -M.td]] : []).concat([['Balance amount', M.bal], ['GST', String(ch.taxes || '').trim() ? M.tax : 'As per actual'], ['Payable amount', M.grand, 1]]).map(x => '<div' + (x[2] ? ' class="g"' : '') + '><em>' + x[0] + '</em><b>' + (typeof x[1] === 'string' ? x[1] : isNaN(x[1]) ? '-' : money(x[1])) + '</b></div>').join('');
+    return M
+  }
+  function piCalc() {
+    if (piKo()) return piCalcK(); const MO = piList() ? piCalcD() : piCalcF(); if (!piKw()) return MO;
+    const MK = piCalcK(), kt = String(piKCh().taxes || '').trim(), M = { fur: r2(MO.fur + MK.fur), cart: MO.cart, inst: MO.inst, pack: MO.pack, tot: r2(MO.tot + MK.bal), tax: r2(MO.tax + (MK.tax || 0)), grand: r2(MO.grand + MK.grand), bad: MO.bad || MK.bad };
+    const s = $('#pisum'); if (s) s.innerHTML = (piHas('Furniture') && piHas('Doors') ? [['Total of the products', MO.fur]] : [[piHas('Doors') ? 'Doors' : 'Furniture', MO.fur]]).concat([[(piHas('Furniture') && piHas('Doors') ? 'Furniture / doors' : piHas('Doors') ? 'Doors' : 'Furniture') + ' payable', MO.grand], [piMwLab() + ' payable', kt ? MK.grand : money(MK.bal) + ' + GST'], ['Total payable', kt ? M.grand : money(M.grand) + ' + GST', 1]])
+      .map(x => '<div' + (x[2] ? ' class="g"' : '') + '><em>' + x[0] + '</em><b>' + (typeof x[1] === 'string' ? x[1] : isNaN(x[1]) ? '-' : money(x[1])) + '</b></div>').join(''); return M
+  }
+  function piCalcF() {
+    const ch = piCh(), M = piMoney(PIL.filter(l => !piIsD(l) && !piIsK(l)), ch); PIL.forEach((l, i) => { if (piIsD(l) || piIsK(l)) return; const c = $('#mf [data-pa="' + i + '"]'); if (c) { const a = piNum(l.qty) * piNum(l.rate); c.textContent = a ? money(a) : '-' } });
+    const cv = { cartage: M.cart, installation: M.inst, packing: M.pack, taxes: M.tax }; Object.keys(cv).forEach(k => { const e = $('#mf [data-cv="' + k + '"]'); if (e) { const v = cv[k]; e.textContent = isNaN(v) ? 'Enter 500 or 5%' : String(ch[k]).indexOf('%') >= 0 ? '= ' + money(v) : ''; e.classList.toggle('bad', isNaN(v)) } });
+    const s = $('#pisum'); if (s) s.innerHTML = [['Total of the furniture', M.fur], ['Total amount', M.tot], ['Taxes', M.tax], ['Total of the project', M.grand, 1]].map(x => '<div' + (x[2] ? ' class="g"' : '') + '><em>' + x[0] + '</em><b>' + (isNaN(x[1]) ? '-' : money(x[1])) + '</b></div>').join(''); return M
+  }
+  function piShrink(file) {
+    return new Promise((ok, no) => {
+      const fr = new FileReader(); fr.onerror = () => no(new Error('Could not read ' + file.name)); fr.onload = () => {
+        const im = new Image(); im.onerror = () => no(new Error(file.name + ' is not a picture'));
+        im.onload = () => { const mx = 1200, k = Math.min(1, mx / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .82)) }; im.src = fr.result
+      }; fr.readAsDataURL(file)
+    })
+  }
+  async function piPick(i, file, j) { let du; try { du = await piShrink(file) } catch (e) { toast(e.message, 1); return } return piUse(i, du, file.name, j) }
+  async function piUse(i, du, fname, j) {
+    const l = PIL[i]; if (!l) return; const file = { name: fname || 'image.jpg' }; j = +j || 0;
+    let slot = null; if (j > 0) { l.more = l.more || []; slot = l.more[j - 1]; if (!slot) { if (piImgN(l) >= PI_IMG_MAX) { toast('Up to ' + PI_IMG_MAX + ' photos per line', 1); return } slot = { id: '', name: file.name }; l.more.push(slot) } slot.local = du; slot.id = ''; }
+    else { l.local = du; l.img = null }
+    const tok = {}; PIUP[i] = tok; piLines();
+    try {
+      const r = await runT({ s: 'Proforma Invoice', a: 'Reference image' }, 'api_piImgAdd', { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', data: du.split(',')[1] });
+      PIIMG[r.id] = du; if (PIL[i] === l) { if (slot) { if (l.more && l.more.indexOf(slot) >= 0) { slot.id = r.id; slot.name = r.name } } else if (l.local === du) l.img = { id: r.id, name: r.name } }
+    }
+    catch (e) { toast('Image not uploaded', 1, { desc: e.message }); if (PIL[i] === l) { if (slot) { const k = (l.more || []).indexOf(slot); if (k >= 0) l.more.splice(k, 1) } else if (l.local === du) l.local = null } }
+    if (PIUP[i] === tok) delete PIUP[i]; if ($('#pilb')) piLines()
+  }
+  /* remove photo j of line i; when the first photo goes, the next one moves up */
+  function piImgDel(i, j) {
+    const l = PIL[i]; if (!l) return; j = +j || 0; const M = l.more || [];
+    if (j > 0) M.splice(j - 1, 1); else { const nx = M.shift(); if (nx) { l.img = nx.id ? { id: nx.id, name: nx.name } : null; l.local = nx.local || (nx.id && PIIMG[nx.id]) || null } else { l.img = null; l.local = null } }
+    if (M.length) l.more = M; else delete l.more; piLines()
+  }
+  const PC = { i: -1, j: 0, src: '', img: null, box: null, asp: 0, sc: 1, out: 1000, drag: null };
+  function pcEl() {
+    let e = $('#pced'); if (e) return e; document.body.insertAdjacentHTML('beforeend', '<div id="pced" role="dialog" aria-modal="true"><div class="pcb">' +
+      '<div class="pch"><b>Reference image</b><span id="pcl"></span><button type="button" class="pcx" data-pcc>&times;</button></div>' +
+      '<div class="pcsrc"><label class="btn">Upload file<input type="file" accept="image/*" id="pcf" hidden></label><input id="pcu" placeholder="Paste an image link (Google Images: right-click the picture > Copy image address) or press Ctrl+V with a copied picture"><button type="button" class="btn" id="pcgo">Load link</button></div>' +
+      '<div class="pcst" id="pcst"><div class="pcempty">Upload a file, paste an image link, or press Ctrl+V to paste a copied picture.</div></div>' +
+      '<div class="pctl"><div class="pcg"><span>Crop</span>' + [['0', 'Free'], ['1', '1:1'], ['1.3333', '4:3'], ['1.5', '3:2'], ['1.7778', '16:9']].map(a => '<button type="button" class="chip' + (a[0] === '0' ? ' on' : '') + '" data-asp="' + a[0] + '">' + a[1] + '</button>').join('') + '<button type="button" class="chip" data-rot>Rotate</button><button type="button" class="chip" data-rst>Reset</button></div>' +
+      '<div class="pcg"><span>Size</span><input type="range" id="pcw" min="400" max="1600" step="100" value="1000"><b id="pcwv"></b></div></div>' +
+      '<div class="pcf"><small id="pcm"></small><button type="button" class="btn" data-pcc>Cancel</button><button type="button" class="btn pri" id="pcok" disabled>Use this image</button></div></div></div>');
+    e = $('#pced');
+    e.addEventListener('click', ev => {
+      const t = ev.target; if (t.dataset.pcc != null || t === e) pcClose(); else if (t.dataset.asp != null) { PC.asp = +t.dataset.asp; e.querySelectorAll('[data-asp]').forEach(b => b.classList.toggle('on', b === t)); pcFit(true) }
+      else if (t.dataset.rot != null) pcRotate(); else if (t.dataset.rst != null) { PC.asp = 0; e.querySelectorAll('[data-asp]').forEach(b => b.classList.toggle('on', b.dataset.asp === '0')); pcFit(false) }
+      else if (t.id === 'pcgo') pcLink(); else if (t.id === 'pcok') pcApply()
+    });
+    $('#pcf').onchange = ev => { const f = ev.target.files[0]; if (f) { const r = new FileReader(); r.onload = () => pcLoad(r.result, f.name); r.readAsDataURL(f) } ev.target.value = '' };
+    $('#pcu').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); pcLink() } });
+    $('#pcw').oninput = pcInfo;
+    document.addEventListener('paste', ev => {
+      if (!$('#pced') || !$('#pced').classList.contains('on')) return; const it = [...(ev.clipboardData || {}).items || []].find(x => String(x.type).indexOf('image') === 0);
+      if (it) { ev.preventDefault(); const f = it.getAsFile(), r = new FileReader(); r.onload = () => pcLoad(r.result, 'pasted.jpg'); r.readAsDataURL(f); return }
+      const tx = (ev.clipboardData.getData('text') || '').trim(); if (tx && ev.target !== $('#pcu') && /^(https?:|data:image)/i.test(tx)) { ev.preventDefault(); $('#pcu').value = tx; pcLink() }
+    });
+    const st = $('#pcst'); st.addEventListener('pointerdown', pcDown); addEventListener('pointermove', pcMove); addEventListener('pointerup', () => PC.drag = null);
+    addEventListener('keydown', ev => { if (ev.key === 'Escape' && e.classList.contains('on')) { ev.stopPropagation(); pcClose() } }, true);
+    return e
+  }
+  function pcOpen(i, src, j) {
+    PC.i = i; PC.j = +j || 0; const e = pcEl(); $('#pcl').textContent = 'Line ' + (i + 1) + (PC.j ? ' - photo ' + (PC.j + 1) : '') + (PIL[i] && PIL[i].desc ? ' - ' + String(PIL[i].desc).slice(0, 40) : ''); $('#pcu').value = ''; $('#pcm').textContent = '';
+    e.classList.add('on'); PC.asp = 0; e.querySelectorAll('[data-asp]').forEach(b => b.classList.toggle('on', b.dataset.asp === '0'));
+    if (src) pcLoad(src, (PC.j ? ((PIL[i].more || [])[PC.j - 1] || {}).name : (PIL[i].img && PIL[i].img.name)) || 'image.jpg'); else { PC.img = null; $('#pcst').innerHTML = '<div class="pcempty">Upload a file, paste an image link, or press Ctrl+V to paste a copied picture.</div>'; $('#pcok').disabled = true; setTimeout(() => $('#pcu').focus(), 50) }
+  }
+  function pcClose() { const e = $('#pced'); if (e) e.classList.remove('on'); PC.img = null; PC.drag = null }
+  async function pcLink() {
+    const u = $('#pcu').value.trim(); if (!u) return; const m = $('#pcm');
+    if (u.slice(0, 11).toLowerCase() === 'data:image/') { pcLoad(u, 'web-image.jpg'); return }
+    if (!/^https?:/i.test(u)) { m.textContent = 'That is not an image link.'; return }
+    m.textContent = 'Fetching the picture...'; $('#pcgo').disabled = true;
+    try { const r = await run('api_piImgUrl', u); pcLoad('data:' + r.mime + ';base64,' + r.data, (u.split('?')[0].split('/').pop() || 'web-image').slice(0, 60)) } catch (e) { m.textContent = e.message } finally { $('#pcgo').disabled = false }
+  }
+  function pcLoad(src, name) {
+    const im = new Image(); im.onload = () => {
+      PC.img = im; PC.src = src; PC.name = name || 'image.jpg';
+      $('#pcst').innerHTML = '<div class="pcwrap"><img src="' + src + '" alt="" draggable="false"><div class="pcbox"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>'; pcFit(false); $('#pcok').disabled = false; $('#pcm').textContent = ''
+    };
+    im.onerror = () => { $('#pcm').textContent = 'That picture could not be opened.' }; im.src = src
+  }
+  function pcFit(keep) {
+    const im = PC.img; if (!im) return; const st = $('#pcst'), mw = st.clientWidth - 20, mh = Math.min(440, innerHeight * .5); PC.sc = Math.min(1, mw / im.naturalWidth, mh / im.naturalHeight);
+    const w = Math.round(im.naturalWidth * PC.sc), h = Math.round(im.naturalHeight * PC.sc), wr = st.querySelector('.pcwrap'); wr.style.width = w + 'px'; wr.style.height = h + 'px'; PC.W = w; PC.H = h;
+    let b = keep && PC.box ? PC.box : { x: 0, y: 0, w: w, h: h }; if (PC.asp) {
+      const c = { x: b.x + b.w / 2, y: b.y + b.h / 2 }; let bw = Math.min(b.w, w), bh = bw / PC.asp; if (bh > h) { bh = h; bw = bh * PC.asp } if (bh > b.h && keep) { bh = Math.min(h, Math.max(b.h, 40)); bw = bh * PC.asp; if (bw > w) { bw = w; bh = bw / PC.asp } }
+      b = { x: Math.max(0, Math.min(w - bw, c.x - bw / 2)), y: Math.max(0, Math.min(h - bh, c.y - bh / 2)), w: bw, h: bh }
+    } PC.box = b; pcDraw()
+  }
+  function pcDraw() { const b = PC.box, el = $('#pcst .pcbox'); if (!el) return; el.style.left = b.x + 'px'; el.style.top = b.y + 'px'; el.style.width = b.w + 'px'; el.style.height = b.h + 'px'; pcInfo() }
+  function pcInfo() {
+    const w = +$('#pcw').value; PC.out = w; if (!PC.img || !PC.box) { $('#pcwv').textContent = w + ' px'; return } const cw = Math.round(PC.box.w / PC.sc), ch = Math.round(PC.box.h / PC.sc), ow = Math.min(w, cw), oh = Math.round(ch * ow / cw);
+    $('#pcwv').textContent = ow + ' x ' + oh + ' px (about ' + Math.max(20, Math.round(ow * oh * .18 / 1024)) + ' KB)'
+  }
+  function pcDown(e) {
+    const b = PC.box; if (!b || !e.target.closest('.pcwrap')) return; const r = $('#pcst .pcwrap').getBoundingClientRect(), h = e.target.dataset.h;
+    PC.drag = { h: h || 'move', sx: e.clientX, sy: e.clientY, b: Object.assign({}, b), r: r }; if (!h && !e.target.closest('.pcbox')) { const x = e.clientX - r.left, y = e.clientY - r.top; PC.box = { x: x, y: y, w: 1, h: 1 }; PC.drag = { h: 'se', sx: e.clientX, sy: e.clientY, b: { x: x, y: y, w: 1, h: 1 }, r: r } } e.preventDefault()
+  }
+  function pcMove(e) {
+    const d = PC.drag; if (!d) return; const dx = e.clientX - d.sx, dy = e.clientY - d.sy, W = PC.W, H = PC.H, o = d.b; let b = Object.assign({}, o);
+    if (d.h === 'move') { b.x = Math.max(0, Math.min(W - o.w, o.x + dx)); b.y = Math.max(0, Math.min(H - o.h, o.y + dy)) }
+    else {
+      let x1 = o.x, y1 = o.y, x2 = o.x + o.w, y2 = o.y + o.h; if (/w/.test(d.h)) x1 = Math.max(0, Math.min(x2 - 20, x1 + dx)); if (/e/.test(d.h)) x2 = Math.min(W, Math.max(x1 + 20, x2 + dx)); if (/n/.test(d.h)) y1 = Math.max(0, Math.min(y2 - 20, y1 + dy)); if (/s/.test(d.h)) y2 = Math.min(H, Math.max(y1 + 20, y2 + dy));
+      b = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }; if (PC.asp) { let nh = b.w / PC.asp; if (/n/.test(d.h)) b.y = y2 - nh; b.h = nh; if (b.y < 0 || b.y + b.h > H) { b.h = /n/.test(d.h) ? y2 : H - b.y; b.w = b.h * PC.asp; if (/w/.test(d.h)) b.x = x2 - b.w; if (/n/.test(d.h)) b.y = y2 - b.h } }
+    }
+    PC.box = b; pcDraw()
+  }
+  function pcRotate() { const im = PC.img; if (!im) return; const c = document.createElement('canvas'); c.width = im.naturalHeight; c.height = im.naturalWidth; const g = c.getContext('2d'); g.translate(c.width / 2, c.height / 2); g.rotate(Math.PI / 2); g.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2); pcLoad(c.toDataURL('image/jpeg', .92), PC.name) }
+  function pcApply() {
+    const im = PC.img, b = PC.box; if (!im || !b) return; const sx = b.x / PC.sc, sy = b.y / PC.sc, sw = b.w / PC.sc, sh = b.h / PC.sc, ow = Math.round(Math.min(PC.out, sw)), oh = Math.round(sh * ow / sw);
+    const c = document.createElement('canvas'); c.width = ow; c.height = oh; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, ow, oh); g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, sw, sh, 0, 0, ow, oh);
+    const du = c.toDataURL('image/jpeg', .85), i = PC.i, j = PC.j || 0; pcClose(); piUse(i, du, String(PC.name || 'image').replace(/\.[a-z0-9]+$/i, '') + '.jpg', j)
+  }
+  function piWire() {
+    const mf = $('#mf'); mf.addEventListener('input', piCaps, true);
+    mf.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k === 'client' && $('#pilb')) piCid() }); mf.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.k === 'sales' && $('#pilb')) piCid() });
+    mf.addEventListener('keydown', e => { if (e.target.id === 'pisnew' && e.key === 'Enter') { e.preventDefault(); $('#pisadd').click() } });
+    mf.addEventListener('input', e => { const t = e.target; if (t.dataset.bk) { const [i, j, f] = t.dataset.bk.split('|'), l = PIL[+i], c = l && (l.calc || [])[+j]; if (c) { c[f] = t.value; const a = $('#mf [data-bka="' + i + '|' + j + '"]'); if (a) a.textContent = money(r2(piNum(c.q) * piNum(c.r))); piBkSync(+i) } return } if (t.dataset.ks) { PIK.spec[t.dataset.ks] = t.value; return } if (t.dataset.hw) { const [g, i, f] = t.dataset.hw.split('|'), x = PIK.hw[g][+i]; if (x) { if (f[0] === 'q') x.q[+f.slice(1)] = t.value; else x[f] = t.value; piCalc() } return } if (t.dataset.pl != null) { const l = PIL[+t.dataset.pl]; if (l) { l[t.dataset.f] = t.value; piCalc() } } else if (t.dataset.cl != null) { const c = PICH[+t.dataset.cl]; if (c) { c[t.dataset.cf] = t.value; piCalc() } } else if (t.dataset.kl != null) { const c = PICHK[+t.dataset.kl]; if (c) { c[t.dataset.kf] = t.value; piCalc() } } else if (t.dataset.c || t.dataset.ck) piCalc() });
+    mf.addEventListener('change', e => { const t = e.target; if (t.id === 'picovf' && t.files && t.files[0]) { const f = t.files[0], fr = new FileReader(); fr.onload = () => { run('api_piCoverSet', { name: f.name, mime: f.type, data: String(fr.result).split(',')[1] }).then(() => { PICOV = null; PIDEF = null; toast('Cover page changed', 0, { desc: 'Every new PI PDF starts with it.' }) }).catch(er => toast(er.message, 1)) }; fr.readAsDataURL(f); return } if (t.dataset.pu != null && t.files && t.files[0]) piPick(+t.dataset.pu, t.files[0], t.dataset.pj) });
+    mf.addEventListener('click', e => {
+      const t = e.target; if (!$('#pilb')) return;
+      const ty = t.closest('[data-pty]'); if (ty) { piToggleType(ty.dataset.pty); return }
+      if (t.id === 'piverl') { piVersions(PIF); return }
+      if (t.id === 'pikroom') { piKAddRoom(); return } if (t.id === 'pikadd') { PIL.push(piKNew({})); piLines(); return }
+      if (t.dataset.hwadd) { PIK.hw[t.dataset.hwadd].push({ p: '', m: '', r: '', q: ['', '', '', ''] }); piKHwDraw(); return } if (t.dataset.hwdel) { const [g, i] = t.dataset.hwdel.split('|'); PIK.hw[g].splice(+i, 1); piKHwDraw(); piCalc(); return }
+      if (t.id === 'pikhwdef') { t.disabled = true; run('api_piDefaults', $('#mf [data-k="points"]').value, $('#mf [data-k="terms"]').value, 'Kitchen', { spec: PIK.spec, hw: PIK.hw }).then(d => { PIDEF = d; toast('Saved as the default for new Millworks PIs', 0, { desc: 'Specification, hardware list with rates, notes and terms.' }) }).catch(er => toast(er.message, 1)).finally(() => t.disabled = false); return }
+      if (t.id === 'piadd') { let at = 0; PIL.forEach((l, i) => { if (!piIsD(l) && !piIsK(l)) at = i + 1 }); PIL.splice(at, 0, { k: 'F', product: '', desc: '', size: '', qty: '', rate: '' }); piLines(); const a = document.querySelectorAll('#pilb [data-f="product"]'); a[a.length - 1] && a[a.length - 1].focus() }
+      else if (t.id === 'pidadd') { PIL.splice(piDEnd(), 0, piDoorNew()); piLines(); const a = document.querySelectorAll('#pilbd [data-f="unit"]'); a[a.length - 1] && a[a.length - 1].focus() }
+      else if (t.id === 'pisecadd') { PIL.splice(piDEnd(), 0, { k: 'D', sec: '' }, piDoorNew()); piLines(); const a = document.querySelectorAll('#pilbd [data-f="sec"]'); a[a.length - 1] && a[a.length - 1].focus() }
+      else if (t.id === 'pichadd') { PICH.push({ l: '', v: '' }); piChgRows(); piCalc(); const a = document.querySelectorAll('#pichl [data-cf="l"]'); a[a.length - 1] && a[a.length - 1].focus() }
+      else if (t.dataset.cd != null) { PICH.splice(+t.dataset.cd, 1); piChgRows(); piCalc() }
+      else if (t.id === 'pikchadd') { PICHK.push({ l: '', v: '' }); piKChgRows(); piCalc(); const a = document.querySelectorAll('#pichlk [data-kf="l"]'); a[a.length - 1] && a[a.length - 1].focus() }
+      else if (t.dataset.kd != null) { PICHK.splice(+t.dataset.kd, 1); piKChgRows(); piCalc() }
+      else if (t.closest('[data-pmw]')) { piMwSet(t.closest('[data-pmw]').dataset.pmw) }
+      else if (t.dataset.pd != null) { PIL.splice(+t.dataset.pd, 1); piLines() }
+      else if (t.dataset.pcb != null) { const i = +t.dataset.pcb, l = PIL[i]; if (!l) return; if (!piBkN(l)) l.calc = [{ n: '', q: 1, r: l.rate || '' }]; l._bk = !l._bk; piLines(); if (l._bk) { const e = $('#mf [data-bk="' + i + '|0|n"]'); e && e.focus() } }
+      else if (t.dataset.bkadd != null) { const i = +t.dataset.bkadd, l = PIL[i]; if (!l) return; (l.calc = l.calc || []).push({ n: '', q: 1, r: '' }); piLines(); piBkSync(i); const e = $('#mf [data-bk="' + i + '|' + (l.calc.length - 1) + '|n"]'); e && e.focus() }
+      else if (t.dataset.bkd != null) { const [i, j] = t.dataset.bkd.split('|').map(Number), l = PIL[i]; if (!l) return; l.calc.splice(j, 1); if (!l.calc.length) { delete l.calc; l._bk = false } piLines(); piBkSync(i) }
+      else if (t.closest('[data-pe]')) {
+        const b = t.closest('[data-pe]'), i = +b.dataset.pe, j = +(b.dataset.pj || 0), l = PIL[i]; if (!l) return; const m = j ? (l.more || [])[j - 1] : l.img, src = j ? (m && (m.local || PIIMG[m.id])) : (l.local || (l.img && PIIMG[l.img.id]));
+        if (src || !m || !m.id) pcOpen(i, src, j); else piImgData(m.id).then(d => pcOpen(i, d, j)).catch(() => pcOpen(i, '', j))
+      }
+      else if (t.dataset.pm != null) { const i = +t.dataset.pm, l = PIL[i]; if (!l) return; if (piImgN(l) >= PI_IMG_MAX) { toast('Up to ' + PI_IMG_MAX + ' photos per line', 1); return } pcOpen(i, '', (l.more || []).length + 1) }
+      else if (t.dataset.px != null) { if (PIUP[+t.dataset.px]) { toast('Wait - a photo is still uploading', 1); return } piImgDel(+t.dataset.px, t.dataset.pj) }
+      else if (t.id === 'picovd') { run('api_piCoverSet', null).then(() => { PICOV = null; PIDEF = null; t.remove(); toast('Default cover page is back', 0) }).catch(er => toast(er.message, 1)) }
+      else if (t.id === 'pism') piSalesMgr(); else if (t.id === 'pisclose') { const b = $('#pisbox'); b && b.remove() }
+      else if (t.id === 'pisadd') { const v = $('#pisnew').value.trim(); if (v) piSalesDo(v) } else if (t.dataset.sdel) { if (confirm('Remove ' + t.dataset.sdel + ' from the sales person list?')) piSalesDo('', t.dataset.sdel) }
+      else if (t.id === 'pibunlock') {
+        const box = $('#pibank'); if (t.dataset.on) {
+          const bk = {}; box.querySelectorAll('[data-b]').forEach(e => bk[e.dataset.b] = e.value.trim().toUpperCase()); t.disabled = true;
+          run('api_piBank', bk).then(d => { PIDEF = d; box.querySelectorAll('[data-b]').forEach(e => { e.value = d.bank[e.dataset.b] || ''; e.readOnly = true }); box.classList.remove('open'); t.textContent = 'Unlock to edit'; delete t.dataset.on; box.querySelector('.lock').textContent = 'Locked'; toast('Bank details saved', 0, { desc: 'Every PI PDF now prints these.' }) }).catch(er => toast(er.message, 1)).finally(() => t.disabled = false)
+        }
+        else { box.querySelectorAll('[data-b]').forEach(e => e.readOnly = false); box.classList.add('open'); t.dataset.on = 1; t.textContent = 'Save bank details'; box.querySelector('.lock').textContent = 'Editing'; box.querySelector('[data-b]').focus() }
+      }
+      else if (t.id === 'pidef') { if (PTS.length !== 1) { toast('Tick only one product to save its default notes and terms', 1); return } t.disabled = true; run('api_piDefaults', $('#mf [data-k="points"]').value, $('#mf [data-k="terms"]').value, PTS[0], PTS[0] === 'Doors' ? $('#mf [data-k="spec"]').value : PTS[0] === 'Kitchen' ? { spec: PIK.spec, hw: PIK.hw } : null).then(d => { PIDEF = d; toast('Default notes and terms saved', 0, { desc: 'New PIs start with these.' }) }).catch(er => toast(er.message, 1)).finally(() => t.disabled = false) }
+    })
+  }
+  async function piSave() {
+    const b = $('#ms'), g = k => { const e = $('#mf [data-k="' + k + '"]'); return e ? e.value : '' };
+    if (Object.keys(PIUP).length) { $('#me').textContent = 'Wait - a reference image is still uploading.'; return }
+    if (!PTS.length) { $('#me').textContent = 'Choose what the PI is for (Furniture / Doors / Kitchen).'; $('#pity').classList.add('need'); return }
+    const M = piCalc(); if (M.bad || ['cart', 'inst', 'pack', 'tax'].some(k => isNaN(M[k]))) { $('#me').textContent = 'A charge is not valid - enter an amount (500), a percentage (5%)' + (piKw() ? ' or 130/sqf' : piList() ? ' or 3000/door' : '') + '.'; return }
+    const addr = {}; document.querySelectorAll('#mf [data-a]').forEach(e => addr[e.dataset.a] = e.value.trim().toUpperCase());
+    const o = {
+      pi: PIF || '', piNo: PIF ? '' : g('piNo').trim().toUpperCase(), dt: g('dt'), title: g('title'), sales: g('sales'), client: g('client').trim().toUpperCase(), clientId: g('clientId'), addr: addr, phone: g('phone'), inq: PIINQ, status: g('status'), payTerm: g('payterm'), mw: piKw() ? PIMW.slice() : [],
+      type: PTS.join(' + '), spec: piHas('Doors') ? g('spec').trim().toUpperCase() : '',
+      lines: (piKw() ? PIL.filter(piIsK).map(l => ({ k: 'K', floor: String(l.floor || '').trim().toUpperCase(), room: String(l.room || '').trim().toUpperCase(), product: String(l.product || '').trim().toUpperCase(), code: String(l.code || '').trim().toUpperCase(), finish: String(l.finish || '').toUpperCase(), qty: l.qty, unit: String(l.unit || '').toUpperCase(), rate: l.rate, img: l.img || null, more: piMoreOut(l) })) : []).concat(!piOw() ? [] : piList() ? PIL.filter(l => !piIsK(l)).filter(l => piHas(piIsD(l) ? 'Doors' : 'Furniture')).map(l => !piIsD(l) ? { k: 'F', product: String(l.product || '').toUpperCase(), desc: String(l.desc || ''), size: String(l.size || ''), calc: piBkOut(l), qty: l.qty, rate: l.rate, img: l.img || null, more: piMoreOut(l) } : l.sec != null ? { k: 'D', sec: String(l.sec || '').trim().toUpperCase() } : { k: 'D', unit: String(l.unit || '').trim().toUpperCase(), h: l.h, w: l.w, da: l.da, fa: l.fa, dr: l.dr, fr: l.fr, qty: l.qty, note: String(l.note || '').toUpperCase(), img: l.img || null, more: piMoreOut(l) }) :
+        PIL.filter(l => !piIsD(l) && !piIsK(l)).map(l => ({ product: String(l.product || '').toUpperCase(), desc: String(l.desc || ''), size: String(l.size || ''), calc: piBkOut(l), qty: l.qty, rate: l.rate, img: l.img || null, more: piMoreOut(l) }))), charges: piChAll(), points: g('points'), terms: g('terms'), note: $('#mf [data-k="note"]') && !($('#pisame') && $('#pisame').checked) ? g('note') : null, sameVer: !!($('#pisame') && $('#pisame').checked)
+    };
+    {
+      const miss = [!PIF && !o.piNo && 'PI No', !o.title && 'Title', !o.sales && 'Sales person', !o.client && 'Client name'].filter(Boolean); if (miss.length) { $('#me').textContent = miss.join(', ') + (miss.length > 1 ? ' are' : ' is') + ' required.'; return }
+      if (addr.pin && (addr.country || 'INDIA') === 'INDIA' && !/^[1-9][0-9]{5}$/.test(addr.pin)) { $('#me').textContent = 'Site address: Pincode must be 6 digits - or leave it empty (the address is optional).'; return }
+      if (piKw() && !PIMW.length) { $('#me').textContent = 'Millworks: tick what it is for - Kitchen, Wardrobe and / or Vanity.'; const w = $('#pimw'); if (w) { w.classList.add('need'); w.scrollIntoView({ block: 'center' }) } return }
+      if (piKw()) {
+        const kl = PIL.filter(piIsK).filter(l => l.product || l.finish || piNum(l.qty) || piNum(l.rate) || l.img); if (!kl.length) { $('#me').textContent = 'Add at least one line (floor, room, product).'; return }
+        const bk = kl.findIndex(l => !String(l.product || '').trim() || !String(l.room || '').trim()); if (bk >= 0) { $('#me').textContent = 'Line ' + (bk + 1) + ': Room and Product are required.'; return }
+        const nc = PICHK.findIndex(c => String(c.v || '').trim() && !String(c.l || '').trim()); if (nc >= 0) { $('#me').textContent = 'Expense ' + (nc + 1) + ': write what it is for.'; return }
+      }
+      if (piHas('Furniture')) {
+        const fl = PIL.filter(l => !piIsD(l)), np = fl.findIndex(l => (l.desc || l.qty || l.rate || l.img) && !String(l.product || '').trim()); if (np >= 0) { $('#me').textContent = 'Furniture line ' + (np + 1) + ': Product is required.'; return }
+        if (!fl.some(l => String(l.product || '').trim())) { $('#me').textContent = 'Add at least one furniture item' + (PTS.length > 1 ? ' (or untick Furniture).' : '.'); return }
+      }
+      if (piHas('Doors')) {
+        const dl = PIL.map((l, i) => [l, i]).filter(x => piIsD(x[0]) && x[0].sec == null && (x[0].unit || piNum(x[0].h) || piNum(x[0].w) || x[0].img)); if (!dl.length) { $('#me').textContent = 'Add at least one door' + (PTS.length > 1 ? ' (or untick Doors).' : '.'); return }
+        const bad = dl.find(x => !String(x[0].unit || '').trim() || !(piNum(x[0].h) > 0) || !(piNum(x[0].w) > 0) || !(piNum(x[0].qty) > 0)); if (bad) { $('#me').textContent = 'Door ' + (dl.indexOf(bad) + 1) + ': Unit No., Height, Width and Qty are required.'; return }
+        const nc = PICH.findIndex(c => String(c.v || '').trim() && !String(c.l || '').trim()); if (nc >= 0) { $('#me').textContent = 'Charge ' + (nc + 1) + ': write what the charge is for.'; return }
+      }
+    }
+    b.disabled = true; $('#me').textContent = '';
+    try {
+      const r = await runT({ s: 'Proforma Invoice', a: PIF ? 'Save' : 'Create' }, 'api_piSave', o); $('#modal').style.display = 'none'; $('#modal').querySelector('.box').classList.remove('wide');
+      drop('pis'); quietRefresh('pis'); if (PIINQ) setTimeout(() => piReqGet(true), 400); toast((r.created ? 'PI ' + r.pi + ' created' : r.newVer ? 'PI ' + r.pi + ' v' + r.version + ' made' : 'PI ' + r.pi + ' v' + (r.version || 1) + ' saved'), 0, { desc: (r.newVer ? 'v' + (r.version - 1) + ' is kept for reference. ' : '') + o.title + ' ' + o.client + ' - total ' + money(r.grand), action: { label: 'PDF', fn: () => piPdf(r.pi) } })
+    }
+    catch (e) { $('#me').textContent = e.message } finally { b.disabled = false }
+  }
+  /* PDF: all photos of a line inside its image cell - one photo big, 2+ photos in a 2-column grid */
+  function piPdfIms(l, imgs) { return [l.img].concat(l.more || []).map(m => m && m.id && imgs[m.id]).filter(x => x && x.dim) }
+  function piPdfImRows(ims, cw, one, each) {
+    const n = ims.length; if (!n) return { h: 0, rows: [] }; const cols = n === 1 ? 1 : 2, gw = cw - 4, w0 = n === 1 ? gw : (gw - 1.5) / 2, cap = n === 1 ? one : each, rows = [];
+    for (let k = 0; k < n; k += cols) { const r = ims.slice(k, k + cols); rows.push({ ims: r, h: Math.max.apply(null, r.map(im => Math.min(cap, w0 * im.dim.h / im.dim.w))) }) }
+    return { h: rows.reduce((a, r) => a + r.h, 0) + (rows.length - 1) * 1.5, rows: rows, w0: w0 }
+  }
+  function piPdfImH(ims, cw, one, each) { return piPdfImRows(ims, cw, one, each).h }
+  function piPdfImDraw(doc, ims, x, cw, y, rh, one, each) {
+    const R = piPdfImRows(ims, cw, one, each); if (!R.rows.length) return; let yy = y + (rh - R.h) / 2;
+    R.rows.forEach(r => {
+      const tw = r.ims.length * R.w0 + (r.ims.length - 1) * 1.5; let xx = x + (cw - tw) / 2; r.ims.forEach(im => {
+        const k = Math.min(R.w0 / im.dim.w, r.h / im.dim.h), w = im.dim.w * k, h = im.dim.h * k;
+        try { doc.addImage(im.d, /png/i.test(im.d.slice(0, 30)) ? 'PNG' : 'JPEG', xx + (R.w0 - w) / 2, yy + (r.h - h) / 2, w, h, undefined, 'FAST') } catch (e) { } xx += R.w0 + 1.5
+      }); yy += r.h + 1.5
+    })
+  }
+  function piPdfDoors(doc, o, imgs, M0, y, P, both) {
+    const { M, W, CW, BOT, TP, INK, MUT, BR, LN, WH, fill, ink, stroke, bg, rs } = P, SH = [226, 216, 202], CARD = [251, 249, 245];
+    const nf = v => Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const newPage = () => { doc.addPage(); bg(); y = 12; doc.setFont('helvetica', 'bold'); doc.setFontSize(8); ink(BR); doc.text('Proforma invoice ' + o.pi + '  |  ' + (o.client || ''), M, y); y += 7 };
+    if (o.spec) { doc.setFont('helvetica', 'bold'); doc.setFontSize(8); const sl = doc.splitTextToSize(String(o.spec), CW - 10), sh = sl.length * 3.7 + 5; fill(CARD); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(M, y, CW, sh, 1.6, 1.6, 'FD'); fill(BR); doc.roundedRect(M, y, 1.4, sh, .7, .7, 'F'); ink(INK); doc.text(sl, M + W / 2 - M, y + 4.9, { align: 'center' }); y += sh + 3 }
+    const HD = (o.charges || {}).hide || {}, C = [{ t: 'S.NO.', w: 9, a: 'c' }, { t: 'IMAGE', w: 23, a: 'c' }, { t: 'UNIT NO.', w: 14, a: 'c' }, { t: 'HEIGHT', s: '(FT)', w: 12, a: 'c' }, { t: 'WIDTH', s: '(FT)', w: 12, a: 'c' }, { t: 'DOOR AREA', s: '(SQ.FT)', w: 14, a: 'c' }, { t: 'FRAME AREA', s: '(RFT)', w: 14, a: 'c' }, { t: 'DOOR PRICE', s: '(RS.)', w: 18, a: 'r' }, { t: 'FRAME PRICE', s: '(RS.)', w: 18, a: 'r' }, { t: 'AMOUNT', s: '(RS.)', w: 18, a: 'r' }, { t: 'QTY.', w: 9, a: 'c' }, { t: 'TOTAL', s: '(RS.)', w: 25, a: 'r' }], X = []; let x0 = M; C.forEach(c => { X.push(x0); x0 += c.w });
+    const tx = (k, t, yy) => { const c = C[k]; if (!c.w) return; doc.text(String(t), c.a === 'c' ? X[k] + c.w / 2 : c.a === 'r' ? X[k] + c.w - 1.6 : X[k] + 1.6, yy, { align: c.a === 'c' ? 'center' : c.a === 'r' ? 'right' : 'left' }) };
+    const head = () => {
+      const hh = 10; fill(TP); doc.rect(M, y, CW, hh, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.5); ink(WH);
+      C.forEach((c, k) => { if (!c.w) return; const ls = doc.splitTextToSize(c.t, c.w - 2).concat(c.s ? [c.s] : []), y0 = y + (hh - ls.length * 2.7) / 2 + 2.1; ls.forEach((l, j) => { doc.setFont('helvetica', j >= ls.length - (c.s ? 1 : 0) && c.s ? 'normal' : 'bold'); tx(k, l, y0 + j * 2.7) }) }); y += hh
+    };
+    const grid = (yy, h) => { stroke(LN); doc.setLineWidth(.25); doc.rect(M, yy, CW, h); X.slice(1).forEach(xx => doc.line(xx, yy, xx, yy + h)) };
+    const band = (label, qty, val, shade, big) => {
+      const h = big ? 8 : 7; if (y + h > BOT) newPage(); if (shade) { fill(shade); doc.rect(M, y, CW, h, 'F') } stroke(LN); doc.setLineWidth(.25); doc.rect(M, y, CW, h); if (qty != null) doc.line(X[10], y, X[10], y + h); doc.line(X[11], y, X[11], y + h);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(big ? 9.3 : 8.2); ink(shade === TP ? WH : INK); doc.text(label, (X[0] + X[10]) / 2, y + h / 2 + 1.2, { align: 'center' }); if (qty != null) tx(10, qty, y + h / 2 + 1.2); tx(11, val, y + h / 2 + 1.2); y += h
+    };
+    head(); const L = o.lines || [], named = L.filter(l => l.sec != null && String(l.sec).trim()).length; let n = 0, sq = 0, st = 0, cur = '';
+    const subtot = () => { if (named > 1 && cur) { band('TOTAL - ' + cur, nf(sq), nf(st), CARD) } sq = 0; st = 0 };
+    L.forEach((l, i) => {
+      if (l.sec != null) { subtot(); cur = String(l.sec || '').trim(); if (cur) { if (y + 7 + 12 > BOT) { newPage(); head() } fill(SH); doc.rect(M, y, CW, 6.5, 'F'); stroke(LN); doc.rect(M, y, CW, 6.5); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); ink(BR); doc.text(cur, M + CW / 2, y + 4.4, { align: 'center' }); y += 6.5 } return }
+      const q = piDoor(l), ims = piPdfIms(l, imgs), one = ims.slice(0, 1), ih = piPdfImH(one, C[1].w + 1, 30, 30), rh = Math.max(10, ih ? ih + 3 : 0); if (y + rh > BOT) { newPage(); head() }
+      grid(y, rh); const my = y + rh / 2 + 1.1; n++; sq += piNum(l.qty); st += q.tot;
+      if (ih) piPdfImDraw(doc, one, X[1], C[1].w + 1, y, rh, 30, 30);
+      ink(INK); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); tx(0, n, my); doc.setFont('helvetica', 'bold'); tx(2, l.unit || '', my); doc.setFont('helvetica', 'normal');
+      tx(3, nf(l.h), my); tx(4, nf(l.w), my); tx(5, nf(q.da), my); tx(6, nf(q.fa), my);
+      [[7, q.dp, l.dr, HD.dr], [8, q.fp, l.fr, HD.fr]].forEach(a => { if (a[3]) { tx(a[0], nf(a[1]), my); return } tx(a[0], nf(a[1]), my - 1.4); doc.setFontSize(6.4); ink(MUT); tx(a[0], '@ ' + nf(a[2]), my + 1.9); doc.setFontSize(8.2); ink(INK) });
+      tx(9, nf(q.amt), my); tx(10, pdfQty(piNum(l.qty)), my); doc.setFont('helvetica', 'bold'); tx(11, nf(q.tot), my); y += rh;
+      if (ims.length > 1) y = piPdfStrip(doc, ims.slice(1), y, { M, CW, BOT, LN, MUT, fill, stroke, ink }, () => { newPage(); head(); return y }, 'MORE PHOTOS - DOOR ' + (l.unit || n))
+    });
+    subtot();
+    if (both) { band('TOTAL OF THE DOORS', nf(M0.doors), rs(M0.door), SH); y += 3; band('TOTAL OF THE PRODUCTS', null, rs(M0.fur), TP) } else band('TOTAL OF THE PRODUCT', nf(M0.doors), rs(M0.fur), TP);
+    const ch = o.charges || {}; (ch.list || []).forEach((c, k) => { const v = M0.list[k]; band(String(c.l || '').toUpperCase(), null, String(c.v || '').trim() === '' ? '-' : rs(v)) });
+    band('TOTAL AMOUNT', null, rs(M0.tot), SH); band('TAXES EXTRA AS PER THE GOVT. NORMS', null, String(ch.taxes || '').trim() === '' ? '-' : rs(M0.tax)); band(o.kw ? (both ? 'FURNITURE AND DOORS PAYABLE' : 'DOORS PAYABLE') : 'TOTAL PAYABLE', null, rs(M0.grand), TP, 1);
+    return y
+  }
+  /* the cover page (first page of every PI PDF) is fetched once, only when a PDF is made */
+  let PICOV = null; function piCover() { if (PICOV) return Promise.resolve(PICOV); return run('api_piCover').then(r => (PICOV = r && r.data ? 'data:' + (r.mime || 'image/jpeg') + ';base64,' + r.data : '')) }
+  /* Fetch the PDF photos 4 at a time (Apps Script refuses too many calls at once), try each one 3 times - no photo is skipped silently */
+  async function piImgsLoad(ids, prog) {
+    const imgs = {}, miss = []; let k = 0, done = 0;
+    const one = async id => { for (let t = 0; t < 3; t++) { try { const d = await piImgData(id), dim = await imgDims(d); if (dim) { imgs[id] = { d: d, dim: dim }; return } delete PIIMG[id] } catch (e) { } await new Promise(r => setTimeout(r, 700 * (t + 1))) } miss.push(id) };
+    const work = async () => { while (k < ids.length) { const id = ids[k++]; await one(id); done++; if (prog && ids.length > 4 && done % 3 === 0) prog(done, ids.length) } };
+    await Promise.all(Array.from({ length: Math.min(4, ids.length) }, work)); return { imgs: imgs, miss: miss }
+  }
+  function piImgData(id) { if (PIIMG[id]) return Promise.resolve(PIIMG[id]); return run('api_piImgGet', id).then(r => (PIIMG[id] = 'data:' + (r.mime || 'image/jpeg') + ';base64,' + r.data)) }
+  /* ---------- PI versions: every copy sent to the client, newest first, with what the client asked to change ---------- */
+  async function piVersions(pi) {
+    if (!pi) return; let d; try { d = await run('api_piVersions', pi) } catch (e) { toast(e.message, 1); return }
+    const old = $('#pivov'); old && old.remove(); const L = d.list.slice(), last = L[L.length - 1].v;
+    const rows = L.map((x, k) => { const p = k ? L[k - 1] : null, df = p ? r2(x.grand - p.grand) : 0; return { x, df, p } }).reverse();
+    const h = '<div class="pivc" role="dialog" aria-label="PI versions"><div class="pivh"><h3>PI ' + esc(d.pi) + ' - versions</h3><small>' + esc(d.client) + ' &middot; ' + L.length + ' version' + (L.length > 1 ? 's' : '') + '</small><button type="button" class="btn" id="pivx">Close</button></div>' +
+      '<div class="wrap"><table><thead><tr><th>Version</th><th>Saved</th><th>By</th><th>Status then</th><th>PI type</th><th class="n">Total</th><th class="n">Change</th><th>What the client asked</th><th></th></tr></thead><tbody>' +
+      rows.map(({ x, df, p }) => '<tr' + (x.cur ? ' class="cur"' : '') + '><td><span class="vtag">v' + x.v + '</span>' + (x.cur ? ' <small>current</small>' : '') + '</td><td>' + esc(x.on || '-') + '</td><td>' + esc(x.by || '-') + '</td><td>' + (x.status ? '<span class="b ' + ({ Accepted: 'g', 'Sent to client': 'i', Cancelled: 'r' }[x.status] || 'a') + '">' + esc(x.status) + '</span>' : '-') + '</td><td>' + esc(x.type || '-') + '</td>' +
+        '<td class="n"><b>' + money(x.grand) + '</b></td><td class="n">' + (!p ? '<small>first</small>' : df ? '<span class="' + (df > 0 ? 'up' : 'dn') + '">' + (df > 0 ? '+' : '-') + money(Math.abs(df)) + '</span>' : '<small>same</small>') + '</td><td class="nt">' + esc(x.note || (p ? '-' : '')) + '</td>' +
+        '<td><button type="button" class="pdfb" data-pivpdf="' + x.v + '"' + (x.cur ? ' data-cur="1"' : '') + '>PDF</button></td></tr>').join('') + '</tbody></table></div></div>';
+    const ov = document.createElement('div'); ov.id = 'pivov'; ov.innerHTML = h; document.body.appendChild(ov);
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc1, true) }, esc1 = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close() } }; document.addEventListener('keydown', esc1, true);
+    ov.addEventListener('click', async e => {
+      if (e.target === ov || e.target.id === 'pivx') { close(); return } const b = e.target.closest('[data-pivpdf]'); if (!b) return; b.disabled = true;
+      try { if (b.dataset.cur) await piPdf(d.pi); else { const r = await run('api_piVersionGet', d.pi, +b.dataset.pivpdf); await piPdf(d.pi, Object.assign(piObj(d.pi, n => r[n]), { old: last })) } } catch (er) { toast(er.message, 1) } finally { b.disabled = false }
+    })
+  }
+  /* PI No is typed by hand: show the last one and suggest the next */
+  function piLastNo() {
+    const r = (CACHE.pis ? CACHE.pis.r : { h: H, d: D }); if (!r || !r.d || !r.d.length) return ''; const ip = r.h.indexOf('PI No') + 1, ic = r.h.indexOf('Created on') + 1;
+    let best = null, bt = -1; r.d.forEach(x => { const t = ic ? Date.parse(x[ic]) || 0 : 0; if (t >= bt) { bt = t; best = x } }); return best ? String(best[ip] || '') : ''
+  }
+  function piNextHint(v) { const m = /^(.*?)(\d+)(\D*)$/.exec(String(v || '')); return m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') + m[3] : '' }
+  function piObj(pi, g) {
+    return {
+      pi: pi, dt: g('PI Dt'), title: g('Title') || '', sales: g('Sales person'), addr: piParse(g('Site address'), null), site2: g('Site'), client: g('Client'), clientId: g('Client ID'), site: g('Site'), country: g('Country'), phone: g('Phone#'), lines: piParse(g('Lines'), []), mw: piMwOf({ 'Millworks': g('Millworks'), 'PI No': pi }, piParse(g('Lines'), [])), charges: piParse(g('Charges'), {}),
+      points: g('Points'), terms: g('Terms'), by: g('Sales person'), type: g('PI type') || 'Furniture', spec: g('Spec') || '', ver: Number(g('Version')) || 1
+    }
+  }
+  async function piPdf(pi, o) {
+    try { await piDefaults() } catch (e) { }
+    if (!o) {
+      const r = (CACHE.pis ? CACHE.pis.r : { h: H, d: D }), i = n => r.h.indexOf(n) + 1, row = r.d.find(x => String(x[i('PI No')]) === String(pi)); if (!row) { toast('PI ' + pi + ' not found', 1); return }
+      o = piObj(pi, n => i(n) ? row[i(n)] : '')
+    }
+    if (!window.jspdf) { toast('PDF tool is still loading - try again in a moment', 1); return }
+    { const U = v => String(v == null ? '' : v).toUpperCase(); o = Object.assign({}, o, { client: U(o.client), site: U(o.site), site2: U(o.site2), country: U(o.country || 'INDIA'), clientId: U(o.clientId), sales: U(o.sales), spec: U(o.spec), lines: (o.lines || []).map(l => { if (l.sec != null) return { sec: U(l.sec) }; const x = Object.assign({}, l);['product', 'unit', 'note', 'finish', 'room', 'floor', 'code'].forEach(k => { if (l[k] != null) x[k] = U(l[k]) }); return x }) }) }
+    toast('Making PDF of PI ' + pi, 0, { desc: (o.lines || []).filter(l => l.img).length ? 'Fetching the reference images...' : '' });
+    const ids = []; (o.lines || []).forEach(l => [l.img].concat(l.more || []).forEach(m => { if (m && m.id && ids.indexOf(m.id) < 0) ids.push(m.id) }));
+    const IL = await piImgsLoad(ids, (d, n) => toast('Making PDF of PI ' + pi, 0, { desc: 'Fetching reference images ' + d + ' / ' + n + '...' })), imgs = IL.imgs;
+    if (IL.miss.length) {
+      const items = []; (o.lines || []).filter(l => l.sec == null).forEach((l, i) => { if ([l.img].concat(l.more || []).some(m => m && IL.miss.indexOf(m.id) >= 0)) items.push(i + 1) });
+      toast(IL.miss.length + ' photo' + (IL.miss.length === 1 ? '' : 's') + ' could not be loaded', 1, { desc: 'Item ' + items.join(', ') + ' - the PDF marks them "Photo not loaded". Check the internet and make the PDF again, or open the PI and add the photo again.' })
+    }
+    let cov = null; try { cov = await piCover() } catch (e) { }
+    try { const doc = makePiPdf(window.jspdf.jsPDF, Object.assign({ bank: (PIDEF || {}).bank, cover: cov }, o), imgs, JAROI_LOGO); doc.save('Jaroi_PI_' + String(pi).replace(/[^\w.-]+/g, '_') + (o.ver > 1 || o.old ? '_v' + o.ver : '') + '_' + String(o.client || '').replace(/[^\w.-]+/g, '_').slice(0, 30) + '.pdf') }
+    catch (e) { toast('Could not create the PDF: ' + e.message, 1) }
+  }
+  /* PDF photos: the first photo stays in the row; the other photos print BIG in a strip right under the row (2 or 3 across the page width) */
+  function piPdfStrip(doc, ims, y, P, np, label) {
+    const { M, CW, BOT, LN, MUT, fill, stroke, ink } = P, n = ims.length; if (!n) return y; const cols = n <= 2 ? 2 : 3, g = 3, cw = (CW - 6 - g * (cols - 1)) / cols, cap = cols === 2 ? 70 : 52;
+    if (y + 14 + Math.min(cap, cw * ims[0].dim.h / ims[0].dim.w) > BOT) y = np();
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(6.6); ink(MUT); doc.text(String(label || 'MORE PHOTOS').slice(0, 110), M + 3, y + 4.2); y += 6;
+    for (let k = 0; k < n; k += cols) {
+      const r = ims.slice(k, k + cols), rh = Math.max.apply(null, r.map(im => Math.min(cap, cw * im.dim.h / im.dim.w)));
+      if (y + rh + 3 > BOT) { y = np(); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.6); ink(MUT); doc.text(String(label || 'MORE PHOTOS').slice(0, 100) + ' (cont.)', M + 3, y + 4.2); y += 6 }
+      const tw = r.length * cw + (r.length - 1) * g; let x = M + (CW - tw) / 2;
+      r.forEach(im => {
+        const s = Math.min(cw / im.dim.w, rh / im.dim.h), w = im.dim.w * s, h = im.dim.h * s; fill([255, 255, 255]); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(x, y, cw, rh, 1.2, 1.2, 'FD');
+        try { doc.addImage(im.d, /png/i.test(im.d.slice(0, 30)) ? 'PNG' : 'JPEG', x + (cw - w) / 2, y + (rh - h) / 2, w, h, undefined, 'FAST') } catch (e) { } x += cw + g
+      }); y += rh + g
+    }
+    return y + 1
+  }
+  /* Annexure 1 - hardware details of a Kitchen / Wardrobe / Vanity PI (own page) */
+  function piPdfAnnex(doc, o, P) {
+    const { M, W, CW, BOT, TP, INK, MUT, BR, LN, WH, fill, ink, stroke, bg, logo } = P, hw = (o.charges || {}).hw || {}, F = ['GF', '1F', '2F', 'TF'];
+    doc.addPage(); bg(); const lw = 44, lh = lw * logo.h / logo.w; try { doc.addImage(logo.data, 'PNG', M, 10, lw, lh, 'jaroi', 'FAST') } catch (e) { }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15); ink(BR); doc.text('ANNEXURE 1', W - M, 17, { align: 'right' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); ink(MUT); doc.text('Hardware details  |  PI ' + o.pi + '  |  ' + [o.title, o.client].filter(Boolean).join(' '), W - M, 22.5, { align: 'right' });
+    fill(TP); doc.rect(0, 29, W, 1.2, 'F'); let y = 36;
+    const used = a => (a || []).filter(x => x && x.p), fq = v => { const n = piNum(v); return n ? String(n) : '-' };
+    const table = (t, list) => {
+      if (!list.length) return; const C = [{ t: 'S.NO.', w: 12 }, { t: 'PRODUCT', w: 86 }, { t: 'MAKE', w: 40 }].concat(F.map(f => ({ t: f, w: 12 }))), X = []; let x0 = M; C.forEach(c => { X.push(x0); x0 += c.w });
+      const head = () => {
+        fill(BR); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); ink(WH); doc.text(t, M + 3, y + 4.8); doc.text('QUANTITY', X[3] + 24, y + 4.8, { align: 'center' }); y += 7;
+        fill(TP); doc.rect(M, y, CW, 6, 'F'); doc.setFontSize(7.4); C.forEach((c, k) => doc.text(c.t, k >= 3 || k === 0 ? X[k] + c.w / 2 : X[k] + 2, y + 4.1, { align: k >= 3 || k === 0 ? 'center' : 'left' })); y += 6
+      };
+      if (y + 20 > BOT) { doc.addPage(); bg(); y = 14 } head();
+      list.forEach((x, i) => {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); const pl = doc.splitTextToSize(String(x.p), C[1].w - 4), rh = Math.max(5.2, pl.length * 3.1 + 2.3); if (y + rh > BOT) { doc.addPage(); bg(); y = 14; head() }
+        const has = F.some((f, j) => piNum((x.q || [])[j])); if (i % 2) { fill([248, 244, 238]); doc.rect(M, y, CW, rh, 'F') } stroke(LN); doc.setLineWidth(.2); doc.rect(M, y, CW, rh); X.slice(1).forEach(xx => doc.line(xx, y, xx, y + rh));
+        ink(INK); doc.text(String(i + 1), X[0] + C[0].w / 2, y + 3.7, { align: 'center' }); doc.setFont('helvetica', has ? 'bold' : 'normal'); doc.text(pl, X[1] + 2, y + 3.7); doc.setFont('helvetica', 'normal'); ink(MUT); doc.text(doc.splitTextToSize(String(x.m || ''), C[2].w - 3)[0] || '', X[2] + 2, y + 3.7);
+        ink(INK); F.forEach((f, j) => { const v = fq((x.q || [])[j]); doc.setFont('helvetica', v === '-' ? 'normal' : 'bold'); ink(v === '-' ? MUT : INK); doc.text(v, X[3 + j] + 6, y + 3.7, { align: 'center' }) }); y += rh
+      }); y += 5
+    };
+    table('KITCHEN HARDWARE', used(hw.k)); table('WARDROBE HARDWARE', used(hw.w));
+    if (!used(hw.k).length && !used(hw.w).length) { doc.setFont('helvetica', 'italic'); doc.setFontSize(9); ink(MUT); doc.text('No hardware listed.', M, y); y += 8 }
+    if (y + 24 > BOT) { doc.addPage(); bg(); y = 14 } y = Math.max(y + 2, BOT - 24); const bw = (CW - 6) / 2;[['CLIENT SIGNATURE', ''], ['FOR JAROI INTERIORS', '']].forEach((b, k) => { const x = M + k * (bw + 6); stroke(LN); doc.setLineWidth(.3); doc.roundedRect(x, y, bw, 20, 1.6, 1.6); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); ink(MUT); doc.text(b[0], x + 4, y + 5.5) })
+  }
+  function makePiPdf(JS, o, imgs, logo) {
+    const doc = new JS({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }), W = 210, PH = 297, M = 12, CW = W - 2 * M, BOT = PH - 14;
+    const CR = [243, 240, 231], TP = [171, 145, 120], INK = [40, 31, 26], MUT = [110, 98, 88], BR = [89, 40, 10], LN = [196, 182, 166], WH = [255, 255, 255];
+    const fill = c => doc.setFillColor(c[0], c[1], c[2]), ink = c => doc.setTextColor(c[0], c[1], c[2]), stroke = c => doc.setDrawColor(c[0], c[1], c[2]);
+    const rs = v => 'Rs. ' + Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const bg = () => { fill(CR); doc.rect(0, 0, W, PH, 'F') };
+    /* one PI can hold furniture, doors and kitchen together: furniture / doors use the top charges, kitchen its own (charges.kc; at the top when kitchen is alone) */
+    const TY = piTypes(o.type || 'Furniture'), KW = TY.indexOf('Kitchen') >= 0, OW = TY.indexOf('Furniture') >= 0 || TY.indexOf('Doors') >= 0, KO = KW && !OW, DR = TY.indexOf('Doors') >= 0, OC = KO ? {} : o.charges || {}, KC = KO ? o.charges || {} : (o.charges || {}).kc || {};
+    const nK = (o.lines || []).filter(l => !piIsK(l)), MK = KW ? piMoneyK(o.lines || [], KC) : null, MO = !OW ? null : DR ? piMoneyD(nK, OC) : piMoney(nK, OC), M0 = MO || MK, GR = r2((MO ? MO.grand : 0) + (MK ? MK.grand : 0));
+    const nfK = v => Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    /* cover page: the collection page is always page 1 */
+    const COV = !!o.cover; if (COV) { try { doc.addImage(o.cover, 'JPEG', 0, 0, W, PH, 'cover', 'FAST') } catch (e) { } doc.addPage() }
+    bg();
+    /* header: logo left, contact block right - each icon sits right next to its own line */
+    const lw = 58, lh = lw * logo.h / logo.w; doc.addImage(logo.data, 'PNG', M, 11, lw, lh, 'jaroi', 'FAST');
+    const rx = W - M, line = (k, t, yy, bold, col, sz) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(sz || 8.6); ink(col || INK); doc.text(t, rx, yy, { align: 'right' }); if (k) { const w = doc.getTextWidth(t); try { doc.addImage(PI_ICO[k], 'PNG', rx - w - 5.2, yy - 3, 3.3, 3.3) } catch (e) { } } };
+    line('', 'Jaroi Interiors LLP', 12.5, 1, BR, 10.5);
+    line('loc', '429, 1st Floor, Satbari, Chattarpur Road, New Delhi - 110074', 18);
+    line('tel', '+91 98084 00300  |  +91 99588 22418', 23);
+    line('mail', 'business@jaroi.in', 28, 0, [40, 90, 160]);
+    line('web', 'www.jaroi.in', 33, 0, [40, 90, 160]);
+    fill(TP); doc.rect(0, 38.5, W, 1.6, 'F');
+    /* title row */
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(17); ink(BR); doc.text('PROFORMA INVOICE', M, 50);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); ink(MUT); const Fl = (o.lines || []).filter(l => !piIsD(l) && !piIsK(l)), Dl = (o.lines || []).filter(piIsD), BOTH = DR && Fl.length > 0, MULTI = [OW && Fl.length > 0, DR, KW].filter(Boolean).length > 1;
+    { const nm = [OW && Fl.length && 'furniture', DR && 'doors', KW && ('millworks' + ((o.mw || []).length ? ' (' + o.mw.join(', ').toLowerCase() + ')' : ''))].filter(Boolean); doc.text(doc.splitTextToSize('Supply and installation of ' + (nm.length > 1 ? nm.slice(0, -1).join(', ') + ' and ' + nm[nm.length - 1] : nm[0] || 'furniture'), W - 2 * M - (40 + 30 + 2.5) - 4).slice(0, 2), M, 55) }
+    /* PI facts: three small boxes on the right */
+    const facts = [['PI NO.', String(o.pi || '-') + (o.ver > 1 || o.old ? '  V' + o.ver : '')], ['PI DATE', piD(o.dt)]], FW = [40, 30], fg = 2.5, fx0 = W - M - (FW[0] + FW[1] + fg);
+    facts.forEach((f, k) => {
+      const fw = FW[k], fx = fx0 + (k ? FW[0] + fg : 0); fill(k === 0 ? BR : [251, 249, 245]); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(fx, 44, fw, 13, 1.6, 1.6, k === 0 ? 'F' : 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.3); ink(k === 0 ? [235, 220, 205] : MUT); doc.text(f[0], fx + fw / 2, 48.3, { align: 'center' });
+      doc.setFontSize(f[1].length > 12 ? 8 : 9.6); ink(k === 0 ? WH : INK); doc.text(doc.splitTextToSize(f[1], fw - 3)[0], fx + fw / 2, 54, { align: 'center' })
+    });
+    /* client and site cards */
+    let y = 62; const cw2 = (CW - 4) / 2, card = (x, lab, big, rows) => {
+      fill([251, 249, 245]); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(x, y, cw2, 28, 2, 2, 'FD'); fill(TP); doc.roundedRect(x, y, 1.4, 28, .7, .7, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.6); ink(MUT); doc.text(lab, x + 5, y + 5.2);
+      doc.setFontSize(11); ink(INK); doc.text(doc.splitTextToSize(String(big || '-'), cw2 - 9)[0], x + 5, y + 11.5);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); ink(MUT); let yy = y + 16.5; rows.filter(Boolean).slice(0, 3).forEach(r => { doc.text(doc.splitTextToSize(r, cw2 - 9)[0], x + 5, yy); yy += 4.2 })
+    };
+    card(M, 'CLIENT', [o.title, o.client].filter(Boolean).join(' '), [o.phone ? 'Phone: ' + o.phone : '', o.sales ? 'Sales person: ' + o.sales : '']);
+    {
+      const a = o.addr; if (a && a.line1) { card(M + cw2 + 4, 'SITE ADDRESS', a.line1, [[a.line2, a.landmark ? 'Near ' + a.landmark : ''].filter(Boolean).join(', '), [a.city, a.pin].filter(Boolean).join(' - '), [a.state, a.country || 'INDIA'].filter(Boolean).join(', ')]) }
+      else { const sl = doc.splitTextToSize(String(o.site2 || o.site || '-'), cw2 - 9); card(M + cw2 + 4, 'SITE', sl[0], [sl.slice(1).join(' '), String(o.country || 'INDIA')]) }
+    }
+    y += 33;
+    const newPage = () => { doc.addPage(); bg(); y = 12; doc.setFont('helvetica', 'bold'); doc.setFontSize(8); ink(BR); doc.text('Proforma invoice ' + o.pi + '  |  ' + (o.client || ''), M, y); y += 7 };
+    const secT = t => { if (y + 40 > BOT) newPage(); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); ink(BR); doc.text(t, M, y + 4); fill(TP); doc.rect(M, y + 6, CW, .6, 'F'); y += 10 };
+    if (OW && (!DR || Fl.length)) {
+      if (MULTI) secT('FURNITURE');
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(7.8); ink(MUT);
+      doc.text('All charges are for supply and installation of the following items, as per the images in the proposed presentation.', M, y); y += 3;
+      /* items table */
+      const HR = !!(OC.hide || {}).rate, C = [{ t: 'S.NO.', w: 12, a: 'center' }, { t: 'DESCRIPTION', w: HR ? 72 : 52 }, { t: 'REFERENCE IMAGE', w: 44, a: 'center' }, { t: 'QTY.', w: 12, a: 'center' }, { t: 'SIZE', w: 20, a: 'center' }, { t: 'RATE', w: HR ? 0 : 20, a: 'right' }, { t: 'AMOUNT', w: 26, a: 'right' }], X = []; let x0 = M; C.forEach(c => { X.push(x0); x0 += c.w });
+      const tx = (k, t, yy) => { const c = C[k]; if (!c.w) return; doc.text(t, c.a === 'center' ? X[k] + c.w / 2 : c.a === 'right' ? X[k] + c.w - 2 : X[k] + 2, yy, { align: c.a === 'center' ? 'center' : c.a === 'right' ? 'right' : 'left' }) };
+      const head = () => { fill(TP); doc.rect(M, y, CW, 7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); ink(WH); C.forEach((c, k) => tx(k, c.t, y + 4.7)); y += 7 };
+      const grid = (yy, h) => { stroke(LN); doc.setLineWidth(.25); doc.rect(M, yy, CW, h); X.slice(1).forEach(xx => doc.line(xx, yy, xx, yy + h)) };
+      head();
+      Fl.forEach((l, i) => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.8); const pl = l.product ? doc.splitTextToSize(String(l.product), C[1].w - 4) : []; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); const dl = doc.splitTextToSize(String(l.desc || ''), C[1].w - 4);
+        const ims = piPdfIms(l, imgs), one = ims.slice(0, 1), ih = piPdfImH(one, C[2].w, 40, 40), rh = Math.max(12, pl.length * 4.1 + dl.length * 3.6 + 5.5, ih ? ih + 4 : 0, doc.splitTextToSize(String(l.size || ''), C[4].w - 3).length * 3.6 + 6);
+        if (y + rh > BOT) { newPage(); head() }
+        grid(y, rh); const my = y + rh / 2 + 1.2; ink(INK); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); tx(0, String(i + 1), my); { let yy = y + 5; if (pl.length) { doc.setFont('helvetica', 'bold'); doc.setFontSize(8.8); doc.text(pl, X[1] + 2, yy); yy += pl.length * 4.1 + .3 } doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); ink(MUT); doc.text(dl, X[1] + 2, yy); ink(INK); doc.setFontSize(8.6) }
+        if (ih) piPdfImDraw(doc, one, X[2], C[2].w, y, rh, 40, 40); else if (l.img && l.img.id) { doc.setFont('helvetica', 'italic'); doc.setFontSize(7); ink(MUT); tx(2, 'Photo not loaded', my); ink(INK); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6) }
+        { const sl = doc.splitTextToSize(String(l.size || ''), C[4].w - 3); sl.forEach((t, j) => tx(4, t, my - (sl.length - 1) * 1.8 + j * 3.6)) } tx(3, pdfQty(piNum(l.qty)), my); tx(5, piNum(l.rate) ? rs(piNum(l.rate)) : '', my); doc.setFont('helvetica', 'bold'); tx(6, rs(piNum(l.qty) * piNum(l.rate)), my); y += rh;
+        if (ims.length > 1) { y = piPdfStrip(doc, ims.slice(1), y, { M, CW, BOT, LN, MUT, fill, stroke, ink }, () => { newPage(); head(); return y }, 'MORE PHOTOS - ITEM ' + (i + 1) + (l.product ? ' (' + l.product + ')' : '')) }
+      });
+      /* totals - same rows as the estimate */
+      const trow = (n, label, val, shade, big) => {
+        const h = big ? 8 : 7; if (y + h > BOT) { newPage() } if (shade) { fill(shade); doc.rect(M, y, CW, h, 'F') } stroke(LN); doc.setLineWidth(.25); doc.rect(M, y, CW, h); doc.line(X[1], y, X[1], y + h); doc.line(X[6], y, X[6], y + h);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(big ? 9.5 : 8.5); ink(shade === TP ? WH : INK); if (n) tx(0, n, y + h / 2 + 1.3); doc.text(label, shade === TP || big ? X[2] + C[2].w / 2 : X[1] + 2, y + h / 2 + 1.3, { align: shade === TP || big ? 'center' : 'left' }); tx(6, val, y + h / 2 + 1.3); y += h
+      };
+      const cv = (v, raw) => String(raw || '').trim() === '' ? '-' : rs(v);
+      if (DR) { trow('', 'TOTAL OF THE FURNITURE', rs(M0.furn), TP); y += 7 } else {
+        trow('', 'TOTAL OF THE FURNITURE', rs(M0.fur), TP); trow('1', 'CARTAGE', cv(M0.cart, OC.cartage)); trow('2', 'INSTALLATION', cv(M0.inst, OC.installation)); trow('3', 'PACKING', cv(M0.pack, OC.packing));
+        trow('', 'TOTAL AMOUNT', rs(M0.tot), [226, 216, 202]); trow('4', 'TAXES', cv(M0.tax, OC.taxes)); trow('', 'TOTAL OF THE ' + (KW ? 'FURNITURE' : 'PROJECT'), rs(M0.grand), TP, 1);
+      }
+    }
+    if (DR) { if (MULTI) secT('DOORS'); y = piPdfDoors(doc, Object.assign({}, o, { lines: Dl, charges: OC, kw: KW }), imgs, MO, y, { M, W, CW, BOT, CR, TP, INK, MUT, BR, LN, WH, fill, ink, stroke, bg, rs }, BOTH) }
+    if (KW) {
+      if (MULTI) secT(piMwLab(o.mw || []).toUpperCase());/* ---- Kitchen / Wardrobe / Vanity: spec strip, floor + room groups, misc expenses, totals, payment terms ---- */
+      const ch = KC, sp = ch.kspec || {}, M0 = MK, SH = [226, 216, 202], CARD = [251, 249, 245], Kl = (o.lines || []).filter(piIsK);
+      {
+        const bw = (CW - 6) / 3, bh = 15; if (y + bh > BOT) newPage();[['CARCASS', sp.carcass], ['SHUTTERS', sp.shutters], ['HARDWARE', sp.hardware || 'AS PER ANNEXURE 1']].forEach((b, k) => {
+          const x = M + k * (bw + 3); fill(CARD); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(x, y, bw, bh, 1.6, 1.6, 'FD'); fill(TP); doc.rect(x, y, bw, 5, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(7); ink(WH); doc.text(b[0], x + bw / 2, y + 3.5, { align: 'center' }); doc.setFontSize(7.6); ink(INK); doc.text(doc.splitTextToSize(String(b[1] || '-'), bw - 4).slice(0, 2), x + bw / 2, y + 8.9, { align: 'center' })
+        }); y += bh + 4
+      }
+      const C = [{ t: 'FLOOR', w: 11, a: 'c' }, { t: 'ROOM', w: 19 }, { t: 'PRODUCT', w: 27 }, { t: 'CODE', w: 11, a: 'c' }, { t: 'PARTICULARS / FINISH', w: 34 }, { t: 'REFERENCE IMAGE', w: 28, a: 'c' }, { t: 'QTY', w: 11, a: 'c' }, { t: 'UNIT', w: 10, a: 'c' }, { t: 'PRICE', w: 16, a: 'r' }, { t: 'AMOUNT', w: 19, a: 'r' }], X = []; let x0 = M; C.forEach(c => { X.push(x0); x0 += c.w });
+      const tx = (k, t, yy) => { const c = C[k]; doc.text(String(t), c.a === 'c' ? X[k] + c.w / 2 : c.a === 'r' ? X[k] + c.w - 1.6 : X[k] + 1.6, yy, { align: c.a === 'c' ? 'center' : c.a === 'r' ? 'right' : 'left' }) };
+      const head = () => { const hh = 8; fill(TP); doc.rect(M, y, CW, hh, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.6); ink(WH); C.forEach((c, k) => { const ls = doc.splitTextToSize(c.t, c.w - 2); ls.forEach((l, j) => tx(k, l, y + (hh - ls.length * 2.7) / 2 + 2.2 + j * 2.7)) }); y += hh };
+      const grid = (yy, h) => { stroke(LN); doc.setLineWidth(.25); doc.rect(M, yy, CW, h); X.slice(1).forEach(xx => doc.line(xx, yy, xx, yy + h)) };
+      head();
+      piKGroups(Kl).forEach(g => {
+        let first = true, gt = 0;
+        g.items.forEach(l => {
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); const fl = doc.splitTextToSize(String(l.finish || ''), C[4].w - 3), pl = doc.splitTextToSize(String(l.product || ''), C[2].w - 3);
+          const ims = piPdfIms(l, imgs), one = ims.slice(0, 1), ih = piPdfImH(one, C[5].w, 30, 30), amt = piKAmt(l, ch), rh = Math.max(8, fl.length * 3.3 + 4, pl.length * 3.4 + 4, ih ? ih + 3 : 0); gt += amt;
+          if (y + rh > BOT) { newPage(); head(); first = true }
+          grid(y, rh); const my = y + Math.min(rh / 2 + 1.1, 6); ink(INK); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); if (first) { tx(0, g.floor, my); doc.setFontSize(g.room.length > 8 ? 6.8 : 7.8); doc.text(doc.splitTextToSize(g.room, C[1].w - 2.5), X[1] + 1.4, my); doc.setFontSize(7.8) }
+          doc.text(pl, X[2] + 1.6, y + 4.6); doc.setFont('helvetica', 'normal'); tx(3, l.code || '', my); ink(MUT); doc.setFontSize(7.4); doc.text(fl, X[4] + 1.6, y + 4.4); ink(INK); doc.setFontSize(7.8);
+          if (ih) piPdfImDraw(doc, one, X[5], C[5].w, y, rh, 30, 30);
+          tx(6, String(l.qty) === '' || l.qty == null ? '' : pdfQty(piNum(l.qty)), my); tx(7, l.unit || '', my); tx(8, piKAuto(l) ? '' : piNum(l.rate) ? nfK(piNum(l.rate)) : '', my); doc.setFont('helvetica', 'bold'); tx(9, amt ? nfK(amt) : '-', my);
+          if (piKAuto(l) && amt) { doc.setFont('helvetica', 'normal'); doc.setFontSize(6); ink(MUT); tx(8, 'Annexure 1', my) }
+          y += rh; first = false; if (ims.length > 1) { y = piPdfStrip(doc, ims.slice(1), y, { M, CW, BOT, LN, MUT, fill, stroke, ink }, () => { newPage(); return y }, 'MORE PHOTOS - ' + (l.product || '') + (g.room ? ' (' + g.room + ' ' + g.floor + ')' : '')); first = true }
+        });
+        if (y + 7 > BOT) { newPage(); head() } fill(SH); doc.rect(M, y, CW, 7, 'F'); stroke(LN); doc.rect(M, y, CW, 7); doc.line(X[9], y, X[9], y + 7); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); ink(BR); doc.text('TOTAL of ' + g.room + (g.floor ? ' ' + g.floor : ''), X[8] - 2, y + 4.7, { align: 'right' }); ink(INK); tx(9, rs(gt), y + 4.7); y += 10
+      });
+      /* misc expenses (left) + totals (right) - same rows as the estimate */
+      const lw2 = (CW - 4) * .48, rw = CW - 4 - lw2, rx2 = M + lw2 + 4, rowH = 6.6;
+      const mrows = (ch.list || []).map((c, k) => [String(c.l || '').toUpperCase(), String(c.v || '').trim() === '' ? '-' : rs(M0.list[k])]), misc = [['MISCELLANEOUS EXPENSES', '', 1]].concat(mrows).concat([['TOTAL', '', 0, rs(M0.misc)]]);
+      const tax0 = String(ch.taxes || '').trim();
+      const trs = [['TOTAL OF PRODUCT VALUE', rs(M0.prod), TP], ['MISCELLANEOUS EXPENSES', rs(M0.misc)], ['TOTAL AMOUNT', rs(M0.tot), SH]].concat(M0.sd ? [['SPECIAL DISCOUNT', '- ' + rs(M0.sd)], ['FINAL PI AMOUNT', rs(M0.fin), SH]] : []).concat(M0.td ? [['TRADE DISCOUNT', '- ' + rs(M0.td)]] : []).concat([['BALANCE AMOUNT', rs(M0.bal), SH], ['GST' + (tax0 ? ' @ ' + tax0 : ''), tax0 ? rs(M0.tax) : 'AS PER ACTUAL'], ['PAYABLE AMOUNT', tax0 ? rs(M0.grand) : rs(M0.bal) + ' + GST', TP, 1]]);
+      const need = Math.max(misc.length, trs.length) * rowH + 4; if (y + need > BOT) newPage(); const y0 = y;
+      let yl = y0; misc.forEach((r, k) => {
+        const hd = r[2]; if (hd) { fill(TP); doc.rect(M, yl, lw2, rowH, 'F') } else { fill(CARD); doc.rect(M, yl, lw2, rowH, 'F') } stroke(LN); doc.setLineWidth(.25); doc.rect(M, yl, lw2, rowH);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); ink(hd ? WH : INK); doc.text(r[0], hd ? M + lw2 / 2 : M + 2, yl + 4.4, { align: hd ? 'center' : 'left' }); if (!hd) { doc.setFont('helvetica', r[3] ? 'bold' : 'normal'); doc.text(r[3] || r[1], M + lw2 - 2, yl + 4.4, { align: 'right' }) } yl += rowH
+      });
+      let yr = y0; trs.forEach(r => {
+        const sh = r[2], big = r[3], h = big ? 7.6 : rowH; if (sh) { fill(sh); doc.rect(rx2, yr, rw, h, 'F') } stroke(LN); doc.setLineWidth(.25); doc.rect(rx2, yr, rw, h); doc.setFont('helvetica', 'bold'); doc.setFontSize(big ? 8.8 : 7.8); ink(sh === TP ? WH : INK);
+        doc.text(r[0], rx2 + 2, yr + h / 2 + 1.3); doc.text(r[1], rx2 + rw - 2, yr + h / 2 + 1.3, { align: 'right' }); yr += h
+      });
+      y = Math.max(yl, yr) + 4;
+      if (sp.pay) { if (y + 12 > BOT) newPage(); fill(CARD); stroke(LN); doc.roundedRect(M, y, CW, 10, 1.6, 1.6, 'FD'); fill(BR); doc.roundedRect(M, y, 1.4, 10, .7, .7, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); ink(MUT); doc.text('PAYMENT TERMS', M + 5, y + 6.2); doc.setFontSize(9); ink(INK); doc.text(String(sp.pay), M + 36, y + 6.3); y += 12 }
+    }
+    /* the whole project when kitchen sits with furniture / doors */
+    if (KW && OW) {
+      const kt = String(KC.taxes || '').trim(), R = [[(DR ? (Fl.length ? 'FURNITURE AND DOORS' : 'DOORS') : 'FURNITURE') + ' - PAYABLE', rs(MO.grand)], [piMwLab(o.mw || []).toUpperCase() + ' - PAYABLE', kt ? rs(MK.grand) : rs(MK.bal) + ' + GST'], ['TOTAL OF THE PROJECT', kt ? rs(GR) : rs(GR) + ' + GST', 1]];
+      const rw = CW * .62, rx = M + CW - rw; if (y + R.length * 7.6 + 12 > BOT) newPage(); secT('PROJECT SUMMARY'); R.forEach(r => {
+        const h = r[2] ? 8 : 7; if (r[2]) { fill(TP); doc.rect(rx, y, rw, h, 'F') } else { fill([251, 249, 245]); doc.rect(rx, y, rw, h, 'F') } stroke(LN); doc.setLineWidth(.25); doc.rect(rx, y, rw, h);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(r[2] ? 9.4 : 8.2); ink(r[2] ? WH : INK); doc.text(r[0], rx + 3, y + h / 2 + 1.3); doc.text(r[1], rx + rw - 3, y + h / 2 + 1.3, { align: 'right' }); y += h
+      }); y += 2
+    }
+    /* amount in words + bank details - cards in the same style as the client cards */
+    y += 4; doc.setFont('helvetica', 'normal'); doc.setFontSize(9); const wl = doc.splitTextToSize(inWords(GR), CW - 40), wh = Math.max(10, wl.length * 4.2 + 5.5);
+    if (y + wh > BOT) newPage(); fill([251, 249, 245]); stroke(LN); doc.setLineWidth(.25); doc.roundedRect(M, y, CW, wh, 2, 2, 'FD'); fill(BR); doc.roundedRect(M, y, 1.4, wh, .7, .7, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); ink(MUT); doc.text('AMOUNT IN WORDS', M + 5, y + wh / 2 + 1.2); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); ink(INK); doc.text(wl, M + 36, y + wh / 2 + 1.4 - (wl.length - 1) * 2.1); y += wh + 4;
+    const bk = o.bank || {}; if (bk.account) {
+      const bh = 30; if (y + bh > BOT) newPage(); fill([251, 249, 245]); stroke(LN); doc.roundedRect(M, y, CW, bh, 2, 2, 'FD'); fill(TP); doc.roundedRect(M, y, 1.4, bh, .7, .7, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); ink(MUT); doc.text('BANK DETAILS FOR PAYMENT', M + 5, y + 5.5);
+      const it = [['Account name', bk.company], ['Bank', bk.bank], ['Account type', bk.type], ['Account no.', bk.account], ['IFSC', bk.ifsc], ['Branch', bk.branch]], cw3 = (CW - 8) / 3;
+      it.forEach((f, k) => {
+        const cx = M + 5 + (k % 3) * cw3, cy = y + 12 + Math.floor(k / 3) * 10; doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); ink(MUT); doc.text(f[0], cx, cy);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(f[0] === 'Account no.' ? 9.6 : 8.8); ink(f[0] === 'Account no.' ? BR : INK); doc.text(String(f[1] || '-'), cx, cy + 3.8)
+      }); y += bh
+    }
+    y += 2;
+    /* notes + terms */
+    /* notes + terms: bullet dots with hanging indent, section titles with a thin rule (no # or * markers) */
+    const clean = t => String(t).replace(/^\s*[#*•\-]+\s*/, '').trim();
+    const title = (t, first) => { if (y + 12 > BOT) newPage(); y += first ? 0 : 3; doc.setFont('helvetica', 'bold'); doc.setFontSize(9.2); ink(BR); doc.text(t, M, y); stroke(LN); doc.setLineWidth(.3); doc.line(M, y + 2, W - M, y + 2); y += 6.5 };
+    const sub = t => { if (y + 10 > BOT) newPage(); y += 1.5; doc.setFont('helvetica', 'bold'); doc.setFontSize(7.6); ink(MUT); doc.setCharSpace(.25); doc.text(t.toUpperCase(), M, y); doc.setCharSpace(0); y += 4.6 };
+    const bullet = t => {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); const ls = doc.splitTextToSize(t, CW - 6); if (y + ls.length * 3.9 > BOT) newPage();
+      fill(TP); doc.circle(M + 1.3, y - 1.15, .75, 'F'); ink(INK); ls.forEach((l, k) => doc.text(l, M + 5, y + k * 3.9)); y += ls.length * 3.9 + 1.6
+    };
+    y += 5; const pts = String(o.points || '').split('\n').map(clean).filter(Boolean);
+    if (pts.length) { title(DR ? 'Please note' : 'Points to be noted', 1); pts.forEach(bullet); y += 2 }
+    const tl = String(o.terms || '').split('\n'); if (tl.some(x => clean(x))) {
+      title('Terms and conditions'); doc.setFont('helvetica', 'italic'); doc.setFontSize(7.8); ink(MUT); doc.text('Please go through these carefully.', M, y - 1.5); y += 3.5;
+      tl.forEach(x => {
+        const raw = x.trim(); if (!raw) return; const c = clean(raw); if (!c) return; const hd = !/^[#*•\-]/.test(raw) && raw === raw.toUpperCase() && /[A-Z]/.test(raw);
+        if (hd) sub(c.replace(/\s*TERMS AND CONDITIONS\s*$/i, '') || c); else bullet(c.charAt(0).toUpperCase() + c.slice(1))
+      })
+    }
+    if (KW) piPdfAnnex(doc, Object.assign({}, o, { charges: KC }), { M, W, CW, BOT, PH, TP, INK, MUT, BR, LN, WH, fill, ink, stroke, bg, logo });
+    /* footer on every page (not on the cover) */
+    const n = doc.getNumberOfPages(), p0 = COV ? 1 : 0; for (let p = 1 + p0; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); ink(MUT); doc.text('Jaroi Interiors LLP  |  Proforma invoice ' + o.pi + (o.ver > 1 || o.old ? ' v' + o.ver : '') + (o.by ? '  |  Prepared by ' + o.by : ''), M, PH - 6); if (o.old) { doc.setFont('helvetica', 'bold'); ink([179, 38, 30]); doc.text('OLD VERSION v' + o.ver + ' - replaced by v' + o.old + ' (reference copy)', W / 2, PH - 10, { align: 'center' }); doc.setFont('helvetica', 'normal'); ink(MUT) } doc.text('Page ' + (p - p0) + ' of ' + (n - p0), W - M, PH - 6, { align: 'right' }) }
+    return doc
+  }
+  piWire();
+  /* ---------- PI requests from the Sales CRM (deal flow) ----------
+     Sales tick "Make a PI" on a lead (or send the client's changes): it shows here with a red count on the menu.
+     Make PI = a new PI for the lead; Make vN = opens the current PI - saving it keeps the sent copy and makes the next version. */
+  let PIRQ = null, PIRQT = 0, PIRQN = -1;
+  /* the last list is kept in this browser, so the PI module shows it the moment it opens; the fresh list replaces it a moment later */
+  try { const c = JSON.parse(localStorage.getItem('jaroi_pirq') || 'null'); if (c && Array.isArray(c.l) && Date.now() - c.t < 864e5) { PIRQ = c.l; PIRQN = c.l.length } } catch (e) { }
+  async function piReqGet(force) {
+    if (!CFG.pis || CFG.pis.cn === 0 && CFG.pis.ce === 0) return null; if (!force && PIRQ && Date.now() - PIRQT < 60000) return PIRQ;
+    try {
+      PIRQ = await run('api_piReqs'); PIRQT = Date.now(); try { setBadge('pis', PIRQ.length) } catch (e) { } try { localStorage.setItem('jaroi_pirq', JSON.stringify({ t: Date.now(), l: PIRQ })) } catch (e) { }
+      if (PIRQN >= 0 && PIRQ.length > PIRQN) toast('New PI request', 0, { desc: PIRQ[PIRQ.length - 1].client + ' - from ' + PIRQ[PIRQ.length - 1].owner, action: { label: 'Open', fn: () => go('pis') } });
+      else if (PIRQN < 0 && PIRQ.length && CUR !== 'pis') toast(PIRQ.length + ' PI request' + (PIRQ.length > 1 ? 's' : '') + ' waiting', 0, { desc: 'From the Sales CRM', action: { label: 'Open', fn: () => go('pis') } });
+      PIRQN = PIRQ.length; if (CUR === 'pis') draw()
+    } catch (e) { PIRQ = PIRQ || [] } return PIRQ
+  }
+  function piReqBar() {
+    if (!PIRQ || !PIRQ.length) return '';
+    return '<div class="pirq"><div class="pirqh"><b>PI requests from sales</b><span class="pirqn">' + PIRQ.length + '</span><span class="sp"></span><small>Make the PI - it goes back to the sales person at once</small></div>' + PIRQ.map(x => {
+      const chg = x.flow === 'Changes requested';
+      return '<div class="pirqc' + (chg ? ' chg' : '') + '"><div class="pirqi"><b>' + esc(x.client) + '</b><small>' + esc(x.id) + ' - ' + esc(x.owner || '') + (x.phone ? ' - ' + esc(x.phone) : '') + (x.city ? ' - ' + esc(x.city) : '') + (x.req ? ' - ' + esc(x.req) : '') + '</small>' +
+        (x.note ? '<p>' + (chg ? '<span class="pirqt">Client wants changes in PI ' + esc(x.pi) + ' v' + (x.ver || 1) + '</span> ' : '') + esc(x.note) + '</p>' : chg ? '<p><span class="pirqt">Client wants changes</span></p>' : '') + ((x.files || []).length ? '<div class="pirqd">' + x.files.map(f => '<button type="button" class="pirqdf" data-pirqf="' + esc(f.id) + '" data-inq="' + esc(x.id) + '" title="Open">&#128206; ' + esc(f.name) + '</button>').join('') + '</div>' : '') + '</div>' +
+        '<button type="button" class="btn pri" data-pirq="' + esc(x.id) + '">' + (chg && x.pi ? 'Make v' + ((x.ver || 1) + 1) : 'Make PI') + '</button></div>'
+    }).join('') + '</div>'
+  }
+  async function piReqOpen(id) {
+    const x = (PIRQ || []).find(z => z.id === id); if (!x) return;
+    if (x.flow === 'Changes requested' && x.pi) {
+      const st = () => { const r = D.find(r => String(r[H.indexOf('PI No') + 1]) === String(x.pi)); return r ? String(r[H.indexOf('Status') + 1]) : '' };
+      if (st() !== 'Sent to client' && st() !== 'Accepted') { drop('pis'); await go('pis', 1) }   /* the list must show the PI as sent, so saving makes the next version */
+      for (let i = 0; i < 60 && !st(); i++)await new Promise(r => setTimeout(r, 100)); openPiForm(x.pi, { note: x.note })
+    }
+    else openPiForm(null, { inq: x.id, client: x.client, phone: x.phone, sales: x.owner })
+  }
+  MODHOOK.pis = Object.assign(MODHOOK.pis || {}, { top() { return piReqBar() }, cell(h, v) { return h === 'PI type' && /Kitchen/.test(v) ? esc(String(v).replace('Kitchen', 'Millworks')) : null } });
+  document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('[data-pirqf]'); if (f) { fileOpenVia('api_projFileGet', [f.dataset.inq, f.dataset.pirqf], f); return } const b = e.target.closest && e.target.closest('[data-pirq]'); if (b && CUR === 'pis') piReqOpen(b.dataset.pirq) });
+  (function piStart() { if (typeof T !== 'undefined' && T && CFG && CFG.pis) { try { if (PIRQ) setBadge('pis', PIRQ.length) } catch (e) { } piReqGet(true); return } setTimeout(piStart, 300) })();
+  /* opening the PI module: show what we have at once, refresh it in the background if it is more than a few seconds old */
+  MODHOOK.pis.open = () => { if (Date.now() - PIRQT > 5000) piReqGet(true) }; setInterval(() => { if (document.visibilityState === 'visible') piReqGet(true) }, 300000);
+  /* live: a CRM request / client change reaches the PI team within seconds (the shared live check, no extra polling) */
+  MODLIVE.push(ch => { if (!CFG || !CFG.pis || !(ch.indexOf('crm') >= 0 || ch.indexOf('projects') >= 0)) return; piReqGet(true).then(() => { if (CUR === 'pis' && !vis('modal')) draw() }).catch(() => { }) });
+</script>
+<style>
+  .pirq {
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px
+  }
+
+  .pirqh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px
+  }
+
+  .pirqh .sp {
+    flex: 1
+  }
+
+  .pirqh small {
+    color: var(--mut, var(--muted));
+    font-size: 12px
+  }
+
+  .pirqn {
+    background: var(--st-bad, #dc2626);
+    color: #fff;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px
+  }
+
+  .pirqc {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-top: 6px
+  }
+
+  .pirqc.chg {
+    border-left: 4px solid #d97706
+  }
+
+  .pirqi {
+    flex: 1;
+    min-width: 0
+  }
+
+  .pirqi b {
+    font-size: 14px
+  }
+
+  .pirqi small {
+    display: block;
+    color: var(--mut, var(--muted));
+    font-size: 12px
+  }
+
+  .pirqi p {
+    margin: 4px 0 0;
+    font-size: 12.5px
+  }
+
+  .pirqt {
+    font-weight: 700;
+    color: #b45309
+  }
+
+  @media (max-width:640px) {
+    .pirqc {
+      flex-direction: column;
+      align-items: stretch
+    }
+
+    .pirqh small {
+      display: none
+    }
+  }
+</style>
