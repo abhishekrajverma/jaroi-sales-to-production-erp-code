@@ -5,7 +5,7 @@
 [data-theme=dark]{--bg:#130e0b;--card:#1d1612;--ink:#e8edf7;--mut:#a39485;--line:#352a22;--side:#0d0805;--sh:0 8px 30px rgba(0,0,0,.4)}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
 button,input,select{font:inherit;color:inherit}
-#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));z-index:99;transition:width .4s,opacity .3s;box-shadow:0 0 10px var(--brand2)}
+#bar{display:none!important;position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));z-index:99;transition:width .4s,opacity .3s;box-shadow:0 0 10px var(--brand2)}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#160d08}
 .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 12s ease-in-out infinite}
 .b1{width:420px;height:420px;background:var(--accent);top:-100px;left:-80px}.b2{width:380px;height:380px;background:var(--accent);bottom:-120px;right:-60px;animation-delay:-4s}.b3{width:260px;height:260px;background:#b5651d;top:40%;left:55%;animation-delay:-8s}
@@ -599,7 +599,7 @@ th .thw{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.fbtn{
 /* calm waiting: loading button (spinner before the label), a soft line at the top, and a quiet note when it takes a while */
 .btn.busy,.pdfb.busy,.pivb.busy{pointer-events:none;cursor:progress;opacity:.9}
 .btn.busy::before,.pdfb.busy::before,.pivb.busy::before{content:"";width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:-2px;animation:sp .7s linear infinite;opacity:.85}
-body.waiting,body.waiting *{cursor:progress}
+/* no page-wide busy cursor or top progress line: only the clicked button shows it is working */
 #calm{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);opacity:0;z-index:2990;display:flex;align-items:center;gap:12px;background:var(--panel,var(--card));color:var(--text,var(--ink));border:1px solid var(--line);padding:10px 18px 10px 14px;border-radius:14px;box-shadow:0 12px 34px rgba(30,20,10,.14);font-size:13px;line-height:1.35;transition:opacity .4s ease,transform .4s ease,bottom .3s;pointer-events:none;max-width:calc(100vw - 32px)}
 #calm.on{opacity:1;transform:translate(-50%,0)}#calm.up{bottom:74px}
 #calm .cdots{display:flex;gap:4px}#calm .cdots i{width:6px;height:6px;border-radius:50%;background:var(--brand2,var(--accent));animation:cbreathe 1.4s ease-in-out infinite}#calm .cdots i:nth-child(2){animation-delay:.18s}#calm .cdots i:nth-child(3){animation-delay:.36s}
@@ -826,7 +826,7 @@ const ic=k=>'<svg viewBox="0 0 24 24">'+(ICON[k]||ICON.dash)+'</svg>';
 let BARW=0,BART=0,BARS=0,LASTCLK=null,LASTT=-1e9,UCALL=0,CALMT=0,CALMT0=0,RETRY=0,CALMK='';
 document.addEventListener('click',e=>{LASTCLK=e.target&&e.target.closest?e.target.closest('button,[data-pim],[role="button"]'):null;LASTT=performance.now()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){LASTCLK=null;LASTT=performance.now()}},true);
-const bar=d=>{busy=Math.max(0,busy+d);const b=$('#bar');if(!b)return;
+const bar=d=>{busy=Math.max(0,busy+d);return;const b=$('#bar');if(!b)return;
  if(busy>0&&!BART){BARS=performance.now();BARW=0;BART=setInterval(()=>{if(performance.now()-BARS<150)return;BARW+=(92-BARW)*.07;b.style.opacity=1;b.style.width=BARW.toFixed(1)+'%'},200)}
  if(!busy&&BART){clearInterval(BART);BART=0;if(BARW>0){b.style.width='100%';setTimeout(()=>{if(!busy){b.style.opacity=0;setTimeout(()=>{if(!busy)b.style.width='0'},320)}},260)}BARW=0}};
 function calmStart(){const now=performance.now();if(now-LASTT>700)return null;const h={b:null};const b=LASTCLK;
@@ -1003,7 +1003,8 @@ const USERF=[['Username','t',1],['Password','p'],['Modules','perm',1],['Active',
 function skel(){return '<div class="wrap"><table>'+Array(9).fill('<tr>'+Array(6).fill('<td><div class="sk" style="width:'+(50+Math.random()*60|0)+'px"></div></td>').join('')+'</tr>').join('')+'</table></div>'}
 const CALC=['stock','issues','requirements','pos','openpos','prod','dash','wos'],CACHE=new Proxy({},{set(o,k,v){o[k]=v;if(v&&v.r&&(k==='pos'||k==='prod'))setTimeout(()=>{try{badgesFrom(k,v.r);if(k==='prod')woWatch(v.r)}catch(e){}},0);return true}}),DEPS={issues:CALC,receipts:CALC,opening:CALC,materials:['opening','receipts','allocations','adjustments'].concat(CALC),allocations:CALC,adjustments:CALC,requirements:CALC,pos:['receipts'].concat(CALC),vendors:[],prod:CALC,users:[]};
 const drop=k=>{if(k==='receipts'||k==='pos')OPL.at=0;delete CACHE[k];(DEPS[k]||[]).forEach(x=>delete CACHE[x]);if(['stock','issues','receipts','adjustments','allocations','opening','prod','materials'].indexOf(k)>=0)AV.at=0};
-const fetchV=(v,fresh,timed)=>v==='perf'?run('api_perfReport',PFR.from,PFR.to,PFR.user):v==='dash'?(timed?runT({s:'Dashboard',a:'Open screen'},'api_dash'):run('api_dash')):v==='users'?run('api_users'):timed?runT({s:scrT(v),a:'Open screen'},'api_list',v,!!fresh):run('api_list',v,!!fresh);
+const EARLY={};   /* the dashboard is asked for together with the login check when the app opens (one wait instead of two) */
+const fetchV=(v,fresh,timed)=>v==='dash'&&EARLY.dash&&!fresh?(p=>{delete EARLY.dash;return p.then(r=>r||run('api_dash'))})(EARLY.dash):v==='perf'?run('api_perfReport',PFR.from,PFR.to,PFR.user):v==='dash'?(timed?runT({s:'Dashboard',a:'Open screen'},'api_dash'):run('api_dash')):v==='users'?run('api_users'):timed?runT({s:scrT(v),a:'Open screen'},'api_list',v,!!fresh):run('api_list',v,!!fresh);
 const show=(v,r)=>{if(v==='users')PRES=r;if(v==='dash')dash(r);else if(v==='perf'){PFD=r;perfView(r)}else{H=r.h;D=r.d;HIDE=r.hide||[];draw()}};
 let HIDE=[];
 /* ---------- Work Orders module: create once -> Production WO Master (planning) + BOM waiting list ---------- */
@@ -1359,8 +1360,21 @@ async function go(v,fresh){if(v==='wos'&&!CFG.wos)return;const PV=CUR,SA=documen
  if(PV!==v)pageIn();
  if(hit)show(v,hit.r);else if(!(MODHOOK[v]&&typeof MODHOOK[v].early==='function'&&(()=>{try{return MODHOOK[v].early()}catch(e){return false}})()))$('#view').innerHTML=v==='dash'?heroHtml()+'<div class="cards">'+Array(4).fill('<div class="card"><div class="sk" style="width:90px"></div><div class="sk" style="width:60px;height:30px;margin-top:12px"></div></div>').join('')+'</div>':skel();
  if(hit&&!fresh&&Date.now()-hit.t<90000)return;
- try{const r=await fetchV(v,fresh,!hit);CACHE[v]={r:r,t:Date.now()};if(v==='pos')badgeFrom(r);if(CUR===v)show(v,r)}catch(e){if(!hit&&CUR===v)$('#view').innerHTML='<div class="panel err">'+esc(e.message)+'</div>'}}
-async function prefetch(){for(const k of Object.keys(CFG)){if(!T)return;if(CACHE[k])continue;try{const r=await run('api_list',k,false);CACHE[k]={r:r,t:Date.now()};if(k==='pos')badgeFrom(r)}catch(e){}await new Promise(x=>setTimeout(x,150))}}
+ try{const r=await fetchV(v,fresh,!hit);CACHE[v]={r:r,t:Date.now()};keep(v,r);if(v==='pos')badgeFrom(r);if(CUR===v)show(v,r)}catch(e){if(!hit&&CUR===v)$('#view').innerHTML='<div class="panel err">'+esc(e.message)+'</div>'}}
+async function prefetch(){for(const k of Object.keys(CFG)){if(!T)return;if(CACHE[k]&&!CACHE[k].old)continue;try{const r=await run('api_list',k,false);if(CACHE[k]&&!CACHE[k].old&&CACHE[k].t>0)continue;CACHE[k]={r:r,t:Date.now()};keep(k,r);if(k==='pos')badgeFrom(r)}catch(e){}await new Promise(x=>setTimeout(x,150))}}
+/* ---------- screens open instantly: the last copy of every screen is kept in this browser (IndexedDB, per user, per app version).
+   On the next visit the screen shows that copy at once and the fresh data replaces it quietly a moment later - no skeleton, no wait.
+   Copies older than 12 hours, from another user or from an older app version are never shown; logging out deletes them. ---------- */
+const IDB={p:null,open(){if(this.p)return this.p;this.p=new Promise(ok=>{try{const r=indexedDB.open('jaroi_erp',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('scr')}catch(e){}};r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null);r.onblocked=()=>ok(null)}catch(e){ok(null)}});return this.p},
+ async put(k,v){const db=await this.open();if(!db)return;try{db.transaction('scr','readwrite').objectStore('scr').put(v,k)}catch(e){}},
+ async each(fn){const db=await this.open();if(!db)return;await new Promise(ok=>{try{const c=db.transaction('scr','readwrite').objectStore('scr').openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return ok();try{fn(x)}catch(e){}x.continue()};c.onerror=()=>ok()}catch(e){ok()}})}};
+const KEEPT={};
+function keepKey(){return ME&&ME.u?String(ME.u).toLowerCase()+'|':''}
+function keep(v,r){const u=keepKey();if(!u||!r||v==='perf'||v==='users')return;clearTimeout(KEEPT[v]);KEEPT[v]=setTimeout(()=>{if(keepKey()===u)IDB.put(u+v,{t:Date.now(),b:BUILD,r:r})},1200)}
+async function keepLoad(){const u=keepKey();if(!u)return;const now=Date.now();
+ await IDB.each(x=>{const k=String(x.key),v=x.value;if(!v||now-v.t>432e5||v.b!==BUILD){if(k.indexOf(u)===0||now-(v&&v.t||0)>6048e5)x.delete();return}
+  if(k.indexOf(u)!==0)return;const s=k.slice(u.length);if((s==='dash'||CFG[s])&&!CACHE[s]&&!(MODHOOK[s]&&MODHOOK[s].early))CACHE[s]={r:v.r,t:0,old:1}})}   /* screens with their own quick start (BOM cards) keep it */
+function keepDrop(u){if(!u)return;IDB.each(x=>{if(String(x.key).indexOf(u)===0)x.delete()})}
 /* ===================== Management dashboard (shadcn-style cards, inline SVG charts, no library) ===================== */
 const MG={pre:'month',from:'',to:'',d:null};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1757,7 +1771,7 @@ function form(title,fields,key,vals,row){$('#mt').textContent=title;$('#ms').tex
    $('#modal').style.display='none';bgSave(title,fields,key,row,o,key==='projects'&&PRF.length?{files:PRF.slice(),inq:row&&vals?String(vals['Inquiry ID']||''):''}:null);return}
   try{const r=await runT({s:'Users',a:'Save user'},'api_addUser',o);$('#modal').style.display='none';toast('Saved'+(r&&r!=='ok'?' - '+r:''));drop(key);if(CUR===key)go(key,true)}catch(e){$('#me').textContent=e.message}b.classList.remove('spin');b.disabled=false}}
 /* Background save: show the row as "Saving..." straight away, confirm with a toast; on failure re-open the form with what was typed. */
-function applyView(key,r){const still=(CACHE[key]?CACHE[key].r.d:[]).filter(x=>x.job&&x.job.bg&&!x.job.done);still.forEach(x=>r.d.push(x));CACHE[key]={r:r,t:Date.now()};if(CUR===key){H=r.h;D=r.d;HIDE=r.hide||[];draw()}}
+function applyView(key,r){const still=(CACHE[key]?CACHE[key].r.d:[]).filter(x=>x.job&&x.job.bg&&!x.job.done);still.forEach(x=>r.d.push(x));CACHE[key]={r:r,t:Date.now()};keep(key,r);if(CUR===key){H=r.h;D=r.d;HIDE=r.hide||[];draw()}}
 /* Big screens get only the saved rows back (not 3,000 rows again): swap them into the cached list. */
 function applyPatch(key,p,J){const c=CACHE[key];if(!c||!c.r||JSON.stringify(c.r.h)!==JSON.stringify(p.h)){quietRefresh(key);return}
  const d=c.r.d.filter(x=>!(J&&x.job===J));p.d.forEach(r=>{const i=d.findIndex(x=>String(x[0])===String(r[0]));if(i>=0)d[i]=r;else d.push(r)});
@@ -1783,9 +1797,9 @@ $('#mf').oninput=e=>{if(e.target.matches&&e.target.matches('input.mpick:not([dat
 
 $('#mf').onchange=e=>{const m=e.target.closest('.ms');if(m)permSync(m,e.target)};
 async function boot(b){b=b||await run('api_boot',matsVer());b.mats=await matsOf(b);ME=b;DORD=b.dord||'dmy';TZ=b.tz||TZ;lastBoot=Date.now();setMats(b.mats);CFG=b.cfg;LISTS=b.lists;VENDORS=b.vendors||[];BADGE=b.badge||{};WOC=b.woCols||[];window.APPLINKS=b.links||null;}
-async function start(b){await boot(b);SEEN=null;setTimeout(verCheck,1500);setTimeout(liveCheck,1200);try{document.activeElement&&document.activeElement.blur()}catch(e){}$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=ME.u;setAv();menu();go(dashAny()?'dash':(Object.keys(CFG)[0]||'dash'));setTimeout(prefetch,600+Math.random()*2500)}
+async function start(b){await boot(b);try{await Promise.race([keepLoad(),new Promise(r=>setTimeout(r,500))])}catch(e){}SEEN=null;setTimeout(verCheck,1500);setTimeout(liveCheck,1200);try{document.activeElement&&document.activeElement.blur()}catch(e){}$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=ME.u;setAv();menu();go(dashAny()?'dash':(Object.keys(CFG)[0]||'dash'));setTimeout(prefetch,600+Math.random()*2500)}
 /* Log out in place. (location.reload() inside the Apps Script frame leaves a blank page, so the screen is reset instead.) */
-function out(msg){TK.del();T=null;ME=null;lastBoot=0;CUR=null;
+function out(msg){try{Object.keys(KEEPT).forEach(k=>clearTimeout(KEEPT[k]));keepDrop(keepKey())}catch(e){}TK.del();T=null;ME=null;lastBoot=0;CUR=null;
  Object.keys(CACHE).forEach(k=>delete CACHE[k]);MATS={h:[],d:[]};MATID={};VENDORS=[];BADGE={};LINES=[];FAILED=[];EDIT=null;SAVEQ.length=0;H=[];D=[];
  ['#modal','#bm','#splash'].forEach(s=>$(s).style.display='none');$('#sync').style.display='none';$('#toasts').innerHTML='';TST.list=[];$('#toasts').style.height='0';hidePw();
  $('#app').style.display='none';$('#view').innerHTML='';$('#side').innerHTML='';$('#act').innerHTML='';
@@ -2155,7 +2169,7 @@ async function reboot(){try{const b=await run('api_boot',matsVer());await boot(b
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME&&Date.now()-lastBoot>120000)reboot()});
 $('#rf').onclick=()=>{reboot();WOP=null;try{AWON=null}catch(e){}try{PIRQ=null}catch(e){}go(CUR,true);setTimeout(()=>{try{if(CUR==='prod'&&typeof bomPendGet==='function')bomPendGet(true);if(CUR==='accounts'&&typeof accWonGet==='function')accWonGet(true);bellGet()}catch(e){}},1500)};$('#lb').onclick=login;$('#p').onkeydown=e=>{if(e.key==='Enter')login()};
 document.querySelectorAll('img[data-logo]').forEach(i=>i.src=i.dataset.logo==='cream'?LOGO_CREAM:JAROI_LOGO.data);
-if(T){$('#login').style.display='none';$('#splash').style.display='flex';start().catch(e=>{if(/SESSION/.test(e&&e.message||''))TK.del();else{toast('Could not connect - check the internet and reload',1)}$('#login').style.display=''}).finally(()=>{$('#splash').style.display='none'})}
+if(T){$('#login').style.display='none';$('#splash').style.display='flex';EARLY.dash=gs1('api_dash',[T]).catch(()=>null);start().catch(e=>{if(/SESSION/.test(e&&e.message||''))TK.del();else{toast('Could not connect - check the internet and reload',1)}$('#login').style.display=''}).finally(()=>{$('#splash').style.display='none'})}
 
 /* ===== MODULE SAFETY ===== If a module file (WorkOrders / Inventory / Purchase / BOM / Sales .html) fails to load,
    these stand-ins keep every other screen working and show one message. When the module loads, its real functions replace them. */

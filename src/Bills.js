@@ -156,7 +156,7 @@ function api_billSave_x_(t, row, o) {
     const dup = X.list.find(b => b !== old && lc_(b.vendor) === lc_(vendor) && billNoKey_(b.no) === billNoKey_(no));
     if (dup) throw new Error('Bill No ' + no + ' of ' + vendor + ' is already entered as ' + dup.id + ' (' + dup.dt + ').');
     /* receipts on this bill: each one once, and not on another bill */
-    const R = raw_('receipts'), gr = ix_(R), byRid = {}; R.d.forEach(r => { const k = mk_(gr(r, 'Receipt ID')); if (k) byRid[k] = r; });
+    const R = L.some(l => l.rid) ? raw_('receipts') : { h: [], d: [] }, gr = ix_(R), byRid = {}; R.d.forEach(r => { const k = mk_(gr(r, 'Receipt ID')); if (k) byRid[k] = r; });   // only bills filled from Receipts read that sheet
     const used = {};
     L.forEach((l, i) => { if (!l.rid) return; const k = mk_(l.rid), r = byRid[k];
       if (!r) throw new Error('Line ' + (i + 1) + ': receipt ' + l.rid + ' was not found.');

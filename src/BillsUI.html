@@ -84,11 +84,21 @@
 </style>
 <script>
 /* ---------- Purchase Bills (Accounts): vendor bills like a Tally purchase voucher, line-wise GST ---------- */
-let BL=null,BLP=null,BF=null,BLR={from:'',to:'',tab:'kp',d:null};
+let BL=null,BLP=null,BF=null,BLR={from:'',to:'',tab:'kp',d:null},BLT=0,BLOLD=0,BLSAVING=0;
 const BLFILE={};
 /* the server half (Bills.gs) missing in the Apps Script project shows as "...[f] is not a function" - say that in plain words */
 function blErr(e){const m=String(e&&e.message||e);return /is not a function/.test(m)?new Error('Bills.gs is missing on the server. In Apps Script add a script file named Bills (it becomes Bills.gs), paste Bills.gs into it, Save, then Deploy > Manage deployments > Edit > New version > Deploy.'):e}
-function blLists(force){if(!force&&BL)return Promise.resolve(BL);if(BLP)return BLP;BLP=run('api_billLists').then(v=>{BL=v;BLP=null;return v}).catch(e=>{BLP=null;throw blErr(e)});return BLP}
+/* Vendors, GSTINs, items, rates for the bill form: kept in this browser (instant form, instant GSTIN) and refreshed in the background.
+   The form never waits for Google when a copy is here; the copy is renewed after 60 s, after a save, or when someone changes bills / vendors. */
+function blLS(v){try{const k='jaroi_bl';if(v){localStorage.setItem(k,JSON.stringify({u:ME&&ME.u,t:Date.now(),v:v}));return v}
+ const c=JSON.parse(localStorage.getItem(k)||'null');return c&&c.v&&ME&&c.u===ME.u&&Date.now()-c.t<7*864e5?c.v:null}catch(e){return null}}
+function blFetch(){if(BLP)return BLP;BLP=run('api_billLists').then(v=>{BL=v;BLT=Date.now();BLOLD=0;BLP=null;blLS(v);blFormSync();return v}).catch(e=>{BLP=null;throw blErr(e)});return BLP}
+function blLists(force){if(!BL){const c=blLS();if(c){BL=c;BLOLD=1}}
+ if(BL&&!force){if(BLOLD||Date.now()-BLT>60000)blFetch().catch(()=>{});return Promise.resolve(BL)}return blFetch()}
+/** A fresh list arrived while the bill form is open: new vendors join the dropdown, a picked vendor gets its GSTIN. */
+function blFormSync(){const sel=$('#mf select[data-bf="vendor"]');if(!sel||!BL)return;const have={};[...sel.options].forEach(o=>have[o.text.toLowerCase()]=1);
+ BL.vendors.forEach(v=>{if(!have[v.n.toLowerCase()]){const o=document.createElement('option');o.textContent=v.n;sel.appendChild(o)}});if(sel.value)blVendor(false)}
+function blStale(now){BLOLD=1;if(now||CUR==='bills')blFetch().catch(()=>{})}
 const bM=n=>{const v=Math.round(Number(n||0)*100)/100;return '₹'+v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const bN=v=>{const x=Number(String(v==null?'':v).replace(/,/g,''));return isFinite(x)?x:0};
 const bIso=d=>{const s=String(d||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const m=s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})/);if(!m)return '';const mo=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase())+1;return mo?m[3]+'-'+String(mo).padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
@@ -266,7 +276,7 @@ function blModal(title,cls){const box=$('#modal').querySelector('.box');box.clas
  const ms=$('#ms'),mc=$('#mc');ms.style.display='';ms.disabled=false;mc.textContent='Cancel';
  const close=()=>{$('#modal').style.display='none';box.classList.remove('blx','blm');$('#mf').style.display='';$('#mf').onclick=null;$('#mf').oninput=null;$('#mf').onchange=null;$('#mf').onkeydown=null;ms.textContent='Save';ms.style.display='';mc.textContent='Cancel'};
  mc.onclick=close;return close}
-function blAfter(r,rcv){['bills'].concat(rcv?['receipts','inward','stock']:[]).forEach(k=>{try{drop(k)}catch(e){}});BL=null;if(CUR==='bills'||(rcv&&(CUR==='receipts'||CUR==='inward')))quietRefresh(CUR)}
+function blAfter(r,rcv){['bills'].concat(rcv?['receipts','inward','stock']:[]).forEach(k=>{try{drop(k)}catch(e){}});blStale(1);if(CUR==='bills'||(rcv&&(CUR==='receipts'||CUR==='inward')))quietRefresh(CUR)}
 
 /* ---------- bill entry form ---------- */
 function blBlank(){return {mat:'',item:'',hsn:'',qty:'',unit:'',rate:'',disc:'',gst:'',rid:''}}
@@ -434,11 +444,24 @@ async function blSave(){if(BF.up){$('#me').textContent='Wait - the bill copy is 
   lines:blLive().map(l=>({mat:l.mat,item:l.item,hsn:l.hsn,qty:l.qty,unit:l.unit,rate:l.rate,disc:l.disc,gst:l.gst,rid:l.rid}))};
  if(BF.simple){const S=blSimLines();if(!(S.A>0)){$('#me').textContent='Type the Bill amount.';return}o.lines=S.L;o.ro=String(S.ro);o.onBill='';if(!blG('jc')&&BF.cur)o.jc=BF.cur.jc||''}
  const miss=!o.vendor?'Vendor':!o.no?'Bill No':!o.dt?'Bill Dt':!o.lines.length?'at least one item line':'';if(miss){$('#me').textContent='Fill '+miss+'.';BF.force=false;return}
- const ms=$('#ms');ms.disabled=true;ms.classList.add('spin');$('#me').textContent='';
- try{const r=await runT({s:'Purchase Bills',a:BF.row?'Edit':'New'},'api_billSave',BF.row||0,o);BF.close();
-  toast((BF.row?'Saved ':'Bill saved as ')+r.id,0,{desc:o.vendor+' - '+o.no+' - '+bM(r.total)+(r.dn?' less DN '+bM(r.dn)+' = '+bM(r.net):'')+(r.rates?' - rate set on '+r.rates+' receipt'+(r.rates>1?'s':''):'')});blAfter(r,o.lines.some(l=>l.rid))}
- catch(e){const m=String(e.message||e);if(/^MISMATCH/.test(m))$('#me').innerHTML=esc(m.replace(/^MISMATCH:\s*/,''))+' <button type="button" class="btn sm" data-bfforce>Save anyway</button>';else $('#me').textContent=m;BF.force=false}
- finally{ms.disabled=false;ms.classList.remove('spin')}}
+ /* the form closes at once and the bill saves in the background; if Google says no, the same form comes back exactly as typed */
+ $('#me').textContent='';const myBF=BF,edit=!!myBF.row,park=blPark();BLSAVING++;
+ toast((edit?'Saving ':'Saving bill ')+o.no,0,{desc:o.vendor+' - you can carry on, it saves in the background.'});
+ runT({s:'Purchase Bills',a:edit?'Edit':'New'},'api_billSave',myBF.row||0,o).then(r=>{
+  toast((edit?'Saved ':'Bill saved as ')+r.id,0,{desc:o.vendor+' - '+o.no+' - '+bM(r.total)+(r.dn?' less DN '+bM(r.dn)+' = '+bM(r.net):'')+(r.rates?' - rate set on '+r.rates+' receipt'+(r.rates>1?'s':''):'')});
+  blVenLearn(o.vendor,o.gstin);blAfter(r,o.lines.some(l=>l.rid))})
+ .catch(e=>{const m=String(e.message||e);myBF.force=false;
+  const back=()=>{blUnpark(park);if(/^MISMATCH/.test(m))$('#me').innerHTML=esc(m.replace(/^MISMATCH:\s*/,''))+' <button type="button" class="btn sm" data-bfforce>Save anyway</button>';else $('#me').textContent=m};
+  if($('#modal').style.display==='none')back();else toast('Bill '+o.no+' not saved',1,{desc:m.replace(/^MISMATCH:\s*/,''),action:{label:'Fix it',fn:back}})})
+ .finally(()=>{BLSAVING--})}
+/** Takes the open bill form off the screen without losing a single keystroke (moved aside, not rebuilt). */
+function blPark(){const mf=$('#mf'),box=$('#modal').querySelector('.box'),h={nodes:[...mf.childNodes],oi:mf.oninput,oc:mf.onchange,ok:mf.onclick,od:mf.onkeydown,mt:$('#mt').textContent,ms:$('#ms').onclick,mst:$('#ms').textContent,mc:$('#mc').onclick,BF:BF,hold:document.createElement('div')};
+ h.nodes.forEach(n=>h.hold.appendChild(n));$('#modal').style.display='none';box.classList.remove('blx','blm');mf.style.display='';mf.onclick=null;mf.oninput=null;mf.onchange=null;mf.onkeydown=null;$('#ms').textContent='Save';$('#mc').textContent='Cancel';return h}
+function blUnpark(h){const mf=$('#mf'),box=$('#modal').querySelector('.box');mf.innerHTML='';h.nodes.forEach(n=>mf.appendChild(n));mf.oninput=h.oi;mf.onchange=h.oc;mf.onclick=h.ok;mf.onkeydown=h.od;
+ $('#mt').textContent=h.mt;const ms=$('#ms');ms.onclick=h.ms;ms.textContent=h.mst;ms.style.display='';ms.disabled=false;ms.classList.remove('spin');$('#mc').onclick=h.mc;$('#mc').textContent='Cancel';
+ box.classList.remove('wide');box.classList.add('blx');mf.style.display='block';BF=h.BF;$('#modal').style.display='flex'}
+/** A vendor typed on a bill is known to the next form at once (no wait for the refresh). */
+function blVenLearn(n,g){if(!BL||!n)return;const k=n.toLowerCase(),x=BL.vendors.find(v=>v.n.toLowerCase()===k);if(x){if(!x.gst&&g)x.gst=g}else{BL.vendors.push({n:n,gst:g||'',days:null,old:1});BL.vendors.sort((a,b)=>a.n.localeCompare(b.n))}blLS(BL)}
 
 /* ---------- one bill: the voucher, its payments ---------- */
 async function billView(row){let L,b;try{[L,b]=await Promise.all([blLists(),run('api_billGet',row)])}catch(e){toast(blErr(e).message,1);return}
@@ -481,7 +504,7 @@ async function blOurGst(){let L;try{L=await blLists(true)}catch(e){toast(blErr(e
   '<label class="bopt1"><input type="checkbox" id="bljc"'+(cfg.jc?' checked':'')+'> Show the <b>JC PO#</b> box on the bill</label>'+
   '<div style="font-size:12px;color:var(--mut)">Bills already saved open the way they were entered. Changing this only changes new bills.</div></div>';
  const ms=$('#ms');ms.textContent='Save';ms.onclick=async()=>{ms.disabled=true;try{const md=($('#mf input[name="blmode"]:checked')||{}).value||'simple';
-  const r=await runT({s:'Purchase Bills',a:'Bill settings'},'api_billSet',{our:$('#blog').value.trim().toUpperCase(),mode:md,jc:$('#bljc').checked});BL=null;close();
+  const r=await runT({s:'Purchase Bills',a:'Bill settings'},'api_billSet',{our:$('#blog').value.trim().toUpperCase(),mode:md,jc:$('#bljc').checked});blStale(1);close();
   toast('Bill settings saved',0,{desc:(r.cfg.mode==='items'?'Item lines':'Total only')+(r.cfg.jc?' + JC PO#':'')+(r.our?' - GSTIN '+r.our:'')});if(CUR==='bills')draw()}catch(e){$('#me').textContent=e.message}finally{ms.disabled=false}}}
 
 /* ---------- vendor payment terms (Vendor Master), set by Accounts ---------- */
@@ -497,7 +520,7 @@ async function blTerms(){const close=blModal('Vendor payment terms');$('#modal')
  paint();$('#mf').oninput=e=>{const t=e.target;if(t.id==='bvq'){q=t.value;paint();const i=$('#bvq');i.focus();return}if(t.dataset.vt){const x=R.list.find(y=>String(y.row)===t.dataset.vt),now=x.days!=null?String(x.days):'';if(t.value.trim()===now)delete ED[x.row];else ED[x.row]=t.value.trim()}};
  $('#mf').onchange=e=>{if(e.target.dataset.vt)paint()};
  ms.onclick=async()=>{const rows=Object.keys(ED).map(r=>{const x=R.list.find(y=>String(y.row)===r);return {row:x.row,n:x.n,days:ED[r]}});if(!rows.length){$('#me').textContent='Nothing changed.';return}
-  ms.disabled=true;try{const r=await runT({s:'Purchase Bills',a:'Vendor terms'},'api_billTermsSave',rows);close();BL=null;try{drop('vendors')}catch(e){}toast('Payment terms saved for '+r.n+' vendor'+(r.n===1?'':'s'),0,{desc:'New bills of these vendors get the new due date.'})}catch(e){$('#me').textContent=e.message}finally{ms.disabled=false}}}
+  ms.disabled=true;try{const r=await runT({s:'Purchase Bills',a:'Vendor terms'},'api_billTermsSave',rows);close();blStale(1);try{drop('vendors')}catch(e){}toast('Payment terms saved for '+r.n+' vendor'+(r.n===1?'':'s'),0,{desc:'New bills of these vendors get the new due date.'})}catch(e){$('#me').textContent=e.message}finally{ms.disabled=false}}}
 
 /* ---------- reports ---------- */
 const BLRT={kp:'K / P by month',vendors:'Vendor ledger',gst:'GST summary',hsn:'HSN summary',items:'Item-wise'};
@@ -529,7 +552,8 @@ async function blRXls(){const d=BLR.d;if(!d)return;let X;try{X=await blXlsx()}ca
  X.writeFile(wb,('Purchase bills '+BLR.from+' to '+BLR.to).replace(/[\\:*?"<>|]/g,'_')+'.xlsx')}
 
 /* ---------- screen hooks ---------- */
-MODHOOK.bills={tools(){blTools()},draw(){if(BLV==='dash'&&H.indexOf('Balance')>=0){blDashDraw();return true}if(BLV==='age'&&H.indexOf('Balance')>=0){blAgeDraw();return true}return false},top(rows){return blTop(rows)},cell(h,v){return blCell(h,v)},edit(r){if(r)billForm(r[0])}};
-MODLIVE.push(ch=>{if(ch.indexOf('bills')>=0)BL=null});
+MODHOOK.bills={tools(){blTools();blLists().catch(()=>{})},draw(){if(BLV==='dash'&&H.indexOf('Balance')>=0){blDashDraw();return true}if(BLV==='age'&&H.indexOf('Balance')>=0){blAgeDraw();return true}return false},top(rows){return blTop(rows)},cell(h,v){return blCell(h,v)},edit(r){if(r)billForm(r[0])}};
+MODLIVE.push(ch=>{if(ch.indexOf('bills')>=0||ch.indexOf('vendors')>=0)blStale()});
+window.addEventListener('beforeunload',e=>{if(BLSAVING>0){e.preventDefault();e.returnValue=''}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-blv]');if(!t||CUR!=='bills')return;const r=blRowOf(t.dataset.blv);if(r)billView(r)});
 </script>
